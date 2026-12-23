@@ -89,3 +89,38 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Illustrative warm-up character, without any camera or motion tracking. */
+.warm-figure .warm-body,.warm-figure .warm-arm,.warm-figure .warm-leg{transform-box:view-box}
+.warm-figure .warm-arm.left{transform-origin:150px 53px}
+.warm-figure .warm-arm.right{transform-origin:170px 53px}
+.warm-figure .warm-leg.left{transform-origin:154px 101px}
+.warm-figure .warm-leg.right{transform-origin:166px 101px}
+.warm-figure.pose-march .warm-arm.left,.warm-figure.pose-march .warm-leg.right{animation:move-limb 1.3s ease-in-out infinite alternate}
+.warm-figure.pose-march .warm-arm.right,.warm-figure.pose-march .warm-leg.left{animation:move-limb 1.3s ease-in-out infinite alternate-reverse}
+.warm-figure.pose-heel .warm-leg.left{animation:heel-left 1.5s ease-in-out infinite alternate}
+.warm-figure.pose-heel .warm-leg.right{animation:heel-right 1.5s ease-in-out infinite alternate-reverse}
+.warm-figure.pose-knee .warm-leg.left{animation:knee-left 1.5s ease-in-out infinite alternate}
+.warm-figure.pose-knee .warm-leg.right{animation:knee-right 1.5s ease-in-out infinite alternate-reverse}
+.warm-figure.pose-shoulder .warm-arm.left,.warm-figure.pose-shoulder .warm-arm.right{animation:roll-shoulder 1.4s ease-in-out infinite}
+.warm-figure.pose-bend .warm-body{animation:small-bend 1.8s ease-in-out infinite}
+.warm-figure.pose-bend .warm-leg.left{animation:heel-left 1.8s ease-in-out infinite}
+.warm-figure.pose-bend .warm-leg.right{animation:heel-right 1.8s ease-in-out infinite}
+@keyframes move-limb{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes heel-left{from{transform:rotate(0)}to{transform:rotate(15deg)}}
+@keyframes heel-right{from{transform:rotate(0)}to{transform:rotate(-15deg)}}
+@keyframes knee-left{from{transform:rotate(0)}to{transform:rotate(28deg) translateY(-8px)}}
+@keyframes knee-right{from{transform:rotate(0)}to{transform:rotate(-28deg) translateY(-8px)}}
+@keyframes roll-shoulder{0%,100%{transform:none}25%{transform:translateY(-4px) rotate(8deg)}50%{transform:translateY(2px) rotate(-6deg)}}
+@keyframes small-bend{0%,100%{transform:none}50%{transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.warm-figure *{animation:none!important}}
+
+.warm-figure.pose-side{animation:gentle-side 1.8s ease-in-out infinite alternate}
+.warm-figure.pose-arms .warm-arm.left{animation:arm-swing-left 1.6s ease-in-out infinite alternate}
+.warm-figure.pose-arms .warm-arm.right{animation:arm-swing-right 1.6s ease-in-out infinite alternate}
+@keyframes gentle-side{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
+@keyframes arm-swing-left{from{transform:rotate(-8deg)}to{transform:rotate(30deg)}}
+@keyframes arm-swing-right{from{transform:rotate(8deg)}to{transform:rotate(-30deg)}}
+@media(prefers-reduced-motion:reduce){.warm-figure,.warm-figure *{animation:none!important}}
+
+.warm-figure.warm-paused,.warm-figure.warm-paused *{animation-play-state:paused!important}

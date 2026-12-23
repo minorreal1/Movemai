@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GAME_CONFIG } from "@/config/game";
+import { ReadyMove, MovePlay, MoveMatch } from "./demo-tools";
+import { balance, earn, hasReward, normalizeProgress, plant, EMPTY_PROGRESS, MAX_PLANTS, PLANT_COST, type RewardKey, type Progress, type Pet } from "@/lib/local-demo";
 
 const modes = [
   { id: "quest", number: "01", title: "Move Quest", caption: "เดินสำรวจจุดภารกิจ", status: "ลองแผนที่จำลองได้", tint: "bg-[#e2eadb]" },
-  { id: "ready", number: "02", title: "พร้อม Move", caption: "เตรียมร่างกายก่อนเล่นกีฬา", status: "แนวคิดชุดวอร์ม", tint: "bg-[#f8e7b9]" },
-  { id: "play", number: "03", title: "Move Play", caption: "เล่นเกมด้วยการขยับตัว", status: "ตัวอย่างแนวคิดเกม", tint: "bg-[#eae1ee]" },
-  { id: "match", number: "04", title: "Move Match", caption: "หากิจกรรมกับเพื่อน", status: "ตัวอย่างกลุ่มสมมติ", tint: "bg-[#dcebe8]" },
+  { id: "ready", number: "02", title: "พร้อม Move", caption: "เตรียมร่างกายก่อนเล่นกีฬา", status: "ชุดพื้นฐานพร้อมนาฬิกา", tint: "bg-[#f8e7b9]" },
+  { id: "play", number: "03", title: "Move Play", caption: "เล่นเกมด้วยการขยับตัว", status: "เกมจับเวลาแบบเลือกเอง", tint: "bg-[#eae1ee]" },
+  { id: "match", number: "04", title: "Move Match", caption: "หากิจกรรมกับเพื่อน", status: "ร่างคำชวนเพื่อน", tint: "bg-[#dcebe8]" },
 ] as const;
 
 const points = [
@@ -21,24 +23,24 @@ export default function HomePage() {
   const [active, setActive] = useState<(typeof modes)[number]["id"]>("quest");
   const [point, setPoint] = useState(0);
   const [started, setStarted] = useState(false);
-  const [done, setDone] = useState<number[]>([]);
-  // Only anonymous demo point IDs are stored in the browser. Never send them to an API.
-  useEffect(() => {
+  const [progress,setProgress]=useState<Progress>({...EMPTY_PROGRESS,earned:[]});
+  useEffect(()=>{
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem("movemai-demo-v1") ?? "[]");
-      if (Array.isArray(saved)) {
-        const valid = [...new Set(saved.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < points.length))];
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setDone(valid);
-      }
-    } catch { /* storage denied or malformed */ }
-  }, []);
-  function updateDone(value: number[]) {
-    setDone(value);
-    try { localStorage.setItem("movemai-demo-v1", JSON.stringify(value)); } catch { /* optional storage */ }
+      const stored=localStorage.getItem("movemai-local-v2");
+      const old: unknown=JSON.parse(localStorage.getItem("movemai-demo-v1")??"[]");
+      const migrated=Array.isArray(old)?{earned:old.filter(i=>Number.isInteger(i)&&i>=0&&i<3).map(i=>"q"+i)}:null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setProgress(normalizeProgress(stored?JSON.parse(stored):migrated));
+    }catch{/* optional storage */}
+  },[]);
+  function save(value:Progress){
+    setProgress(value);
+    try{localStorage.setItem("movemai-local-v2",JSON.stringify(value));localStorage.removeItem("movemai-demo-v1")}catch{/* optional storage */}
   }
-  const [sport, setSport] = useState("แบดมินตัน");
-  const [example, setExample] = useState(0);
+  function onEarn(id:RewardKey){save(earn(progress,id))}
+  const done=[0,1,2].filter(i=>hasReward(progress,("q"+i) as RewardKey));
+  const coins=balance(progress);
+  const petNames:Record<Pet,string>={buffalo:"เจ้าทุ่ง · ควายไทย",elephant:"ใบบัว · ช้างไทย",cat:"มะลิ · แมววิเชียรมาศ"};
   const current = modes.find(m => m.id === active)!;
 
   return (
@@ -51,14 +53,22 @@ export default function HomePage() {
         <div>
           <p className="text-sm font-semibold tracking-wide text-brand-800">เว็บต้นแบบเพื่อการทดลอง</p>
           <h1 className="mt-3 text-4xl font-bold leading-tight text-brand-900 sm:text-5xl">ขยับนิด<br/>โตไปด้วยกัน</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-700">สี่รูปแบบกิจกรรมเพื่อชวนให้เริ่มเคลื่อนไหวตามความพร้อม ลองสำรวจหน้าสาธิตได้โดยไม่ต้องสมัครหรือเปิดตำแหน่ง</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-700">กิจกรรมสั้น ๆ กับเพื่อนคู่ใจของเรา เลือกสิ่งที่อยากทำ สะสมเหรียญทดลอง และค่อย ๆ ปลูกสวนในเครื่องของตัวเอง โดยไม่ต้องสมัครหรือเปิดตำแหน่ง</p>
         </div>
-        <div className="rounded-3xl bg-brand-900 p-6 text-white">
-          <p className="text-sm text-brand-100">ความคืบหน้าทดลองในเครื่องนี้</p>
-          <p className="mt-2 text-4xl font-bold">{done.length}<span className="ml-2 text-lg">/ {points.length} จุด</span></p>
-          <p className="mt-3 leading-relaxed text-brand-100">เป็นภารกิจจำลอง ไม่ใช่การวัดเวลาออกกำลังกาย และไม่ให้เหรียญจริง</p>
-          <button type="button" onClick={() => { updateDone([]); setStarted(false); }} className="mt-2 min-h-11 underline text-brand-100">ล้างความคืบหน้าในเครื่อง</button>
-        </div>
+        <section aria-labelledby="garden-heading" className="overflow-hidden rounded-3xl bg-brand-900 text-white">
+          <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5"><div><p className="text-xs tracking-wide text-brand-100">MY LITTLE WORLD</p><h2 id="garden-heading" className="mt-1 text-xl font-bold">{petNames[progress.pet]}</h2></div><span className="rounded-full bg-white/15 px-3 py-2 font-bold tabular-nums">{coins} เหรียญ</span></div>
+          <svg viewBox="0 0 400 180" role="img" aria-label={"สวนของ "+petNames[progress.pet]+" มีต้นไม้ "+progress.plants+" ต้น"} className="mt-3 w-full bg-[#ef9b62]">
+            <circle cx="310" cy="48" r="35" fill="#ffe2a2"/><path d="M0 110Q90 30 200 110T400 92V180H0" fill="#ce613c"/><path d="M0 145Q120 90 270 142T400 125V180H0" fill="#83443b"/><ellipse cx="200" cy="153" rx="65" ry="12" fill="#492d2c" opacity=".5"/>
+            {Array.from({length:progress.plants},(_,i)=><g key={i} transform={`translate(${[35,365,71,330,108][i]},${[142,149,151,155,165][i]})`}><path d="M0 0V-20" stroke="#403c2a" strokeWidth="3"/><path d="M0-12Q-19-20-12-33Q0-30 0-15Q10-35 19-25Q15-14 0-12" fill="#8caa6a"/></g>)}
+            {progress.pet==="buffalo"&&<g><path d="M169 99Q136 94 136 77Q153 92 176 83M231 99Q264 94 264 77Q247 92 224 83" fill="#fae0a7" stroke="#5d7769" strokeWidth="5"/><ellipse cx="200" cy="112" rx="46" ry="38" fill="#8fa99c"/><ellipse cx="200" cy="134" rx="28" ry="17" fill="#cccaad"/><circle cx="185" cy="107" r="4" fill="#253a35"/><circle cx="215" cy="107" r="4" fill="#253a35"/><circle cx="192" cy="132" r="3" fill="#57655a"/><circle cx="208" cy="132" r="3" fill="#57655a"/></g>}
+            {progress.pet==="elephant"&&<g><ellipse cx="163" cy="112" rx="24" ry="29" fill="#9e99c5"/><ellipse cx="237" cy="112" rx="24" ry="29" fill="#9e99c5"/><ellipse cx="200" cy="110" rx="39" ry="39" fill="#b6afd9"/><path d="M200 128Q184 156 219 153" fill="none" stroke="#b6afd9" strokeWidth="17" strokeLinecap="round"/><circle cx="186" cy="108" r="4" fill="#38354c"/><circle cx="214" cy="108" r="4" fill="#38354c"/></g>}
+            {progress.pet==="cat"&&<g><path d="M166 100L165 68 193 89H207L235 68 234 100" fill="#61463b"/><ellipse cx="200" cy="119" rx="40" ry="36" fill="#f2d8af"/><path d="M173 112Q182 102 200 109Q218 102 227 112Q223 138 200 141Q177 138 173 112" fill="#674a3f"/><circle cx="188" cy="117" r="4" fill="#b3dfe0"/><circle cx="212" cy="117" r="4" fill="#b3dfe0"/><path d="M196 131H204L200 135Z" fill="#f3a699"/></g>}
+          </svg>
+          <div className="space-y-3 p-5"><div className="grid grid-cols-3 gap-2">{(["buffalo","elephant","cat"] as const).map(p=><button type="button" key={p} aria-pressed={progress.pet===p} onClick={()=>save({...progress,pet:p})} className={`min-h-11 rounded-lg border px-2 text-xs font-medium ${progress.pet===p?"border-white bg-white text-brand-900":"border-brand-300 text-white"}`}>{p==="buffalo"?"ควายไทย":p==="elephant"?"ช้างไทย":"วิเชียรมาศ"}</button>)}</div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm">{progress.plants}/{MAX_PLANTS} ต้น</span><button type="button" onClick={()=>save(plant(progress))} disabled={coins<PLANT_COST||progress.plants>=MAX_PLANTS} className="min-h-11 rounded-xl bg-[#ffe0a7] px-4 font-semibold text-brand-900 disabled:opacity-45">ปลูกต้นไม้ · {PLANT_COST} เหรียญ</button></div>
+          <p className="text-xs leading-relaxed text-brand-100">เหรียญทดลองสะสมจากการใช้เครื่องมือ ไม่ใช่คะแนนสุขภาพหรือการยืนยันกิจกรรมทางกาย</p>
+          <button type="button" onClick={()=>{if(window.confirm("ล้างเหรียญ สวน และความคืบหน้าในเครื่องนี้หรือไม่?")){save({...EMPTY_PROGRESS,earned:[]});setStarted(false);}}} className="min-h-11 text-xs text-brand-100 underline">ล้างความคืบหน้าในเครื่อง</button></div>
+        </section>
       </section>
       <section className="mt-10" aria-labelledby="modes-heading">
         <h2 id="modes-heading" className="text-2xl font-bold text-brand-900">วันนี้อยากทำอะไร</h2>
@@ -82,20 +92,20 @@ export default function HomePage() {
               {points.map((p,i)=><g key={p.name}><circle cx={p.x} cy={p.y} r={point === i ? 17 : 12} fill={done.includes(i) ? "#42634a" : "#b42d0e"}/><text x={p.x} y={p.y+5} fill="white" textAnchor="middle" fontSize="12">{done.includes(i) ? "✓" : i+1}</text></g>)}
               <text x="16" y="190" fill="#526342" fontSize="12">แผนที่สมมติ ไม่ใช่ Google Maps</text>
             </svg>
-            <p className="mt-2 text-sm text-gray-600">แผนที่ตัวอย่างเท่านั้น ยังไม่ได้กำหนดจุดปลอดภัยในโรงเรียนจริง</p>
+            <p className="mt-2 text-sm text-gray-600">แผนที่ตัวอย่างเท่านั้น ยังไม่ได้กำหนดจุดปลอดภัยในโรงเรียนจริง ขั้นถัดไปวางแผนใช้ OpenStreetMap / MapLibre แบบไม่เสียค่า API</p>
           </div>
           <div>
             <div className="space-y-2">{points.map((p,i)=><button key={p.name} type="button" aria-pressed={point === i} onClick={()=>{setPoint(i);setStarted(false)}} className={`min-h-11 w-full rounded-xl border px-3 text-left text-sm ${point===i ? "border-brand-800 bg-brand-50" : "border-gray-200"}`}>{i+1}. {p.name}{done.includes(i) ? " (ทดลองแล้ว)" : ""}</button>)}</div>
-            <button type="button" disabled={done.includes(point)} onClick={()=>{if(!started){setStarted(true);return;}updateDone([...done,point]);setStarted(false)}} className="mt-4 min-h-12 w-full rounded-xl bg-brand-700 px-4 font-semibold text-white disabled:bg-gray-300 disabled:text-gray-700">{done.includes(point) ? "สำเร็จในโหมดจำลองแล้ว" : started ? "จำลองว่าถึงจุดหมาย" : "เริ่มภารกิจจำลอง"}</button>
+            <button type="button" disabled={done.includes(point)} onClick={()=>{if(!started){setStarted(true);return;}onEarn(("q"+point) as RewardKey);setStarted(false)}} className="mt-4 min-h-12 w-full rounded-xl bg-brand-700 px-4 font-semibold text-white disabled:bg-gray-300 disabled:text-gray-700">{done.includes(point) ? "สำเร็จในโหมดจำลองแล้ว" : started ? "จำลองว่าถึงจุดหมาย +5 เหรียญ" : "เริ่มภารกิจจำลอง"}</button>
             <p className="mt-3 text-sm text-gray-700" role="status">{started ? "กำลังสาธิต ไม่ต้องเดินตามแผนที่จริง" : done.includes(point) ? "บันทึกเฉพาะในเครื่องนี้ ไม่ได้ส่งตำแหน่ง" : "เลือกจุดเพื่อเริ่มทดลอง"}</p>
           </div>
         </div>}
-        {active === "ready" && <div className="mt-4 space-y-4"><p className="leading-relaxed">แนวคิดคือเลือกกีฬา แล้วดูชุดเตรียมร่างกายที่เหมาะสม ส่วนคำแนะนำจริงและภาพเคลื่อนไหวจะตรวจร่วมกับครูพลศึกษาก่อนนำมาใช้</p><div className="flex flex-wrap gap-2">{["แบดมินตัน","บาสเกตบอล","ฟุตบอล","วิ่ง"].map(s=><button key={s} type="button" aria-pressed={sport===s} onClick={()=>setSport(s)} className={`min-h-11 rounded-full border px-4 ${sport===s?"bg-brand-800 text-white":"border-brand-200 text-brand-800"}`}>{s}</button>)}</div><p role="status" className="rounded-xl bg-brand-50 p-4">เลือก {sport} แล้ว · ชุดท่าจริงยังรอการตรวจสอบ ไม่มีการให้ทำท่าออกกำลังในฉบับนี้</p></div>}
-        {active === "play" && <div className="mt-4 space-y-3"><p className="leading-relaxed">ตัวอย่างแนวคิดการเล่นเกมผ่านการเคลื่อนไหว โดยไม่ต้องซื้ออุปกรณ์เพิ่ม</p><div className="grid gap-2 sm:grid-cols-3">{["พักขยับเบา ๆ","ขยับสลับซ้ายขวา","ขยับตามเป้าหมาย"].map((s,i)=><button key={s} type="button" aria-pressed={example===i} onClick={()=>setExample(i)} className={`min-h-12 rounded-xl border p-3 ${example===i?"border-brand-800 bg-brand-50":"border-gray-200"}`}>{s}</button>)}</div><p className="rounded-xl bg-brand-50 p-4 text-sm">ฉบับนี้เป็นตัวอย่างเมนูเท่านั้น ยังไม่เปิดกล้อง ตรวจท่าทาง หรือให้คะแนนการเคลื่อนไหว</p></div>}
-        {active === "match" && <div className="mt-4 space-y-3"><p className="leading-relaxed">แนวคิดค้นหากิจกรรมร่วมกันของกลุ่มโรงเรียน โดยจะไม่แสดงตำแหน่งหรือข้อมูลส่วนบุคคลของเพื่อน</p><ul className="grid gap-2 sm:grid-cols-2">{["แบดมินตันหลังเลิกเรียน","ชวนกันตีปิงปอง"].map(s=><li key={s} className="rounded-xl border border-brand-200 p-4"><b>{s}</b><p className="mt-1 text-sm text-gray-600">ตัวอย่างสมมติ ไม่ใช่กลุ่มจริง</p></li>)}</ul><p className="rounded-xl bg-brand-50 p-4 text-sm">ระบบสร้างกลุ่ม เข้าร่วม แชต และค้นหาสนามจริงยังไม่เปิดใช้</p></div>}
+        {active === "ready" && <ReadyMove onEarn={onEarn} earned={id=>hasReward(progress,id)}/>}
+        {active === "play" && <MovePlay onEarn={onEarn} earned={id=>hasReward(progress,id)}/>}
+        {active === "match" && <MoveMatch/>}
       </section>
       <footer className="mt-8 border-t border-brand-200 pt-5 text-sm leading-relaxed text-gray-700">
-        <p>ไม่มีการขอตำแหน่ง เปิดกล้อง หรือสมัครบัญชีจากหน้าสาธิตนี้</p>
+        <p>ไม่ขอตำแหน่ง ไม่เปิดกล้อง ไม่สมัครบัญชี ความคืบหน้าและสวนอยู่ในเบราว์เซอร์นี้เท่านั้น</p>
         {GAME_CONFIG.features.safePilot ? <Link href="/login" className="mt-2 inline-block min-h-11 text-brand-800 underline">เข้าสู่การทดลองด้วยบัญชีที่ผู้ดูแลจัดเตรียม</Link> : <p>การทดลองจริงยังไม่เปิดรับผู้เข้าร่วม</p>}
       </footer>
     </main>
