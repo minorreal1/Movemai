@@ -643,6 +643,7 @@ export async function getLeaderboard(uid: string): Promise<LeaderboardResponse> 
 /** เปิด/ปิดการแสดงชื่อในกระดานอันดับ — ปิดแล้วลบชื่อออกจากทุกสัปดาห์ทันที */
 export async function setLeaderboardVisible(uid: string, visible: unknown): Promise<{ visible: boolean }> {
   if (typeof visible !== "boolean") throw new ApiError(400, "invalid_input");
+  if (visible && !GAME_CONFIG.leaderboard.enabled) throw new ApiError(404, "leaderboard_disabled");
   const now = Date.now();
   const week = weekStartKey(now);
   const totals = visible ? await weekTotals(uid, now) : null;

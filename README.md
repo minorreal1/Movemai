@@ -1,3 +1,9 @@
+# Movemai — isolated public-demo proposal
+
+Adapted with permission from the original RunnerSphere prototype by the original author (kutomeieiei). Original source/history: https://github.com/kutomeieiei/runnersphere . This local proposal does not change their live production or use its Firebase data. Public demo is anonymous, no camera/GPS/auth registration, three simulated quest points with local-only completion state; the other three modes are explicitly identified as concept previews. No real rewards, health outcomes, live groups, or maps. Do not represent this as a validated product.
+
+**Default public deploy:** no Firebase variables or Maps key at all; all safe-pilot flags false. Server API checks are fail-closed; map editing requires a verified pilot account and explicit allowlist. Public registration permanently removed from the UI; if a future school-approved pilot is requested, provision accounts independently, disable public self-signup at the identity provider, require guardian/school consent, inspect approved routes in person, use a separate Firebase project, audit account/retention deletion, and test the backend and devices before setting any pilot flags. Enabling a feature flag is not approval. The inherited README below describes the legacy feature set and development workflow, not the current public demo. Do not follow its legacy instructions to enable production mock GPS or map editing.
+
 # Movemai (ต้นแบบ / prototype)
 
 เว็บแอปส่งเสริมสุขภาพสำหรับนักเรียน **โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)**

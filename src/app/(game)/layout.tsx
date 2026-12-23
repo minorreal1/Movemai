@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect } from "react";
 import { GameShell } from "@/components/game/GameShell";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -21,10 +22,15 @@ export default function GameLayout({ children }: LayoutProps<"/">) {
   const needsVerify = GAME_CONFIG.features.requireEmailVerification && user && !user.emailVerified;
 
   useEffect(() => {
+    if (!GAME_CONFIG.features.safePilot) return;
     if (loading || signingOut) return;
     if (!user) router.replace(`/login?reason=required&next=${encodeURIComponent(pathname)}`);
     else if (needsVerify) router.replace("/verify-email");
   }, [loading, signingOut, user, needsVerify, router, pathname]);
+
+  if (!GAME_CONFIG.features.safePilot) {
+    return <main className="mx-auto max-w-md p-6"><h1 className="text-xl font-bold">ยังไม่เปิดทดลองจริง</h1><p className="my-4">เลือกดูโหมดสาธิตได้โดยไม่ใช้ตำแหน่งจริง</p><Link href="/" className="underline text-brand-800">กลับหน้า Movemai</Link></main>;
+  }
 
   if (!configured) {
     return (

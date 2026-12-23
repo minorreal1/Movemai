@@ -16,6 +16,7 @@ const firebaseConfig = {
 };
 
 export const isFirebaseConfigured = Boolean(
+  process.env.NEXT_PUBLIC_ENABLE_SAFE_PILOT === "true" &&
   firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId,
 );
 

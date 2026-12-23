@@ -8,6 +8,7 @@ import { normalizePrivateKey } from "@/lib/server/private-key";
  * บอกแค่ว่าตั้งค่าครบหรือไม่ และฐานข้อมูลตอบหรือไม่ ไม่ส่งค่าของรหัสลับใดๆ กลับไป
  */
 export async function GET() {
+  if (process.env.NODE_ENV === "production") return json({ ok: true, mode: "public-demo" });
   // โหลดโมดูลฝั่ง server แบบ dynamic เพื่อให้รายงานได้ แม้ไลบรารี Firebase Admin จะโหลดไม่ขึ้น
   let admin: typeof import("@/lib/server/firebase-admin") | null = null;
   let loadError: string | null = null;

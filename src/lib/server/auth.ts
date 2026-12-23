@@ -10,8 +10,9 @@ export type AuthedUser = { uid: string; email: string | null; emailVerified: boo
  */
 export async function requireUser(
   req: Request,
-  opts: { allowUnverified?: boolean; checkRevoked?: boolean } = {},
+  opts: { allowUnverified?: boolean; checkRevoked?: boolean; allowPilotClosed?: boolean } = {},
 ): Promise<AuthedUser> {
+  if (!opts.allowPilotClosed && !serverPilotEnabled()) throw new ApiError(403, "pilot_closed");
   const header = req.headers.get("authorization") ?? "";
   const match = /^Bearer\s+(.+)$/i.exec(header);
   if (!match) throw new ApiError(401, "unauthorized");
@@ -35,10 +36,24 @@ export async function requireUser(
   if (GAME_CONFIG.features.requireEmailVerification && !emailVerified && !opts.allowUnverified) {
     throw new ApiError(403, "email_not_verified");
   }
-  return { uid: decoded.uid, email: decoded.email ?? null, emailVerified };
+  const user = { uid: decoded.uid, email: decoded.email ?? null, emailVerified };
+  if (!opts.allowPilotClosed && !canJoinPilot(user)) throw new ApiError(403, "pilot_closed");
+  return user;
 }
 
-/** อีเมลที่อนุญาตให้ใช้เครื่องมือแก้แผนที่ (ว่าง = ทุกคนที่ล็อกอิน) */
+/** The public shell never joins Firebase. Pilot activation is explicit on both sides. */
+export function pilotAllowlist(): string[] {
+  return (process.env.PILOT_EMAILS ?? "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+}
+export function serverPilotEnabled(): boolean {
+  return GAME_CONFIG.features.safePilot && process.env.ENABLE_SAFE_PILOT === "true"
+    && process.env.SAFE_PILOT_LOCATIONS_APPROVED === "true" && pilotAllowlist().length > 0;
+}
+export function canJoinPilot(user: AuthedUser): boolean {
+  return serverPilotEnabled() && user.emailVerified && user.email != null
+    && pilotAllowlist().includes(user.email.toLowerCase());
+}
+/** อีเมลที่อนุญาตให้ใช้เครื่องมือแก้แผนที่ (ว่าง = ไม่อนุญาต) */
 export function editorAllowlist(): string[] {
   return (process.env.SPOT_EDITOR_EMAILS ?? "")
     .split(",")
@@ -47,9 +62,9 @@ export function editorAllowlist(): string[] {
 }
 
 export function canEditMap(user: AuthedUser): boolean {
-  if (!GAME_CONFIG.features.mapEditor) return false;
+  if (!GAME_CONFIG.features.mapEditor || !canJoinPilot(user)) return false;
   const allow = editorAllowlist();
-  return allow.length === 0 || (user.email != null && allow.includes(user.email.toLowerCase()));
+  return allow.length > 0 && user.email != null && allow.includes(user.email.toLowerCase());
 }
 
 /** ต้องล็อกอิน + เปิดเครื่องมือแก้แผนที่ + (ถ้าตั้ง allowlist) อีเมลอยู่ในรายการ */

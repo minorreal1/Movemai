@@ -258,7 +258,7 @@ export const GAME_CONFIG = {
 
   /** ช่วงเวลาที่อนุญาตให้เล่น (ปิดเป็นค่าเริ่มต้น) */
   playHours: {
-    enabled: false,
+    enabled: true,
     /** รูปแบบ "HH:MM" ตามเขตเวลา timeZone */
     start: "07:00",
     end: "18:00",
@@ -269,15 +269,15 @@ export const GAME_CONFIG = {
     /**
      * ⚠️ ชั่วคราวช่วงทดสอบ: เครื่องมือ "แก้แผนที่" ในหน้าแผนที่ (วาดกรอบพื้นที่ / ปักจุดภารกิจ)
      * ผลมีทันทีโดยไม่ต้อง deploy (เก็บใน Firestore) — ตั้งเป็น false เมื่อทดสอบเสร็จ
-     * จำกัดคนแก้ได้ด้วย env SPOT_EDITOR_EMAILS (อีเมลคั่นด้วย ,) ถ้าไม่ตั้ง = ทุกคนที่ล็อกอินแก้ได้
+     * จำกัดคนแก้ด้วย SPOT_EDITOR_EMAILS (อีเมลคั่นด้วย ,) ถ้าไม่ตั้ง = ไม่อนุญาต
      */
-    mapEditor: true,
+    mapEditor: process.env.NEXT_PUBLIC_ENABLE_SAFE_PILOT === "true" && process.env.NEXT_PUBLIC_ENABLE_PILOT_MAP_EDITOR === "true",
+    safePilot: process.env.NEXT_PUBLIC_ENABLE_SAFE_PILOT === "true",
     /**
-     * บังคับยืนยันอีเมลก่อนเล่น (ปิดเป็นค่าเริ่มต้นเพื่อทดลองได้เร็ว)
-     * เปิดได้ด้วย env NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION=true
+     * บังคับยืนยันอีเมลก่อนเข้าร่วมการทดลองจริง
      */
     requireEmailVerification:
-      process.env.NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION === "true",
+      true,
   },
 
   profile: {
@@ -295,11 +295,11 @@ export const GAME_CONFIG = {
 
   /** กระดานอันดับรายสัปดาห์ */
   leaderboard: {
-    enabled: true,
+    enabled: process.env.NEXT_PUBLIC_ENABLE_SAFE_PILOT === "true" && process.env.NEXT_PUBLIC_ENABLE_PILOT_LEADERBOARD === "true",
     /** แสดงกี่อันดับแรก */
     topN: 20,
     /** ผู้เล่นใหม่แสดงชื่อในกระดานโดยอัตโนมัติ (ปิดเองได้ในหน้าตั้งค่า) */
-    defaultVisible: true,
+    defaultVisible: false,
   },
 
   auth: {

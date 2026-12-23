@@ -11,7 +11,7 @@ import { MOCK_GPS_KEY } from "./storage-keys";
  *    (server ยังตรวจความเร็ว/เวลาอยู่ ดังนั้นการ "วาร์ป" จะถูกจับได้)
  */
 export const MOCK_GPS_AVAILABLE =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ENABLE_MOCK_GPS === "true";
+  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_MOCK_GPS === "true";
 
 export type MockMode = "ok" | "denied" | "unavailable";
 

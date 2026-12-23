@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "@/config/game";
 
 /** รหัส error ที่ใช้ร่วมกันระหว่าง server และ client */
 export type ApiErrorCode =
+  | "pilot_closed"
   | "unauthorized"
   | "session_expired"
   | "email_not_verified"
@@ -40,6 +41,7 @@ export type ApiErrorCode =
 
 /** ข้อความภาษาไทยที่เข้าใจง่ายสำหรับแสดงผู้เล่น */
 export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
+  pilot_closed: "ยังไม่เปิดรับผู้ทดลองจริง กรุณาใช้หน้าสาธิต",
   unauthorized: "กรุณาเข้าสู่ระบบก่อนเล่น",
   session_expired: "เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่อีกครั้ง",
   email_not_verified: "กรุณายืนยันอีเมลก่อนเริ่มเล่น (ดูลิงก์ในกล่องอีเมลของคุณ)",
