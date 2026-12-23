@@ -16,7 +16,12 @@ export default function PrivacyPage() {
       </div>
 
       <section className="mt-6 space-y-2 text-gray-800">
-        <h2 className="text-lg font-semibold text-brand-800">แอปใช้ตำแหน่งเพื่ออะไร</h2>
+        <h2 className="text-lg font-semibold text-brand-800">แผนที่สาธารณะแบบเลือกเปิด</h2>
+        <p>แผนที่ OpenStreetMap จะโหลดเมื่อคุณกดเปิดเองเท่านั้น ผู้ให้บริการแผนที่อาจบันทึก IP address ข้อมูลเบราว์เซอร์ และข้อมูลการใช้งานตามนโยบายของตน Movemai ไม่ขอ GPS ไม่ส่งตำแหน่งของคุณและไม่บันทึกการเปิดแผนที่ลงระบบเกม คุณปิดแผนที่ได้ทุกเมื่อและยังเล่นภารกิจจำลองได้</p>
+        <a href="https://osmfoundation.org/wiki/Privacy_Policy" className="inline-block min-h-11 text-brand-800 underline" target="_blank" rel="noopener noreferrer">นโยบายความเป็นส่วนตัวของ OpenStreetMap</a>
+      </section>
+      <section className="mt-6 space-y-2 text-gray-800">
+        <h2 className="text-lg font-semibold text-brand-800">ระบบนำร่องเดิมที่ปิดอยู่ ใช้ตำแหน่งเพื่ออะไร</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>ตรวจว่าคุณอยู่ในพื้นที่โรงเรียนก่อนเริ่มเกม</li>
           <li>เลือกจุดภารกิจที่อยู่ใกล้คุณพอเหมาะ</li>

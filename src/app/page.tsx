@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GAME_CONFIG } from "@/config/game";
 import { ReadyMove, MovePlay, MoveMatch } from "./demo-tools";
+import { CampusMap } from "./campus-map";
 import { balance, earn, hasReward, normalizeProgress, plant, EMPTY_PROGRESS, MAX_PLANTS, PLANT_COST, type RewardKey, type Progress, type Pet } from "@/lib/local-demo";
 
 const modes = [
-  { id: "quest", number: "01", title: "Move Quest", caption: "เดินสำรวจจุดภารกิจ", status: "ลองแผนที่จำลองได้", tint: "bg-[#e2eadb]" },
+  { id: "quest", number: "01", title: "Move Quest", caption: "เดินสำรวจจุดภารกิจ", status: "สำรวจแผนที่และลองภารกิจ", tint: "bg-[#e2eadb]" },
   { id: "ready", number: "02", title: "พร้อม Move", caption: "เตรียมร่างกายก่อนเล่นกีฬา", status: "ชุดพื้นฐานพร้อมนาฬิกา", tint: "bg-[#f8e7b9]" },
   { id: "play", number: "03", title: "Move Play", caption: "เล่นเกมด้วยการขยับตัว", status: "เกมจับเวลาแบบเลือกเอง", tint: "bg-[#eae1ee]" },
   { id: "match", number: "04", title: "Move Match", caption: "หากิจกรรมกับเพื่อน", status: "ร่างคำชวนเพื่อน", tint: "bg-[#dcebe8]" },
@@ -84,7 +85,9 @@ export default function HomePage() {
       <section className="mt-6 rounded-3xl bg-white p-5 ring-1 ring-brand-200 sm:p-7" aria-labelledby="mode-heading">
         <p className="text-sm font-semibold text-brand-800">{current.status}</p>
         <h2 id="mode-heading" className="mt-1 text-2xl font-bold text-brand-900">{current.title}</h2>
-        {active === "quest" && <div className="mt-4 grid gap-5 lg:grid-cols-2">
+        {active === "quest" && <div className="mt-4 space-y-5"><CampusMap/>
+          <div className="border-t border-brand-200 pt-5"><p className="text-xs font-semibold text-brand-800">โหมดฝึกเล่น · ไม่ต้องออกเดิน</p><h3 className="mt-1 text-xl font-bold text-brand-900">ลองเก็บเหรียญจากภารกิจจำลอง</h3></div>
+          <div className="grid gap-5 lg:grid-cols-2">
           <div>
             <svg viewBox="0 0 400 205" role="img" aria-label="ภาพแผนที่สมมติ 3 จุด ไม่ใช่สถานที่จริง" className="w-full rounded-xl bg-[#edf0e2]">
               <path d="M10 170Q100 20 204 111T390 38" fill="none" stroke="#d2dbc4" strokeWidth="30"/>
@@ -92,14 +95,14 @@ export default function HomePage() {
               {points.map((p,i)=><g key={p.name}><circle cx={p.x} cy={p.y} r={point === i ? 17 : 12} fill={done.includes(i) ? "#42634a" : "#b42d0e"}/><text x={p.x} y={p.y+5} fill="white" textAnchor="middle" fontSize="12">{done.includes(i) ? "✓" : i+1}</text></g>)}
               <text x="16" y="190" fill="#526342" fontSize="12">แผนที่สมมติ ไม่ใช่ Google Maps</text>
             </svg>
-            <p className="mt-2 text-sm text-gray-600">แผนที่ตัวอย่างเท่านั้น ยังไม่ได้กำหนดจุดปลอดภัยในโรงเรียนจริง ขั้นถัดไปวางแผนใช้ OpenStreetMap / MapLibre แบบไม่เสียค่า API</p>
+            <p className="mt-2 text-sm text-gray-600">แผนที่ตัวอย่างทั้งสามจุดไม่มีที่ตั้งจริง ใช้ลองกติกาเท่านั้น</p>
           </div>
           <div>
             <div className="space-y-2">{points.map((p,i)=><button key={p.name} type="button" aria-pressed={point === i} onClick={()=>{setPoint(i);setStarted(false)}} className={`min-h-11 w-full rounded-xl border px-3 text-left text-sm ${point===i ? "border-brand-800 bg-brand-50" : "border-gray-200"}`}>{i+1}. {p.name}{done.includes(i) ? " (ทดลองแล้ว)" : ""}</button>)}</div>
             <button type="button" disabled={done.includes(point)} onClick={()=>{if(!started){setStarted(true);return;}onEarn(("q"+point) as RewardKey);setStarted(false)}} className="mt-4 min-h-12 w-full rounded-xl bg-brand-700 px-4 font-semibold text-white disabled:bg-gray-300 disabled:text-gray-700">{done.includes(point) ? "สำเร็จในโหมดจำลองแล้ว" : started ? "จำลองว่าถึงจุดหมาย +5 เหรียญ" : "เริ่มภารกิจจำลอง"}</button>
             <p className="mt-3 text-sm text-gray-700" role="status">{started ? "กำลังสาธิต ไม่ต้องเดินตามแผนที่จริง" : done.includes(point) ? "บันทึกเฉพาะในเครื่องนี้ ไม่ได้ส่งตำแหน่ง" : "เลือกจุดเพื่อเริ่มทดลอง"}</p>
           </div>
-        </div>}
+        </div></div>}
         {active === "ready" && <ReadyMove onEarn={onEarn} earned={id=>hasReward(progress,id)}/>}
         {active === "play" && <MovePlay onEarn={onEarn} earned={id=>hasReward(progress,id)}/>}
         {active === "match" && <MoveMatch/>}
