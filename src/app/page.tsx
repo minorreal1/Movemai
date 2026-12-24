@@ -3,7 +3,38 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import styles from "./relay.module.css";
+import "./relay-home.css";
+// Global selectors are intentionally namespaced; the existing CSS loader does not export CSS Modules.
+const styles = {
+  "portrait": "mm-relay-portrait",
+  "club": "mm-relay-club",
+  "skip": "mm-relay-skip",
+  "mast": "mm-relay-mast",
+  "logo": "mm-relay-logo",
+  "edition": "mm-relay-edition",
+  "lang": "mm-relay-lang",
+  "stage": "mm-relay-stage",
+  "land": "mm-relay-land",
+  "intro": "mm-relay-intro",
+  "stamp": "mm-relay-stamp",
+  "lead": "mm-relay-lead",
+  "primary": "mm-relay-primary",
+  "figure": "mm-relay-figure",
+  "pass": "mm-relay-pass",
+  "sunbadge": "mm-relay-sunbadge",
+  "stripe": "mm-relay-stripe",
+  "stations": "mm-relay-stations",
+  "sectionTitle": "mm-relay-sectionTitle",
+  "modes": "mm-relay-modes",
+  "station": "mm-relay-station",
+  "no": "mm-relay-no",
+  "arrow": "mm-relay-arrow",
+  "foot": "mm-relay-foot",
+  "book": "mm-relay-book",
+  "roster": "mm-relay-roster",
+  "rosterArt": "mm-relay-rosterArt",
+  "slot": "mm-relay-slot"
+} as const;
 
 type Lang = "th" | "en";
 type Buddy = { id: string; th: string; en: string; color: string; ink: string; kind: string; image?: string };
