@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import styles from "./relay.module.css";
 
 type Lang = "th" | "en";
@@ -25,7 +27,7 @@ const stations = [
 ];
 
 function Portrait({b}:{b:Buddy}){
-  if(b.image)return <img className={styles.portrait} src={b.image} alt="" draggable={false}/>;
+  if(b.image)return <Image unoptimized width={b.id==="milo"?657:620} height={b.id==="milo"?780:620} loading="eager" className={styles.portrait} src={b.image} alt="" draggable={false}/>;
   const bird=["cockatiel","budgie"].includes(b.kind),round=b.kind==="hamster",lop=b.kind==="lop",cat=b.kind==="tabby",corgi=b.kind==="corgi",fox=b.kind==="fox";
   return <svg className={styles.portrait} viewBox="0 0 160 160" aria-hidden="true">
     <ellipse cx="82" cy="144" rx="44" ry="7" fill="#163b33" opacity=".12"/>
@@ -44,25 +46,38 @@ function Portrait({b}:{b:Buddy}){
     </g></svg>;
 }
 
+type PrefKey = "mm-club-language" | "mm-club-buddy";
+const memoryPrefs: Partial<Record<PrefKey,string>> = {};
+function preference(key:PrefKey){try{return localStorage.getItem(key) ?? memoryPrefs[key]}catch{return memoryPrefs[key]}}
+function changePreference(key:PrefKey,value:string){memoryPrefs[key]=value;try{localStorage.setItem(key,value)}catch{}window.dispatchEvent(new Event("mm-club-change"))}
+function subscribePreferences(notify:()=>void){
+  const names=["mm-club-change","storage","popstate"] as const;
+  names.forEach(n=>window.addEventListener(n,notify));
+  return ()=>names.forEach(n=>window.removeEventListener(n,notify));
+}
+function currentLang():Lang{
+  const q=new URLSearchParams(location.search).get("lang");return q==="en"||q==="th"?q:preference("mm-club-language")==="en"?"en":"th";
+}
+function currentBuddy(){const id=preference("mm-club-buddy");return buddies.some(b=>b.id===id)?id!:"milo"}
+const defaultLang=():Lang=>"th",defaultBuddy=()=>"milo";
 export default function HomePage(){
-  const [lang,setLang]=useState<Lang>("th"), [buddy,setBuddy]=useState("milo");
+  const lang=useSyncExternalStore(subscribePreferences,currentLang,defaultLang);
+  const buddy=useSyncExternalStore(subscribePreferences,currentBuddy,defaultBuddy);
   const dialog=useRef<HTMLDialogElement>(null), buddyButton=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{
-    let savedLang=null,savedBuddy=null;try{savedLang=localStorage.getItem("mm-club-language");savedBuddy=localStorage.getItem("mm-club-buddy")}catch{}
-    const q=new URLSearchParams(location.search).get("lang");
-    const l=q==="en"||q==="th"?q:savedLang==="en"?"en":"th";
-    setLang(l);document.documentElement.lang=l;
-    if(buddies.some(b=>b.id===savedBuddy))setBuddy(savedBuddy!);
-  },[]);
+  useEffect(()=>{document.documentElement.lang=lang},[lang]);
   const b=buddies.find(x=>x.id===buddy)||buddies[0],en=lang==="en",t=(th:string,eng:string)=>en?eng:th;
-  function language(){const l=en?"th":"en";setLang(l);document.documentElement.lang=l;try{localStorage.setItem("mm-club-language",l)}catch{}}
-  function select(id:string){setBuddy(id);try{localStorage.setItem("mm-club-buddy",id)}catch{}dialog.current?.close()}
+  function language(){
+    const l=en?"th":"en",u=new URL(location.href);
+    if(u.searchParams.has("lang")){u.searchParams.set("lang",l);history.replaceState(history.state,"",u)}
+    changePreference("mm-club-language",l);
+  }
+  function select(id:string){changePreference("mm-club-buddy",id);dialog.current?.close()}
   const route=(url:string)=>url+"?lang="+lang;
   return <div className={styles.club}>
     <a className={styles.skip} href="#stations">{t("ข้ามไปเลือกโหมด","Skip to stations")}</a>
-    <header className={styles.mast}><a className={styles.logo} href="/" aria-label="MoveMind Home"><svg viewBox="0 0 45 32" aria-hidden="true"><path d="M4 26 14 5 18 21 30 4 34 21 41 9"/></svg>MoveMind</a><span className={styles.edition}>FIELD DEPT. / KHON KAEN</span><button className={styles.lang} type="button" onClick={language} aria-label={t("Switch to English","เปลี่ยนเป็นภาษาไทย")}>{en?"ไทย":"EN"}</button></header>
+    <header className={styles.mast}><Link prefetch={false} className={styles.logo} href="/" aria-label="MoveMind Home"><svg viewBox="0 0 45 32" aria-hidden="true"><path d="M4 26 14 5 18 21 30 4 34 21 41 9"/></svg>MoveMind</Link><span className={styles.edition}>FIELD DEPT. / KHON KAEN</span><button className={styles.lang} type="button" onClick={language} aria-label={t("Switch to English","เปลี่ยนเป็นภาษาไทย")}>{en?"ไทย":"EN"}</button></header>
     <main><section className={styles.stage} aria-labelledby="club-title">
-      <img className={styles.land} src="/relay/art/land.svg" alt="" />
+      <Image unoptimized width={1440} height={580} loading="eager" className={styles.land} src="/relay/art/land.svg" alt="" />
       <div className={styles.intro}><p className={styles.stamp}><i/> {t("สโมสรขยับตัว · ขอนแก่น","Movement club · Khon Kaen")}</p>
         <h1 id="club-title">RELAY<br/><span>CLUB</span><em>.</em></h1>
         <p className={styles.lead}>{t("คู่หูพร้อมแล้ว วันนี้จะไปไหนกัน?","Your buddy is ready. Where to today?")}</p>
@@ -74,7 +89,7 @@ export default function HomePage(){
     </section>
     <div className={styles.stripe}><span>MM / RELAY CLUB</span><span>KHON KAEN · THAILAND</span></div>
     <section id="stations" className={styles.stations}><div className={styles.sectionTitle}><h2>{t("เลือกโหมด","Choose a station")}</h2><span>01—04 / FIELD GUIDE</span></div>
-      <nav className={styles.modes} aria-label={t("เลือกโหมดของ MoveMind","MoveMind stations")}>{stations.map(s=><a className={styles.station} key={s.id} href={route(s.url)} style={{backgroundColor:s.c}}><span className={styles.no}>Nº {s.n}</span><img src={"/relay/art/"+s.id+".webp"} alt="" loading="lazy"/><div><h3>{s.label}</h3><p>{en?s.en:s.th}</p></div><span className={styles.arrow} aria-hidden="true">↗</span></a>)}</nav>
+      <nav className={styles.modes} aria-label={t("เลือกโหมดของ MoveMind","MoveMind stations")}>{stations.map(s=><a className={styles.station} key={s.id} href={route(s.url)} style={{backgroundColor:s.c}}><span className={styles.no}>Nº {s.n}</span><Image unoptimized width={s.id==="warm"?364:s.id==="play"?390:400} height={s.id==="warm"?156:s.id==="play"?266:s.id==="quest"?200:273} src={"/relay/art/"+s.id+".webp"} alt="" loading="lazy"/><div><h3>{s.label}</h3><p>{en?s.en:s.th}</p></div><span className={styles.arrow} aria-hidden="true">↗</span></a>)}</nav>
     </section></main>
     <footer className={styles.foot}><span>{t("เล่นในเครื่องของคุณ ไม่ต้องสร้างบัญชี","Play on your device. No account needed.")}</span><a href="/relay/credits.txt">{t("เครดิต","Credits")}</a></footer>
     <dialog className={styles.book} ref={dialog} onClose={()=>buddyButton.current?.focus()} onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}} aria-labelledby="buddy-title">
