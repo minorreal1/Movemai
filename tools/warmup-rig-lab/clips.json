@@ -1,0 +1,67 @@
+{
+  "march": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "knee": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "heel-dig": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "shoulder-roll": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "squat": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "side-step": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "heel-raise": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "arm-circle": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "torso-turn": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "heel-flick": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "weight-shift": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "forward-step": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  },
+  "shoulder-rotate": {
+    "frames": 55,
+    "fps": 18,
+    "rig": "Bip01"
+  }
+}
