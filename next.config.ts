@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Keep direct mode links stable. Each public mode is independently loaded.
+  // The legacy non-public game providers remain off; /play is now the public map.
+  async rewrites() {
+    return { beforeFiles: [
+      { source: "/move-quest", destination: "/relay/quest.html" },
+      { source: "/play", destination: "/relay/quest.html" },
+      { source: "/move-match", destination: "/relay/match.html" },
+      { source: "/prompt-move", destination: "/relay/warmup.html" },
+      { source: "/move-play", destination: "/relay/arcade/index.html" },
+    ], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
       {

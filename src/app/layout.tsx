@@ -12,15 +12,15 @@ const prompt = Prompt({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Movemai", template: "%s · Movemai" },
-  description: "เดินไปยังจุดภารกิจในโรงเรียน เก็บเหรียญ แล้วเลี้ยงสัตว์เลี้ยงของคุณ (ต้นแบบเพื่อการทดลอง)",
-  applicationName: "Movemai",
-  appleWebApp: { capable: true, title: "Movemai", statusBarStyle: "default" },
+  title: { default: "MoveMind · Relay Club", template: "%s · MoveMind" },
+  description: "เลือกคู่หู สำรวจแผนที่ ทดลองภารกิจ เล่นเกม และค้นสนามกีฬาในขอนแก่นกับ MoveMind",
+  applicationName: "MoveMind",
+  appleWebApp: { capable: true, title: "MoveMind", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#d23a0b",
+  themeColor: "#183d38",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

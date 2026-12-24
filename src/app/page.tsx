@@ -1,117 +1,86 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, useRef } from "react";
-import { GAME_CONFIG } from "@/config/game";
-import { ReadyMove, MovePlay, MoveMatch } from "./demo-tools";
-import { CampusMap } from "./campus-map";
-import { balance, earn, hasReward, normalizeProgress, plant, EMPTY_PROGRESS, MAX_PLANTS, PLANT_COST, type RewardKey, type Progress, type Pet } from "@/lib/local-demo";
+import { useEffect, useRef, useState } from "react";
+import styles from "./relay.module.css";
 
-type Mode = "quest" | "ready" | "play" | "match";
-const modes = [
-  { id: "quest", number: "01", title: "Move Quest", caption: "เดินสำรวจจุดภารกิจ", status: "สำรวจแผนที่และลองภารกิจ", tint: "bg-[#e2eadb]" },
-  { id: "ready", number: "02", title: "พร้อม Move", caption: "เตรียมร่างกายก่อนเล่นกีฬา", status: "ชุดพื้นฐานพร้อมนาฬิกา", tint: "bg-[#f8e7b9]" },
-  { id: "play", number: "03", title: "Move Play", caption: "เล่นเกมด้วยการขยับตัว", status: "เกมจับเวลาแบบเลือกเอง", tint: "bg-[#eae1ee]" },
-  { id: "match", number: "04", title: "Move Match", caption: "หากิจกรรมกับเพื่อน", status: "ร่างคำชวนเพื่อน", tint: "bg-[#dcebe8]" },
-] as const;
-
-const points = [
-  { name: "สวนตัวอย่าง", x: 70, y: 142 },
-  { name: "ลานกิจกรรมตัวอย่าง", x: 184, y: 67 },
-  { name: "สนามตัวอย่าง", x: 322, y: 122 },
+type Lang = "th" | "en";
+type Buddy = { id: string; th: string; en: string; color: string; ink: string; kind: string; image?: string };
+const buddies: Buddy[] = [
+  {id:"milo",th:"ไมโล",en:"Milo",color:"#f5bd70",ink:"#83441d",kind:"golden",image:"/relay/art/milo.webp"},
+  {id:"british",th:"บริติช ชอร์ตแฮร์",en:"British Shorthair",color:"#b3c1dc",ink:"#414e74",kind:"cat",image:"/relay/art/british.webp"},
+  {id:"corgi",th:"คอร์กี",en:"Corgi",color:"#eaaa65",ink:"#7e482c",kind:"corgi"},
+  {id:"shiba",th:"ชิบะอินุ",en:"Shiba Inu",color:"#dc9253",ink:"#60382a",kind:"shiba"},
+  {id:"tabby",th:"แมวลายสลิด",en:"Tabby Cat",color:"#c3b89e",ink:"#5d574a",kind:"tabby"},
+  {id:"fox",th:"จิ้งจอกแดง",en:"Red Fox",color:"#f88d55",ink:"#7c4331",kind:"fox"},
+  {id:"lop",th:"ฮอลแลนด์ลอป",en:"Holland Lop",color:"#ecb6b4",ink:"#774f5a",kind:"lop"},
+  {id:"cockatiel",th:"นกค็อกคาเทล",en:"Cockatiel",color:"#f6da78",ink:"#645638",kind:"cockatiel"},
+  {id:"budgie",th:"นกหงส์หยก",en:"Budgerigar",color:"#83c6ab",ink:"#355d5c",kind:"budgie"},
+  {id:"hamster",th:"แฮมสเตอร์ซีเรียน",en:"Syrian Hamster",color:"#d7aa74",ink:"#765b40",kind:"hamster"},
+];
+const stations = [
+  {id:"quest",n:"01",label:"Move Quest",th:"สำรวจแผนที่และฝึกอ่านจุดภารกิจ",en:"Explore the map and practise a route",url:"/move-quest",c:"#b6d4ed"},
+  {id:"warm",n:"02",label:"Prompt Move",th:"เลือกกีฬาและเปิดนาฬิกาวอร์มอัป",en:"Pick a sport and set a warm-up timer",url:"/prompt-move",c:"#ffd486"},
+  {id:"play",n:"03",label:"Move Play",th:"ลองเกมจังหวะ เป้าหมาย และความจำ",en:"Play rhythm, target and memory games",url:"/move-play",c:"#d4b2d9"},
+  {id:"match",n:"04",label:"Move Match",th:"ค้นสนาม กีฬา และสวนในขอนแก่น",en:"Find courts, sports and parks in Khon Kaen",url:"/move-match",c:"#a7dbb7"}
 ];
 
-function ModeIcon({name}: {name:Mode | "garden" | "coin"}) {
-  const paths: Record<Mode | "garden" | "coin", React.ReactNode> = {
-    quest: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15m6-12v15"/></>,
-    ready: <><circle cx="12" cy="4.5" r="2"/><path d="m4 10 8-2 8 2m-8-2v6m0 0-4 7m4-7 4 7"/></>,
-    play: <><path d="M8 8h8l4 5 1 5-3 2-5-4h-2l-5 4-3-2 1-5 4-5Z"/><path d="M7 12v4m-2-2h4m7-1h.01m2 3h.01"/></>,
-    match: <><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m3-13a3 3 0 0 1 0 6m2 7v-3a6 6 0 0 0-2.3-4.7"/></>,
-    garden: <><path d="M12 21v-9M12 15C4 15 4 9 4 5c7 0 8 4 8 10Zm0-3c0-6 3-9 8-9 0 7-4 9-8 9Z"/></>,
-    coin: <><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-3-8h5a2 2 0 0 1 0 4H9m5 0a2 2 0 0 1 0 4H9"/></>,
-  };
-  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+function Portrait({b}:{b:Buddy}){
+  if(b.image)return <img className={styles.portrait} src={b.image} alt="" draggable={false}/>;
+  const bird=["cockatiel","budgie"].includes(b.kind),round=b.kind==="hamster",lop=b.kind==="lop",cat=b.kind==="tabby",corgi=b.kind==="corgi",fox=b.kind==="fox";
+  return <svg className={styles.portrait} viewBox="0 0 160 160" aria-hidden="true">
+    <ellipse cx="82" cy="144" rx="44" ry="7" fill="#163b33" opacity=".12"/>
+    <g stroke={b.ink} strokeWidth="2.9" strokeLinejoin="round">
+      {bird?<><path d="M53 91q-3-27 15-42 15-12 38-5 25 10 19 38l-12 38-40 17-24-11z" fill={b.color}/><path d="M60 90q-5 28-24 37 20 5 37-7" fill={b.color}/><path d="M105 78l22 9-20 11" fill="#e6a04c"/>
+      {b.kind==="cockatiel"?<path d="M75 49 64 19 79 35 80 12 90 41" fill={b.color}/>:<g fill="none"><path d="m71 48 5 7 6-3m-15 2 6 8 7-3m-15 2 6 8"/></g>}
+      <circle cx="96" cy="77" r="5" fill={b.ink}/><circle cx="90" cy="91" r="7" fill={b.kind==="cockatiel"?"#f48d57":"#d6ceff"} stroke="none"/><path d="M68 92q-6 14-17 19" fill="none"/>
+      </>:<>{round?<><circle cx="41" cy="56" r="18" fill={b.color}/><circle cx="115" cy="56" r="18" fill={b.color}/></>:lop?<><path d="M57 52q-18-17-31 7-14 42 1 50 14 3 22-41" fill={b.color}/><path d="M102 54q24-20 30 13 8 42-4 46-13 0-22-37" fill={b.color}/></>:<><path d={corgi?"M35 69Q17 3 51 24l21 28":"M33 71 32 23q3-5 39 29"} fill={b.color}/><path d={corgi?"M93 54q22-45 36-34 10 14-5 56":"m94 52 34-30 1 49"} fill={b.color}/><path d="m40 51-2-16 16 17m54-1 14-16-1 20" stroke="#d98c82" fill="#d98c82"/></>}
+      <path d={fox?"M29 79Q37 44 79 45q40 0 55 34l-8 19-45 34-47-29z":"M30 84q0-39 49-40 51 0 51 43 1 41-51 42-51-2-49-45Z"} fill={b.color}/>
+      {cat?<g fill="none" strokeWidth="4"><path d="m61 49 6 10m9-12 4 11m12-10-3 11m-50 30 11 5m66-5-10 5"/></g>:null}
+      <path d={fox?"m32 86 36 13 12 7 12-7 35-15q-4 27-47 47-41-18-48-45":"M47 97q13-11 26-3l7 3 8-3q14-6 26 4-6 27-34 28-27-2-33-29"} fill="#fff0d2" stroke="none"/>
+      <ellipse cx="55" cy="83" rx="4.2" ry="5.4" fill={b.ink}/><ellipse cx="105" cy="83" rx="4.2" ry="5.4" fill={b.ink}/>
+      <path d="m73 98 14 0-7 6Z" fill={b.ink}/><path d="M80 104q-3 9-10 5m10-5q4 9 10 4" fill="none"/>
+      <path d="M52 123q26 12 54-2l3 11-27 11-34-10z" fill="#f46243"/><circle cx="81" cy="137" r="6" fill="#fada74"/>
+      </>}
+    </g></svg>;
 }
 
-export default function HomePage() {
-  const [active, setActive] = useState<Mode | "garden">("quest");
-  const [point, setPoint] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [progress,setProgress]=useState<Progress>({...EMPTY_PROGRESS,earned:[]});
+export default function HomePage(){
+  const [lang,setLang]=useState<Lang>("th"), [buddy,setBuddy]=useState("milo");
+  const dialog=useRef<HTMLDialogElement>(null), buddyButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
-    try {
-      const stored=localStorage.getItem("movemai-local-v2");
-      const old: unknown=JSON.parse(localStorage.getItem("movemai-demo-v1")??"[]");
-      const migrated=Array.isArray(old)?{earned:old.filter(i=>Number.isInteger(i)&&i>=0&&i<3).map(i=>"q"+i)}:null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setProgress(normalizeProgress(stored?JSON.parse(stored):migrated));
-    }catch{/* optional storage */}
+    let savedLang=null,savedBuddy=null;try{savedLang=localStorage.getItem("mm-club-language");savedBuddy=localStorage.getItem("mm-club-buddy")}catch{}
+    const q=new URLSearchParams(location.search).get("lang");
+    const l=q==="en"||q==="th"?q:savedLang==="en"?"en":"th";
+    setLang(l);document.documentElement.lang=l;
+    if(buddies.some(b=>b.id===savedBuddy))setBuddy(savedBuddy!);
   },[]);
-  function save(value:Progress){
-    setProgress(value);
-    try{localStorage.setItem("movemai-local-v2",JSON.stringify(value));localStorage.removeItem("movemai-demo-v1")}catch{/* optional storage */}
-  }
-  function onEarn(id:RewardKey){save(earn(progress,id))}
-  const done=[0,1,2].filter(i=>hasReward(progress,("q"+i) as RewardKey));
-  const coins=balance(progress);
-  const petNames:Record<Pet,string>={buffalo:"เจ้าทุ่ง · ควายไทย",elephant:"ใบบัว · ช้างไทย",cat:"มะลิ · แมววิเชียรมาศ"};
-  const current = modes.find(m => m.id === active);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const previousMode = useRef(active);
-  useEffect(()=>{
-    if(previousMode.current!==active){previousMode.current=active;window.scrollTo(0,0);headingRef.current?.focus({preventScroll:true});}
-  },[active]);
-
-  return (
-    <div className="mm-app">
-      <a className="mm-skip" href="#mm-main">ข้ามไปยังเนื้อหา</a>
-      <header className="mm-header">
-        <div className="mm-head-inner">
-          <button className="mm-brand" type="button" onClick={()=>setActive("quest")} aria-label="Movemai กลับ Move Quest"><span className="mm-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17 10 6l4 8 4-6 3 9" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/></svg></span>Movemai<span className="mm-demo">ทดลอง</span></button>
-          <button type="button" className="mm-garden-link" aria-label={"เปิดสวนของฉัน "+coins+" เหรียญทดลอง"} aria-pressed={active==="garden"} onClick={()=>setActive("garden")}><ModeIcon name="garden"/><span className="mm-coin"><ModeIcon name="coin"/><strong>{coins}</strong></span></button>
-        </div>
-      </header>
-      <main id="mm-main" className="mm-main">
-        <div className="mm-page-head"><div><p className="mm-kicker">{active==="garden"?"คู่หูของฉัน":"MOVEMAI / "+(current?.number??"")}</p><h1 ref={headingRef} tabIndex={-1}>{active==="garden"?"สวนของฉัน":current?.title}</h1></div>{active==="quest"&&<div className="mm-progress"><strong>{done.length}<span>/3</span></strong><small>ภารกิจจำลอง</small></div>}</div>
-        {active==="quest"&&<div className="mm-quest-layout">
-          <CampusMap/>
-          <section className="mm-quest-sheet" aria-labelledby="quest-training-heading">
-            <div className="mm-sheet-head"><div><p className="mm-kicker">โหมดฝึกเล่น · ไม่ต้องออกเดิน</p><h2 id="quest-training-heading">ภารกิจจำลอง</h2></div><span className="mm-reward">+5 เหรียญ</span></div>
-            <p className="mm-sheet-desc">จุดสมมติ ใช้ทดลองกติกาเท่านั้น ไม่เชื่อมกับแผนที่จริง</p>
-            <div className="mm-training-map">
-              <svg viewBox="0 0 400 115" role="img" aria-label="แผนผังเกมสมมติสามจุด ไม่ใช่สถานที่จริง">
-                <path d="M36 93 Q88 83 106 37 T211 64 T357 42" fill="none" stroke="#cbd5be" strokeWidth="25" strokeLinecap="round"/>
-                <path d="M70 82 Q130 25 184 33 Q260 35 322 75" fill="none" stroke="#74876b" strokeWidth="3" strokeDasharray="5 6"/>
-                {points.map((p,i)=><g key={p.name}><circle cx={p.x} cy={[82,33,75][i]} r={point===i?17:13} fill={done.includes(i)?"#395945":point===i?"#b42d0e":"#fdfcf7"} stroke={point===i?"#b42d0e":"#82917a"} strokeWidth="2"/><text x={p.x} y={[82,33,75][i]+4.5} fill={point===i||done.includes(i)?"white":"#395945"} textAnchor="middle" fontSize="12" fontWeight="600">{done.includes(i)?"✓":i+1}</text></g>)}
-              </svg><span>แผนผังเกมเท่านั้น</span>
-            </div>
-            <div className="mm-point-list" aria-label="เลือกจุดสมมติ">{points.map((p,i)=><button key={p.name} type="button" aria-pressed={point===i} onClick={()=>{setPoint(i);setStarted(false)}}><span className="mm-point-num">{done.includes(i)?"✓":i+1}</span><span>{p.name}</span>{point===i&&<span className="mm-point-selected">เลือก</span>}</button>)}</div>
-            <button type="button" className="mm-primary" disabled={done.includes(point)} onClick={()=>{if(!started){setStarted(true);return;}onEarn(("q"+point) as RewardKey);setStarted(false)}}>{done.includes(point)?"สำเร็จในโหมดจำลองแล้ว":started?"จำลองว่าถึงจุดหมาย +5 เหรียญ":"เริ่มภารกิจจำลอง"}</button>
-            <p className="mm-quest-status" role="status">{started?"กำลังสาธิต ไม่ต้องเดินตามแผนที่จริง":done.includes(point)?"บันทึกเฉพาะในเครื่องนี้ ไม่ได้ส่งตำแหน่ง":"เลือกจุดเพื่อเริ่มทดลอง"}</p>
-          </section>
-        </div>}
-        {active==="ready"&&<section className="mm-mode-content" aria-label="พร้อม Move"><ReadyMove onEarn={onEarn} earned={id=>hasReward(progress,id)}/></section>}
-        {active==="play"&&<section className="mm-mode-content" aria-label="Move Play"><MovePlay onEarn={onEarn} earned={id=>hasReward(progress,id)}/></section>}
-        {active==="match"&&<section className="mm-mode-content" aria-label="Move Match"><MoveMatch/></section>}
-        {active==="garden"&&<div className="mm-garden-wrap">        <section aria-labelledby="garden-heading" className="mm-garden overflow-hidden rounded-2xl bg-brand-900 text-white">
-          <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5"><div><p className="text-xs tracking-wide text-brand-100">สวนของฉัน</p><h2 id="garden-heading" className="mt-1 text-xl font-bold">{petNames[progress.pet]}</h2></div><span className="rounded-full bg-white/15 px-3 py-2 font-bold tabular-nums">{coins} เหรียญ</span></div>
-          <svg viewBox="0 0 400 180" role="img" aria-label={"สวนของ "+petNames[progress.pet]+" มีต้นไม้ "+progress.plants+" ต้น"} className="mt-3 w-full bg-[#ef9b62]">
-            <circle cx="310" cy="48" r="35" fill="#ffe2a2"/><path d="M0 110Q90 30 200 110T400 92V180H0" fill="#ce613c"/><path d="M0 145Q120 90 270 142T400 125V180H0" fill="#83443b"/><ellipse cx="200" cy="153" rx="65" ry="12" fill="#492d2c" opacity=".5"/>
-            {Array.from({length:progress.plants},(_,i)=><g key={i} transform={`translate(${[35,365,71,330,108][i]},${[142,149,151,155,165][i]})`}><path d="M0 0V-20" stroke="#403c2a" strokeWidth="3"/><path d="M0-12Q-19-20-12-33Q0-30 0-15Q10-35 19-25Q15-14 0-12" fill="#8caa6a"/></g>)}
-            {progress.pet==="buffalo"&&<g><path d="M169 99Q136 94 136 77Q153 92 176 83M231 99Q264 94 264 77Q247 92 224 83" fill="#fae0a7" stroke="#5d7769" strokeWidth="5"/><ellipse cx="200" cy="112" rx="46" ry="38" fill="#8fa99c"/><ellipse cx="200" cy="134" rx="28" ry="17" fill="#cccaad"/><circle cx="185" cy="107" r="4" fill="#253a35"/><circle cx="215" cy="107" r="4" fill="#253a35"/><circle cx="192" cy="132" r="3" fill="#57655a"/><circle cx="208" cy="132" r="3" fill="#57655a"/></g>}
-            {progress.pet==="elephant"&&<g><ellipse cx="163" cy="112" rx="24" ry="29" fill="#9e99c5"/><ellipse cx="237" cy="112" rx="24" ry="29" fill="#9e99c5"/><ellipse cx="200" cy="110" rx="39" ry="39" fill="#b6afd9"/><path d="M200 128Q184 156 219 153" fill="none" stroke="#b6afd9" strokeWidth="17" strokeLinecap="round"/><circle cx="186" cy="108" r="4" fill="#38354c"/><circle cx="214" cy="108" r="4" fill="#38354c"/></g>}
-            {progress.pet==="cat"&&<g><path d="M166 100L165 68 193 89H207L235 68 234 100" fill="#61463b"/><ellipse cx="200" cy="119" rx="40" ry="36" fill="#f2d8af"/><path d="M173 112Q182 102 200 109Q218 102 227 112Q223 138 200 141Q177 138 173 112" fill="#674a3f"/><circle cx="188" cy="117" r="4" fill="#b3dfe0"/><circle cx="212" cy="117" r="4" fill="#b3dfe0"/><path d="M196 131H204L200 135Z" fill="#f3a699"/></g>}
-          </svg>
-          <div className="space-y-3 p-5"><div className="grid grid-cols-3 gap-2">{(["buffalo","elephant","cat"] as const).map(p=><button type="button" key={p} aria-pressed={progress.pet===p} onClick={()=>save({...progress,pet:p})} className={`min-h-11 rounded-lg border px-2 text-xs font-medium ${progress.pet===p?"border-white bg-white text-brand-900":"border-brand-300 text-white"}`}>{p==="buffalo"?"ควายไทย":p==="elephant"?"ช้างไทย":"วิเชียรมาศ"}</button>)}</div>
-          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm">{progress.plants}/{MAX_PLANTS} ต้น</span><button type="button" onClick={()=>save(plant(progress))} disabled={coins<PLANT_COST||progress.plants>=MAX_PLANTS} className="min-h-11 rounded-xl bg-[#ffe0a7] px-4 font-semibold text-brand-900 disabled:opacity-45">ปลูกต้นไม้ · {PLANT_COST} เหรียญ</button></div>
-          <p className="text-xs leading-relaxed text-brand-100">เหรียญทดลองสะสมจากการใช้เครื่องมือ ไม่ใช่คะแนนสุขภาพหรือการยืนยันกิจกรรมทางกาย</p>
-          <button type="button" onClick={()=>{if(window.confirm("ล้างเหรียญ สวน และความคืบหน้าในเครื่องนี้หรือไม่?")){save({...EMPTY_PROGRESS,earned:[]});setStarted(false);}}} className="min-h-11 text-xs text-brand-100 underline">ล้างความคืบหน้าในเครื่อง</button></div>
-        </section><p className="mm-garden-note">สัตว์และต้นไม้เป็นความคืบหน้าจำลอง เก็บเฉพาะในเบราว์เซอร์นี้</p><button type="button" className="mm-secondary" onClick={()=>setActive("quest")}>กลับไปทำภารกิจ</button></div>}
-        <footer className="mm-footer"><p>ไม่ขอตำแหน่ง ไม่เปิดกล้อง ความคืบหน้าบันทึกในเครื่องนี้เท่านั้น</p><Link href="/privacy">ความเป็นส่วนตัว</Link>
-          {GAME_CONFIG.features.safePilot ? <Link href="/login">เข้าสู่การทดลองด้วยบัญชีที่ผู้ดูแลจัดเตรียม</Link> : <span>การทดลองจริงยังไม่เปิดรับผู้เข้าร่วม</span>}
-        </footer>
-      </main>
-      <nav className="mm-nav" aria-label="โหมดการใช้งาน"><div className="mm-nav-inner">{modes.map(m=><button key={m.id} type="button" onClick={()=>setActive(m.id)} aria-pressed={active===m.id} aria-label={m.title}><ModeIcon name={m.id}/><span>{m.id==="quest"?"Quest":m.id==="ready"?"พร้อม Move":m.id==="play"?"Play":"Match"}</span></button>)}</div></nav>
-    </div>
-  );
+  const b=buddies.find(x=>x.id===buddy)||buddies[0],en=lang==="en",t=(th:string,eng:string)=>en?eng:th;
+  function language(){const l=en?"th":"en";setLang(l);document.documentElement.lang=l;try{localStorage.setItem("mm-club-language",l)}catch{}}
+  function select(id:string){setBuddy(id);try{localStorage.setItem("mm-club-buddy",id)}catch{}dialog.current?.close()}
+  const route=(url:string)=>url+"?lang="+lang;
+  return <div className={styles.club}>
+    <a className={styles.skip} href="#stations">{t("ข้ามไปเลือกโหมด","Skip to stations")}</a>
+    <header className={styles.mast}><a className={styles.logo} href="/" aria-label="MoveMind Home"><svg viewBox="0 0 45 32" aria-hidden="true"><path d="M4 26 14 5 18 21 30 4 34 21 41 9"/></svg>MoveMind</a><span className={styles.edition}>FIELD DEPT. / KHON KAEN</span><button className={styles.lang} type="button" onClick={language} aria-label={t("Switch to English","เปลี่ยนเป็นภาษาไทย")}>{en?"ไทย":"EN"}</button></header>
+    <main><section className={styles.stage} aria-labelledby="club-title">
+      <img className={styles.land} src="/relay/art/land.svg" alt="" />
+      <div className={styles.intro}><p className={styles.stamp}><i/> {t("สโมสรขยับตัว · ขอนแก่น","Movement club · Khon Kaen")}</p>
+        <h1 id="club-title">RELAY<br/><span>CLUB</span><em>.</em></h1>
+        <p className={styles.lead}>{t("คู่หูพร้อมแล้ว วันนี้จะไปไหนกัน?","Your buddy is ready. Where to today?")}</p>
+        <a href={route("/move-quest")} className={styles.primary}>{t("เข้า Move Quest","Enter Move Quest")} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div className={styles.figure} key={b.id}><Portrait b={b}/></div>
+      <button type="button" ref={buddyButton} className={styles.pass} onClick={()=>dialog.current?.showModal()}><span>{t("คู่หูของฉัน","MY COMPANION")}</span><strong>{en?b.en:b.th}</strong><i>{t("เปลี่ยนคู่หู","Switch buddy")} ↗</i></button>
+      <div className={styles.sunbadge} aria-hidden="true"><span>FIELD SERIES</span>RC<span>CLUB / 01</span></div>
+    </section>
+    <div className={styles.stripe}><span>MM / RELAY CLUB</span><span>KHON KAEN · THAILAND</span></div>
+    <section id="stations" className={styles.stations}><div className={styles.sectionTitle}><h2>{t("เลือกโหมด","Choose a station")}</h2><span>01—04 / FIELD GUIDE</span></div>
+      <nav className={styles.modes} aria-label={t("เลือกโหมดของ MoveMind","MoveMind stations")}>{stations.map(s=><a className={styles.station} key={s.id} href={route(s.url)} style={{backgroundColor:s.c}}><span className={styles.no}>Nº {s.n}</span><img src={"/relay/art/"+s.id+".webp"} alt="" loading="lazy"/><div><h3>{s.label}</h3><p>{en?s.en:s.th}</p></div><span className={styles.arrow} aria-hidden="true">↗</span></a>)}</nav>
+    </section></main>
+    <footer className={styles.foot}><span>{t("เล่นในเครื่องของคุณ ไม่ต้องสร้างบัญชี","Play on your device. No account needed.")}</span><a href="/relay/credits.txt">{t("เครดิต","Credits")}</a></footer>
+    <dialog className={styles.book} ref={dialog} onClose={()=>buddyButton.current?.focus()} onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}} aria-labelledby="buddy-title">
+      <header><div><small>RELAY CLUB / BUDDY BOOK</small><h2 id="buddy-title">{t("เลือกคู่หู","Pick your buddy")}</h2></div><button type="button" onClick={()=>dialog.current?.close()} aria-label={t("ปิด","Close")}>×</button></header>
+      <p>{t("เลือกได้ฟรีทั้ง 10 ตัว เปลี่ยนได้ทุกเมื่อ","All ten companions are free. Switch at any time.")}</p>
+      <div className={styles.roster}>{buddies.map((pet,i)=><button key={pet.id} type="button" onClick={()=>select(pet.id)} aria-pressed={b.id===pet.id}><span className={styles.rosterArt} style={{backgroundColor:pet.color+"55"}}><span className={styles.slot}>{String(i+1).padStart(2,"0")}</span><Portrait b={pet}/></span><b>{en?pet.en:pet.th}</b><small>{pet.image?t("โมเดลเรนเดอร์","Studio render"):t("ภาพคู่หู","Illustrated buddy")}</small></button>)}</div>
+    </dialog>
+  </div>;
 }
