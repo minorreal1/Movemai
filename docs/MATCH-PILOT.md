@@ -1,0 +1,18 @@
+# Move Match • supervised school sessions
+
+Public Move Match is a sports venue map. A local plan is **not posted**, cannot be joined by another person, and is not a reservation. No individual device position, check-in, chat, member list or user photograph is required. Do not present the private pilot below as a live feature. The public map does not call it.
+
+## Closed by default
+The server-only Next.js endpoints at `/api/match/parties` are for a single private school cohort. GET / POST are both closed unless the existing Firebase verified + revoked-token check and explicit legacy approved pilot gates pass. Additional mandatory gates: `MATCH_SUPERVISED_PILOT=true`, restricted `MATCH_SCHOOL_COHORT` key, exact school-approved `MATCH_SUPERVISED_PARTICIPANTS` Firebase UIDs, and `MATCH_TTL_CONFIGURED=true` only once TTL policies **actually exist**. No environment, deployment rules or database has been provisioned by this change. Do not enable the legacy public game just to test these routes.
+
+An authorized supervisor must approve venue, participation, accessibility, dress, time, capacity, transport and safeguarding; configure no contact data in slots. `MATCH_APPROVED_SESSIONS` is JSON of at most 32 objects `{venueId,sport,startMs,endMs,capacity}`. The venue/sport pair must exist in the 10-place catalogue. Capacity 2–8; duration 15–120 minutes; must be same-day within 07:00–19:00 Bangkok (end strictly before 19:00). Use epoch milliseconds, keep slots immutable through the end. No unsupervised/residential locations or public schoolwide rendezvous. The UI must explicitly distinguish posting to the closed school cohort from making a private local plan.
+
+## Contract for an approved private client
+Only send a verified Firebase bearer token over HTTPS. GET lists approved slots upcoming within 7 days or ongoing; exposes counts and only the requesting user's membership bit, no roster. POST JSON accepts **only** `{op:"create"|"join"|"leave",slotId}`; no caller-supplied coordinates, contact data, free text, UIDs or start times. Create opens the previously empty approved slot and reserves the first place. Join another open slot until full. The first user has no public host badge or unilateral right to message/recruit other people. Last person leaving closes the game. A member can have only one pending/active session. Retried same-person joins do not double-count.
+
+Server uses a Firestore transaction to reread both headcount + caller membership before updating; no direct client database access. Existing deny-all Firestore rules already cover all match collections. Never relax them. Document data: `matchSlots` counts and expiry; `matchAttendance` per-member current slot ID and expiry, private to server. Set `expiresAt` Firestore TTL on both groups, then verify deletes and the account-erasure procedure with school administrators before pilot activation. App filters ended sessions independently of eventual TTL deletion. Audit abuse-reporting, cancellation and consent off-platform with school before trials.
+
+## Validation boundary
+Unit/contract tests are not a real school-network concurrency test. Before public claims of live shared parties, require reviewed account deletion/retention, staffed test slot and authorized private devices with two verified participants, plus last-seat contention and deny-access checks. Never use real student accounts for fixture testing. No live pilot activated.
+
+Primary docs: [Firestore atomic transactions](https://firebase.google.com/docs/firestore/manage-data/transactions) and [TTL behavior](https://firebase.google.com/docs/firestore/ttl).
