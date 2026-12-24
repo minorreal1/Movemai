@@ -1,10 +1,12 @@
-MOVEMIND · RELAY CLUB
+MoveMAI · SUNBREAK PARK
 
-Milo and British Shorthair studio renders, station emblems, and field illustration prepared for MoveMind. Additional buddy portraits are original vector illustrations, not 3D models.
+Milo and British Shorthair studio renders, station emblems, and field illustration prepared for MoveMAI. Sunbreak Park scenery, destination glyphs and clubhouse lettering composition are original site artwork. Additional buddy portraits are original vector illustrations, not 3D models.
 
 Move Match is a directory of public facilities. Each entry links its source. No affiliation or real-time availability is implied. Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright . Tile service: https://operations.osmfoundation.org/policies/tiles/ .
 
 The basketball Mini Squat study uses Microsoft Rocketbox Sports_Male_04, with an original retargeted movement. https://github.com/microsoft/Microsoft-Rocketbox . Teacher review is pending; not medical advice or a validated exercise intervention.
+
+Prompt typeface Copyright (c) 2015, Cadson Demak, distributed under the SIL Open Font License 1.1 reproduced below.
 
 MIT License
 
@@ -219,3 +221,5 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Venue photography: Pudt, Khon Kaen Provincial Administrative Organization Stadion.jpg, 2018-04-14. Licensed for unrestricted reuse. Original JPEG unchanged: https://commons.wikimedia.org/wiki/File:Khon_Kaen_Provincial_Administrative_Organization_Stadion.jpg

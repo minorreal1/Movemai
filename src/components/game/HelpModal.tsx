@@ -43,7 +43,7 @@ const FAQ = [
 export function HelpModal() {
   const { helpOpen, closeHelp } = useShell();
   return (
-    <Modal open={helpOpen} title="วิธีเล่น Movemai" onClose={closeHelp}>
+    <Modal open={helpOpen} title="วิธีเล่น MoveMAI" onClose={closeHelp}>
       <ol className="space-y-3">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex gap-3">

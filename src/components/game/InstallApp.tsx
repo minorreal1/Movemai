@@ -35,7 +35,7 @@ export function InstallApp() {
   }, []);
 
   if (installed) {
-    return <p className="text-sm text-gray-600">✅ ติดตั้ง Movemai บนหน้าจอแล้ว</p>;
+    return <p className="text-sm text-gray-600">✅ ติดตั้ง MoveMAI บนหน้าจอแล้ว</p>;
   }
   if (promptEvent) {
     return (

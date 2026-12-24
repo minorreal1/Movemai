@@ -29,7 +29,7 @@ export default function GameLayout({ children }: LayoutProps<"/">) {
   }, [loading, signingOut, user, needsVerify, router, pathname]);
 
   if (!GAME_CONFIG.features.safePilot) {
-    return <main className="mx-auto max-w-md p-6"><h1 className="text-xl font-bold">ยังไม่เปิดทดลองจริง</h1><p className="my-4">เลือกดูโหมดสาธิตได้โดยไม่ใช้ตำแหน่งจริง</p><Link href="/" className="underline text-brand-800">กลับหน้า Movemai</Link></main>;
+    return <main className="mx-auto max-w-md p-6"><h1 className="text-xl font-bold">ยังไม่เปิดทดลองจริง</h1><p className="my-4">เลือกดูโหมดสาธิตได้โดยไม่ใช้ตำแหน่งจริง</p><Link href="/" className="underline text-brand-800">กลับหน้า MoveMAI</Link></main>;
   }
 
   if (!configured) {

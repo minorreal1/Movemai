@@ -4,20 +4,17 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url));
-test("compiled home has actual SSR classes and matching served CSS",()=>{
- const source=fs.readFileSync(path.join(root,"src/app/page.tsx"),"utf8");
- const rendered=fs.readFileSync(path.join(root,".next/server/app/index.html"),"utf8");
- const keys=[...new Set([...source.matchAll(/styles\.([a-zA-Z][a-zA-Z0-9]*)/g)].map(m=>m[1]))];
- assert.ok(keys.length>=25);
+const read=p=>fs.readFileSync(path.join(root,p),"utf8");
+test("compiled game lobby has real SSR hooks and an actual CSS rule for each",()=>{
+ const rendered=read(".next/server/app/index.html");
  const classNames=[...rendered.matchAll(/class="([^"]+)"/g)].flatMap(m=>m[1].split(/\s+/));
- const checks=rendered.match(/<link[^>]+rel="stylesheet"[^>]*>/g)||[];
- const files=checks.map(s=>s.match(/href="([^"]+)"/)?.[1]).filter(Boolean).map(href=>href.split("?")[0].replace(/^\/_next\//,""));
- const css=files.map(p=>fs.readFileSync(path.join(root,".next",p),"utf8")).join("\n");
- assert.ok(css.includes("mm-relay-club"));
- for(const key of keys){
-   const c="mm-relay-"+key;
-   assert.ok(classNames.includes(c),c+" missing from SSR");
-   assert.match(css,new RegExp("\\."+c+"(?![\\w-])"),c+" has no stylesheet rule");
- }
- assert.equal(classNames.filter(c=>c==="mm-relay-station").length,4);
+ const links=rendered.match(/<link[^>]+rel="stylesheet"[^>]*>/g)||[];
+ const css=links.map(s=>s.match(/href="([^"]+)"/)?.[1]).filter(Boolean).map(href=>read(".next/"+href.split("?")[0].replace(/^\/_next\//,""))).join("\n");
+ const keys="mm-hub mm-head mm-wrap mm-brand mm-room mm-language mm-field mm-world mm-scene-inner mm-scene-label mm-companion mm-title mm-nameplate mm-island mm-figure mm-buddy-button mm-console mm-console-inner mm-nav-label mm-mode-keys mm-key-icon mm-ticket mm-ticket-icon mm-details mm-go mm-foot mm-book mm-roster mm-launch mm-splash-inner".split(" ");
+ for(const c of keys){assert.ok(classNames.includes(c),c+" missing from SSR");assert.match(css,new RegExp("\\."+c+"(?![\\w-])"),c+" has no stylesheet rule")}
+ assert.equal(classNames.filter(c=>c==="mm-key-icon").length,4);
+ assert.equal((rendered.match(/data-mm-launch=/g)||[]).length,2);
+ assert.match(rendered,/<title>MoveMAI · Sunbreak Park<\/title>/);
+ assert.match(rendered,/prefers-reduced-motion|mm-splash-inner/);
+ assert.match(css,/prefers-reduced-motion/);
 });

@@ -11,9 +11,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "emulators": "npx -y firebase-tools@15.36.0 emulators:start --only auth,firestore --project demo-movemai",
-    "test:e2e": "node scripts/e2e-emulator.mjs"
+    "test:e2e": "node scripts/e2e-emulator.mjs",
+    "prepare:vision": "node scripts/prepare-vision-assets.mjs",
+    "prebuild": "npm run prepare:vision",
+    "predev": "npm run prepare:vision",
+    "pretest": "npm run prepare:vision"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
     "@vis.gl/react-google-maps": "^1.10.2",
     "firebase": "^13.3.0",
     "firebase-admin": "^14.5.0",

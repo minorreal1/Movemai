@@ -1,4 +1,4 @@
-/* Movemai service worker (PWA) — เรียบง่ายโดยตั้งใจ
+/* MoveMAI service worker (PWA) — เรียบง่ายโดยตั้งใจ
  * - ไม่ cache API (/api/*) เด็ดขาด ข้อมูลเกมต้องสดเสมอ
  * - static assets ของ Next (/_next/static, /icons) cache แบบ cache-first (ไฟล์มี hash)
  * - หน้าเว็บ: network-first ถ้าออฟไลน์จะแสดง /offline.html

@@ -1,41 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import "./relay-home.css";
-// Global selectors are intentionally namespaced; the existing CSS loader does not export CSS Modules.
-const styles = {
-  "portrait": "mm-relay-portrait",
-  "club": "mm-relay-club",
-  "skip": "mm-relay-skip",
-  "mast": "mm-relay-mast",
-  "logo": "mm-relay-logo",
-  "edition": "mm-relay-edition",
-  "lang": "mm-relay-lang",
-  "stage": "mm-relay-stage",
-  "land": "mm-relay-land",
-  "intro": "mm-relay-intro",
-  "stamp": "mm-relay-stamp",
-  "lead": "mm-relay-lead",
-  "primary": "mm-relay-primary",
-  "figure": "mm-relay-figure",
-  "pass": "mm-relay-pass",
-  "sunbadge": "mm-relay-sunbadge",
-  "stripe": "mm-relay-stripe",
-  "stations": "mm-relay-stations",
-  "sectionTitle": "mm-relay-sectionTitle",
-  "modes": "mm-relay-modes",
-  "station": "mm-relay-station",
-  "no": "mm-relay-no",
-  "arrow": "mm-relay-arrow",
-  "foot": "mm-relay-foot",
-  "book": "mm-relay-book",
-  "roster": "mm-relay-roster",
-  "rosterArt": "mm-relay-rosterArt",
-  "slot": "mm-relay-slot"
-} as const;
-
+import "./clubhouse.css";
 type Lang = "th" | "en";
 type Buddy = { id: string; th: string; en: string; color: string; ink: string; kind: string; image?: string };
 const buddies: Buddy[] = [
@@ -51,16 +19,31 @@ const buddies: Buddy[] = [
   {id:"hamster",th:"แฮมสเตอร์ซีเรียน",en:"Syrian Hamster",color:"#d7aa74",ink:"#765b40",kind:"hamster"},
 ];
 const stations = [
-  {id:"quest",n:"01",label:"Move Quest",th:"สำรวจแผนที่และฝึกอ่านจุดภารกิจ",en:"Explore the map and practise a route",url:"/move-quest",c:"#b6d4ed"},
-  {id:"warm",n:"02",label:"Prompt Move",th:"เลือกกีฬาและเปิดนาฬิกาวอร์มอัป",en:"Pick a sport and set a warm-up timer",url:"/prompt-move",c:"#ffd486"},
-  {id:"play",n:"03",label:"Move Play",th:"ลองเกมจังหวะ เป้าหมาย และความจำ",en:"Play rhythm, target and memory games",url:"/move-play",c:"#d4b2d9"},
-  {id:"match",n:"04",label:"Move Match",th:"ค้นสนาม กีฬา และสวนในขอนแก่น",en:"Find courts, sports and parks in Khon Kaen",url:"/move-match",c:"#a7dbb7"}
-];
-
-function Portrait({b}:{b:Buddy}){
-  if(b.image)return <Image unoptimized width={b.id==="milo"?657:620} height={b.id==="milo"?780:620} loading="eager" className={styles.portrait} src={b.image} alt="" draggable={false}/>;
+  {id:"quest", title:"Move Quest", theme:"#d7ee79", th:"เปิดแผนที่ ดูเขตภารกิจ แล้วเลือกจุดที่จะไป", en:"Open the map, check the play area and choose a destination.", goTh:"เปิดแผนที่", goEn:"Open map", url:"/move-quest"},
+  {id:"warm", title:"Prompt Move", theme:"#ffb897", th:"เลือกกีฬาที่จะเล่น แล้ววอร์มไปพร้อมท่าสาธิต", en:"Pick your sport and follow its warm-up moves.", goTh:"เลือกกีฬา", goEn:"Choose a sport", url:"/prompt-move"},
+  {id:"play", title:"Move Play", theme:"#cfb8ff", th:"จีบนิ้วเก็บผลไม้ หรือขยับศีรษะรับจดหมาย เล่นผ่านกล้องเมื่ออนุญาต", en:"Pinch fruit in Pocket Orchard or steer Cloud Courier with your head. Camera is opt-in.", goTh:"เข้าอาร์เคด", goEn:"Enter arcade", url:"/move-play"},
+  {id:"match", title:"Move Match", theme:"#9be0db", th:"ค้นสนามกีฬาจริงในขอนแก่น แล้วดูรายละเอียดก่อนออกไปเล่น", en:"Find a sports venue in Khon Kaen and check its details before you go.", goTh:"ค้นหาสนาม", goEn:"Find a venue", url:"/move-match"},
+] as const;
+type IconId = "quest"|"warm"|"play"|"match"|"room"|"change"|"arrow"|"globe"|"sun"|"brand";
+function Icon({name}:{name:IconId}) {
+ const glyph: Record<IconId, React.ReactNode> = {
+  quest:<><path d="m3 7 6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13m6-10v13"/></>,
+  warm:<><path d="M3 16h5l3-11 3 15 3-9 2 5h2"/></>,
+  play:<><path d="M8 7h8q3 0 4 4l1 5q.7 4-3 3l-3-3H9l-3 3q-4 1-3-3l1-5q1-4 4-4Z"/><path d="M8 10v4m-2-2h4m5-1h.1m2.5 2h.1"/></>,
+  match:<><path d="M12 21s7-6.5 7-13A7 7 0 0 0 5 8c0 6.5 7 13 7 13Z"/><circle cx="12" cy="8" r="2.3"/></>,
+  room:<><path d="m2 11 10-8 10 8M5 10v11h14V10M9 21v-7h6v7"/></>,
+  change:<><path d="M4 9h15l-3-3m4 9H5l3 3"/></>,
+  arrow:<><path d="M4 12h15m-6-6 6 6-6 6"/></>,
+  globe:<><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
+  sun:<><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2M4.2 19.8l2-2M17.8 6.2l2-2"/></>,
+  brand:<><path d="M3 14.2 7.4 5c.6-1.3 2.5-1.1 2.8.4l1.6 7.8 3.7-7.8c.6-1.3 2.5-1.1 2.8.4l2.2 9.1"/><path d="M6.6 16.4q4 6.2 11.5.6"/></>,
+ };
+ return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==="brand"?2.8:1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyph[name]}</svg>;
+}
+function Portrait({b,launch=false}:{b:Buddy;launch?:boolean}){
+  if(b.image)return <Image data-mm-launch={launch?"":undefined} unoptimized width={b.id==="milo"?657:620} height={b.id==="milo"?780:620} loading="eager" className={"mm-portrait"} src={b.image} alt="" draggable={false}/>;
   const bird=["cockatiel","budgie"].includes(b.kind),round=b.kind==="hamster",lop=b.kind==="lop",cat=b.kind==="tabby",corgi=b.kind==="corgi",fox=b.kind==="fox";
-  return <svg className={styles.portrait} viewBox="0 0 160 160" aria-hidden="true">
+  return <svg className={"mm-portrait"} viewBox="0 0 160 160" aria-hidden="true">
     <ellipse cx="82" cy="144" rx="44" ry="7" fill="#163b33" opacity=".12"/>
     <g stroke={b.ink} strokeWidth="2.9" strokeLinejoin="round">
       {bird?<><path d="M53 91q-3-27 15-42 15-12 38-5 25 10 19 38l-12 38-40 17-24-11z" fill={b.color}/><path d="M60 90q-5 28-24 37 20 5 37-7" fill={b.color}/><path d="M105 78l22 9-20 11" fill="#e6a04c"/>
@@ -91,42 +74,73 @@ function currentLang():Lang{
 }
 function currentBuddy(){const id=preference("mm-club-buddy");return buddies.some(b=>b.id===id)?id!:"milo"}
 const defaultLang=():Lang=>"th",defaultBuddy=()=>"milo";
+function LaunchGate({lang}:{lang:Lang}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const progress=useRef<HTMLProgressElement>(null);
+ useEffect(()=>{
+   const d=dialog.current;if(!d||typeof d.showModal!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   try{if(sessionStorage.getItem("mm-sunbreak-ready")==="1")return}catch{}
+   const targets=Array.from(document.querySelectorAll<HTMLImageElement>("[data-mm-launch]"));
+   const waiting=targets.filter(img=>!img.complete);if(!waiting.length||!targets.length)return;
+   const disposed=new Set<HTMLImageElement>();
+   function done(img:HTMLImageElement){
+     if(disposed.has(img))return; disposed.add(img);const count=targets.length-waiting.length+disposed.size;
+     if(progress.current) progress.current.value=count;
+     if(count===targets.length){d?.close();try{sessionStorage.setItem("mm-sunbreak-ready","1")}catch{}}
+   }
+   const off=waiting.map(img=>{const cb=()=>done(img);img.addEventListener("load",cb);img.addEventListener("error",cb);return ()=>{img.removeEventListener("load",cb);img.removeEventListener("error",cb)}});
+   if(progress.current){progress.current.max=targets.length;progress.current.value=targets.length-waiting.length}d.showModal();
+   waiting.forEach(img=>{if(img.complete)done(img)});
+   return ()=>{off.forEach(f=>f());d.close()};
+ },[]);
+ return <dialog ref={dialog} className="mm-launch" aria-labelledby="mm-splash-title">
+   <div className="mm-splash-inner"><div className="mm-splash-orbit"><Icon name="brand"/></div><p>MOVE<span>MAI</span></p><h2 id="mm-splash-title">SUNBREAK PARK</h2>
+   <progress ref={progress} aria-label={lang==="th"?"กำลังเตรียมฉาก":"Loading the park"}/><small>{lang==="th"?"กำลังเตรียมฉากและคู่หู":"Loading scenery and companion"}</small>
+   <button type="button" onClick={()=>dialog.current?.close()}>{lang==="th"?"ข้ามไปล็อบบี้":"Skip to lobby"} <Icon name="arrow"/></button></div>
+ </dialog>;
+}
 export default function HomePage(){
-  const lang=useSyncExternalStore(subscribePreferences,currentLang,defaultLang);
-  const buddy=useSyncExternalStore(subscribePreferences,currentBuddy,defaultBuddy);
-  const dialog=useRef<HTMLDialogElement>(null), buddyButton=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{document.documentElement.lang=lang},[lang]);
-  const b=buddies.find(x=>x.id===buddy)||buddies[0],en=lang==="en",t=(th:string,eng:string)=>en?eng:th;
-  function language(){
-    const l=en?"th":"en",u=new URL(location.href);
-    if(u.searchParams.has("lang")){u.searchParams.set("lang",l);history.replaceState(history.state,"",u)}
-    changePreference("mm-club-language",l);
-  }
-  function select(id:string){changePreference("mm-club-buddy",id);dialog.current?.close()}
-  const route=(url:string)=>url+"?lang="+lang;
-  return <div className={styles.club}>
-    <a className={styles.skip} href="#stations">{t("ข้ามไปเลือกโหมด","Skip to stations")}</a>
-    <header className={styles.mast}><Link prefetch={false} className={styles.logo} href="/" aria-label="MoveMind Home"><svg viewBox="0 0 45 32" aria-hidden="true"><path d="M4 26 14 5 18 21 30 4 34 21 41 9"/></svg>MoveMind</Link><span className={styles.edition}>FIELD DEPT. / KHON KAEN</span><button className={styles.lang} type="button" onClick={language} aria-label={t("Switch to English","เปลี่ยนเป็นภาษาไทย")}>{en?"ไทย":"EN"}</button></header>
-    <main><section className={styles.stage} aria-labelledby="club-title">
-      <Image unoptimized width={1440} height={580} loading="eager" className={styles.land} src="/relay/art/land.svg" alt="" />
-      <div className={styles.intro}><p className={styles.stamp}><i/> {t("สโมสรขยับตัว · ขอนแก่น","Movement club · Khon Kaen")}</p>
-        <h1 id="club-title">RELAY<br/><span>CLUB</span><em>.</em></h1>
-        <p className={styles.lead}>{t("คู่หูพร้อมแล้ว วันนี้จะไปไหนกัน?","Your buddy is ready. Where to today?")}</p>
-        <a href={route("/move-quest")} className={styles.primary}>{t("เข้า Move Quest","Enter Move Quest")} <span aria-hidden="true">↗</span></a>
-      </div>
-      <div className={styles.figure} key={b.id}><Portrait b={b}/></div>
-      <button type="button" ref={buddyButton} className={styles.pass} onClick={()=>dialog.current?.showModal()}><span>{t("คู่หูของฉัน","MY COMPANION")}</span><strong>{en?b.en:b.th}</strong><i>{t("เปลี่ยนคู่หู","Switch buddy")} ↗</i></button>
-      <div className={styles.sunbadge} aria-hidden="true"><span>FIELD SERIES</span>RC<span>CLUB / 01</span></div>
-    </section>
-    <div className={styles.stripe}><span>MM / RELAY CLUB</span><span>KHON KAEN · THAILAND</span></div>
-    <section id="stations" className={styles.stations}><div className={styles.sectionTitle}><h2>{t("เลือกโหมด","Choose a station")}</h2><span>01—04 / FIELD GUIDE</span></div>
-      <nav className={styles.modes} aria-label={t("เลือกโหมดของ MoveMind","MoveMind stations")}>{stations.map(s=><a className={styles.station} key={s.id} href={route(s.url)} style={{backgroundColor:s.c}}><span className={styles.no}>Nº {s.n}</span><Image unoptimized width={s.id==="warm"?364:s.id==="play"?390:400} height={s.id==="warm"?156:s.id==="play"?266:s.id==="quest"?200:273} src={"/relay/art/"+s.id+".webp"} alt="" loading="lazy"/><div><h3>{s.label}</h3><p>{en?s.en:s.th}</p></div><span className={styles.arrow} aria-hidden="true">↗</span></a>)}</nav>
-    </section></main>
-    <footer className={styles.foot}><span>{t("เล่นในเครื่องของคุณ ไม่ต้องสร้างบัญชี","Play on your device. No account needed.")}</span><a href="/relay/credits.txt">{t("เครดิต","Credits")}</a></footer>
-    <dialog className={styles.book} ref={dialog} onClose={()=>buddyButton.current?.focus()} onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}} aria-labelledby="buddy-title">
-      <header><div><small>RELAY CLUB / BUDDY BOOK</small><h2 id="buddy-title">{t("เลือกคู่หู","Pick your buddy")}</h2></div><button type="button" onClick={()=>dialog.current?.close()} aria-label={t("ปิด","Close")}>×</button></header>
-      <p>{t("เลือกได้ฟรีทั้ง 10 ตัว เปลี่ยนได้ทุกเมื่อ","All ten companions are free. Switch at any time.")}</p>
-      <div className={styles.roster}>{buddies.map((pet,i)=><button key={pet.id} type="button" onClick={()=>select(pet.id)} aria-pressed={b.id===pet.id}><span className={styles.rosterArt} style={{backgroundColor:pet.color+"55"}}><span className={styles.slot}>{String(i+1).padStart(2,"0")}</span><Portrait b={pet}/></span><b>{en?pet.en:pet.th}</b><small>{pet.image?t("โมเดลเรนเดอร์","Studio render"):t("ภาพคู่หู","Illustrated buddy")}</small></button>)}</div>
-    </dialog>
-  </div>;
+ const lang=useSyncExternalStore(subscribePreferences,currentLang,defaultLang);
+ const buddy=useSyncExternalStore(subscribePreferences,currentBuddy,defaultBuddy);
+ const dialog=useRef<HTMLDialogElement>(null), buddyButton=useRef<HTMLButtonElement>(null);
+ const [mode,setMode]=useState(0);
+ const [cheer,setCheer]=useState(false);
+ useEffect(()=>{if(!cheer)return;const timeout=window.setTimeout(()=>setCheer(false),1650);return()=>window.clearTimeout(timeout)},[cheer]);
+ const b=buddies.find(x=>x.id===buddy)||buddies[0],s=stations[mode],en=lang==="en",t=(th:string,eng:string)=>en?eng:th;
+ useEffect(()=>{document.documentElement.lang=lang},[lang]);
+ function language(){const l=en?"th":"en",u=new URL(location.href);if(u.searchParams.has("lang")){u.searchParams.set("lang",l);history.replaceState(history.state,"",u)}changePreference("mm-club-language",l);}
+ const route=(url:string)=>url+"?lang="+lang;
+ return <div className="mm-hub" style={{"--mode":s.theme} as React.CSSProperties}>
+ <a className="mm-skip" href="#station-select">{t("ข้ามไปเลือกโหมด","Skip to modes")}</a>
+ <header className="mm-head"><div className="mm-wrap">
+  <Link href="/" prefetch={false} className="mm-brand" aria-label={t("หน้าแรก MoveMAI","MoveMAI home")}><i><Icon name="brand"/></i><span>Move<span>MAI</span></span></Link>
+  <div className="mm-head-divider"/><span className="mm-head-id">KHON KAEN <b>/</b> CLUBHOUSE</span>
+  <div className="mm-head-actions"><a href={route("/buddy-room")} className="mm-room"><Icon name="room"/><span>Buddy Room</span></a><button className="mm-language" type="button" onClick={language} aria-label={t("Switch to English","เปลี่ยนเป็นภาษาไทย")}><Icon name="globe"/>{en?"ไทย":"EN"}</button></div>
+ </div></header>
+ <main><section className="mm-field" aria-labelledby="park-title">
+  <Image unoptimized data-mm-launch="" preload width={1536} height={656} src="/relay/art/sunbreak-park.svg" alt="" className="mm-world" />
+  <div className="mm-scene-inner">
+   <div className="mm-scene-label"><i/><span>KHON KAEN</span><b>/</b>{t("ล็อบบี้","GAME LOBBY")}</div>
+   <div className="mm-title"><div className="mm-nameplate"><Icon name="sun"/> {t("ลานรวมพล","MEETING GROUNDS")}</div><h1 id="park-title">SUNBREAK<br/><strong>PARK</strong><i>.</i></h1><p>{t("วันนี้จะชวนคู่หูไปไหน?","Where will you take your buddy?")}</p></div>
+   <div className="mm-scene-marker" aria-hidden="true"><span/> <small>THE FIELD CLUB</small><i/></div>
+   <div className="mm-companion">
+    <div className="mm-island"><i/><b/></div>
+    <div className="mm-prop" key={s.id} aria-hidden="true"><Image unoptimized width={200} height={135} src={"/relay/art/"+s.id+".webp"} alt=""/></div>
+    <button key={b.id} type="button" className={"mm-figure"+(cheer?" mm-cheer":"")} onClick={()=>setCheer(true)} aria-label={t("ทักทาย"+b.th,"Say hello to "+b.en)}><Portrait b={b} launch/></button>
+    {cheer?<span className="mm-emote" role="status">{t("ไปกันเลย!","Let's go!")}</span>:null}
+    <button type="button" className="mm-buddy-button" ref={buddyButton} onClick={()=>dialog.current?.showModal()} aria-haspopup="dialog" aria-label={t("เปลี่ยนคู่หู ตอนนี้คือ "+b.th,"Switch buddy, currently "+b.en)}><i/><span>{en?b.en:b.th}</span><Icon name="change"/></button>
+   </div>
+  </div>
+ </section>
+ <section className="mm-console" id="station-select" aria-labelledby="mode-title"><div className="mm-console-inner">
+ <div className="mm-nav-label"><span><i/>{t("เลือกโหมด","SELECT MODE")}</span><b>{String(mode+1).padStart(2,"0")} <i/> 04</b></div>
+ <div className="mm-mode-keys" role="group" aria-label={t("เลือกโหมดเกม","Select a game mode")}>{stations.map((item,index)=><button key={item.id} type="button" aria-pressed={index===mode} onClick={()=>setMode(index)} style={{"--key-color":item.theme} as React.CSSProperties}><span className="mm-key-icon"><Icon name={item.id}/></span><b>{item.title}</b><small>{'0'+(index+1)}</small></button>)}</div>
+ <div className="mm-ticket"><div className="mm-ticket-icon" aria-hidden="true"><Icon name={s.id}/></div><div className="mm-details" aria-live="polite" aria-atomic="true"><h2 id="mode-title">{s.title}</h2><p>{en?s.en:s.th}</p></div><a href={route(s.url)} className="mm-go">{en?s.goEn:s.goTh}<Icon name="arrow"/></a></div>
+ </div></section>
+ <noscript><nav className="mm-noscript" aria-label="Game modes">{stations.map(st=><a key={st.id} href={route(st.url)}>{st.title}</a>)}</nav></noscript>
+ </main>
+ <footer className="mm-foot"><span><i/> MOVE<b>MAI</b> <span> / </span> SUNBREAK PARK</span><div className="mm-foot-links"><Link href="/privacy">{t("ความเป็นส่วนตัว","Privacy")}</Link><a href="/relay/credits.txt">{t("เครดิตงานภาพ","Art credits")}</a></div></footer>
+ <dialog ref={dialog} className="mm-book" onClose={()=>buddyButton.current?.focus()} onClick={e=>{if(e.target===dialog.current)dialog.current?.close()}} aria-labelledby="mm-book-title"><header><div><small>MOVE<span>MAI</span> / COMPANIONS</small><h2 id="mm-book-title">{t("เลือกคู่หู","Pick a buddy")}</h2></div><button autoFocus type="button" aria-label={t("ปิด","Close")} onClick={()=>dialog.current?.close()}>×</button></header><p>{t("เลือกได้ทั้ง 10 ตัว เปลี่ยนเมื่อไหร่ก็ได้","All ten are yours to choose. Switch whenever you like.")}</p><div className="mm-roster">{buddies.map((pet,i)=><button type="button" key={pet.id} aria-pressed={b.id===pet.id} onClick={()=>{changePreference("mm-club-buddy",pet.id);dialog.current?.close()}}><span style={{backgroundColor:pet.color+"55"}}><small>{String(i+1).padStart(2,"0")}</small><Portrait b={pet}/></span><b>{en?pet.en:pet.th}</b><small>{pet.image?t("ภาพเรนเดอร์","Studio render"):t("ภาพวาด","Illustrated")}</small></button>)}</div></dialog>
+ <LaunchGate lang={lang}/>
+ </div>;
 }

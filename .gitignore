@@ -45,3 +45,12 @@ next-env.d.ts
 
 # firebase emulator logs
 *-debug.log
+
+# Recreated from audited, lock-pinned MediaPipe package before build (not models)
+/public/relay/arcade/vendor/vision_bundle.mjs
+/public/relay/arcade/vendor/LICENSE
+/public/relay/arcade/vendor/NOTICE
+/public/relay/arcade/vendor/wasm/vision_wasm_internal.js
+/public/relay/arcade/vendor/wasm/vision_wasm_internal.wasm
+/public/relay/arcade/vendor/wasm/vision_wasm_module_internal.js
+/public/relay/arcade/vendor/wasm/vision_wasm_module_internal.wasm

@@ -25,5 +25,5 @@ export function plant(p: Progress): Progress {
   return balance(p) >= PLANT_COST && p.plants < MAX_PLANTS ? { ...p, plants: p.plants + 1 } : p;
 }
 export function inviteText(activity: string, date: string, time: string, seats: number): string {
-  return `ชวนเพื่อนทำกิจกรรม ${activity}\nวันที่ ${date} เวลา ${time} น.\nจำนวนผู้ร่วมกิจกรรม ${seats} คน\nโปรดตกลงสถานที่ที่ปลอดภัยและได้รับอนุญาตกันเอง ไม่ต้องแชร์ตำแหน่งส่วนตัว\n(ข้อความเชิญที่ร่างจาก Movemai ยังไม่ได้ส่งหรือจองสนาม)`;
+  return `ชวนเพื่อนทำกิจกรรม ${activity}\nวันที่ ${date} เวลา ${time} น.\nจำนวนผู้ร่วมกิจกรรม ${seats} คน\nโปรดตกลงสถานที่ที่ปลอดภัยและได้รับอนุญาตกันเอง ไม่ต้องแชร์ตำแหน่งส่วนตัว\n(ข้อความเชิญที่ร่างจาก MoveMAI ยังไม่ได้ส่งหรือจองสนาม)`;
 }

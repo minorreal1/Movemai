@@ -1,0 +1,302 @@
+{
+  "motions": [
+    {
+      "id": "march",
+      "th": "เดินย่ำเท้า",
+      "en": "March in place",
+      "seconds": 180,
+      "cueTH": "ย่ำเท้าในที่เดิมช้า ๆ แกว่งแขนสลับตามสบาย",
+      "cueEN": "March in place gently, alternating arms comfortably."
+    },
+    {
+      "id": "heel-dig",
+      "th": "แตะส้นเท้าด้านหน้า",
+      "en": "Heel digs",
+      "seconds": 45,
+      "cueTH": "แตะส้นเท้าไปด้านหน้าทีละข้าง สลับช้า ๆ ไม่เหยียดเข่าค้าง",
+      "cueEN": "Tap one heel forward at a time; alternate slowly without locking your knees."
+    },
+    {
+      "id": "knee",
+      "th": "ยกเข่าสลับ",
+      "en": "Knee lifts",
+      "seconds": 45,
+      "cueTH": "ยกเข่าข้างหนึ่งต่ำ ๆ แล้ววางลงสลับข้าง ให้ลำตัวตรง",
+      "cueEN": "Lift one knee to a comfortable low height and alternate, keeping the torso upright."
+    },
+    {
+      "id": "shoulder-roll",
+      "th": "ขยับแขนและหัวไหล่เบา ๆ",
+      "en": "Relaxed shoulder mobility",
+      "seconds": 45,
+      "cueTH": "ผ่อนหัวไหล่ แกว่งแขนเป็นวงเล็กใกล้ลำตัว ไม่ฝืนช่วงการเคลื่อนไหว",
+      "cueEN": "Relax your shoulders and gently move arms in small circles close to the body; do not force the range."
+    },
+    {
+      "id": "squat",
+      "th": "ย่อตัวตื้น",
+      "en": "Mini squat",
+      "seconds": 45,
+      "cueTH": "ย่อตื้น ๆ สะโพกไปหลัง เข่าไปทางเดียวกับปลายเท้า ส้นเท้าติดพื้น",
+      "cueEN": "Sit back into a shallow bend. Knees follow toes and heels stay grounded."
+    },
+    {
+      "id": "side-step",
+      "th": "ก้าวด้านข้าง",
+      "en": "Side steps",
+      "seconds": 35,
+      "cueTH": "ก้าวข้างระยะสั้นแล้วคืนเท้า สลับช้า ๆ ไม่ไขว้ขา",
+      "cueEN": "Take a short side step and return; alternate slowly, without crossing feet."
+    },
+    {
+      "id": "heel-raise",
+      "th": "เขย่งปลายเท้า",
+      "en": "Heel raises",
+      "seconds": 35,
+      "cueTH": "ยกส้นเท้าพร้อมกันเล็กน้อยแล้ววางลงช้า ๆ ใช้ที่พยุงมั่นคงถ้าจำเป็น",
+      "cueEN": "Raise both heels slightly then lower slowly; use stable support if needed."
+    },
+    {
+      "id": "arm-circle",
+      "th": "หมุนแขนวงเล็ก",
+      "en": "Bent-arm circles",
+      "seconds": 35,
+      "cueTH": "งอศอกสบาย ๆ ยกแขนต่ำกว่าระดับไหล่ หมุนเป็นวงเล็ก ไม่เหยียดฝืน",
+      "cueEN": "Keep elbows comfortably bent, arms below shoulder height, and move in small circles without forcing extension."
+    },
+    {
+      "id": "torso-turn",
+      "th": "หมุนลำตัวเบา ๆ",
+      "en": "Gentle torso turns",
+      "seconds": 35,
+      "cueTH": "ยืนเท้ามั่นคง หมุนลำตัวระยะสั้นทั้งสองด้าน ห้ามฝืน",
+      "cueEN": "Stand firmly and gently rotate your torso a short way to either side."
+    },
+    {
+      "id": "heel-flick",
+      "th": "งอเข่าแตะส้นด้านหลัง",
+      "en": "Gentle heel flicks",
+      "seconds": 35,
+      "cueTH": "งอเข่าให้ส้นยกไปด้านหลังเล็กน้อยแล้ววางเท้าลง ไม่ต้องแตะก้น",
+      "cueEN": "Bend one knee and lift the heel slightly behind; lower before alternating."
+    },
+    {
+      "id": "weight-shift",
+      "th": "ถ่ายน้ำหนักซ้ายขวา",
+      "en": "Side weight shifts",
+      "seconds": 35,
+      "cueTH": "ยืนเท้ากว้างสบาย ถ่ายน้ำหนักซ้ายขวาเบา ๆ ไม่ให้เข่าบิด",
+      "cueEN": "Stand comfortably and shift your weight gently left and right without twisting knees."
+    },
+    {
+      "id": "forward-step",
+      "th": "ก้าวหน้าแล้วกลับ",
+      "en": "Short forward steps",
+      "seconds": 35,
+      "cueTH": "ก้าวหน้าเล็กน้อยแล้วคืนเท้า สลับข้าง ไม่ย่อลึก",
+      "cueEN": "Step a short way forward then return, alternating sides without deep bends."
+    },
+    {
+      "id": "shoulder-rotate",
+      "th": "หมุนไหล่มือเปล่า",
+      "en": "Gentle shoulder rotation",
+      "seconds": 35,
+      "cueTH": "งอศอกสบาย ๆ หมุนแขนออกด้านข้างระยะสั้นแล้วกลับ ไม่ใช้แรง",
+      "cueEN": "Bend the elbows comfortably and gently rotate arms outward and back without force."
+    }
+  ],
+  "sports": [
+    {
+      "id": "basketball",
+      "th": "บาสเกตบอล",
+      "en": "Basketball",
+      "color": "#ff9b5d",
+      "icon": "basket",
+      "extra": [
+        "side-step",
+        "forward-step",
+        "weight-shift"
+      ],
+      "source": {
+        "url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-coaching-manual-level-2-eng.pdf#page=166",
+        "label": "FIBA / WABC coaching manual",
+        "scope": "Basketball warm-up context."
+      },
+      "note": null
+    },
+    {
+      "id": "football",
+      "th": "ฟุตบอล",
+      "en": "Football",
+      "color": "#b6e479",
+      "icon": "football",
+      "extra": [
+        "heel-flick",
+        "forward-step",
+        "side-step"
+      ],
+      "source": {
+        "url": "https://footballaustralia.com.au/performance/perform/warm-up",
+        "label": "Football Australia Perform+ Warm Up",
+        "scope": "Straight-ahead running, controlled hip-out and hip-in, forward/back motion. Complete official routine 8–10 min; adapted steps here are walking/supported, not that routine."
+      },
+      "note": null
+    },
+    {
+      "id": "volleyball",
+      "th": "วอลเลย์บอล",
+      "en": "Volleyball",
+      "color": "#a4cbff",
+      "icon": "volley",
+      "extra": [
+        "heel-raise",
+        "arm-circle",
+        "side-step"
+      ],
+      "source": {
+        "url": "https://usavolleyball.org/resource/warming-up-with-the-u-s-womens-national-team/",
+        "label": "USA Volleyball national team warm-up",
+        "scope": "Heel raises, shoulder circles, squatting and jogging/shuffling/backpedaling in elite routine; our low-speed, shallow alternatives are adaptations only."
+      },
+      "note": null
+    },
+    {
+      "id": "badminton",
+      "th": "แบดมินตัน",
+      "en": "Badminton",
+      "color": "#f8c8ff",
+      "icon": "racket",
+      "extra": [
+        "heel-flick",
+        "arm-circle",
+        "forward-step"
+      ],
+      "source": {
+        "url": "https://www.badmintonengland.co.uk/news/2026/december/16/a-guide-to-getting-ready-for-competition/",
+        "label": "Badminton England competition preparation guide, 2026-12-16",
+        "scope": "Jog, heel flicks, knee lifts, shoulder motion, side steps and racket-leg lunge. Full day routine ~15 min; ours is a gentle adaptation, not equivalent."
+      },
+      "note": null
+    },
+    {
+      "id": "running",
+      "th": "วิ่ง",
+      "en": "Running",
+      "color": "#ffdd67",
+      "icon": "run",
+      "extra": [
+        "heel-flick",
+        "heel-raise",
+        "forward-step"
+      ],
+      "source": {
+        "url": "https://www.newcastle-hospitals.nhs.uk/services/newcastle-occupational-health-service/information-for-staff/physiotherapy/self-help-leaflets/exercise-and-your-health-a-guide-to-getting-started/",
+        "label": "Newcastle Hospitals NHS",
+        "scope": "Progressive activity and controlled dynamic warm-up."
+      },
+      "note": null
+    },
+    {
+      "id": "golf",
+      "th": "กอล์ฟ",
+      "en": "Golf",
+      "color": "#96e7bc",
+      "icon": "golf",
+      "extra": [
+        "arm-circle",
+        "torso-turn",
+        "weight-shift"
+      ],
+      "source": {
+        "url": "https://www.pga.com/story/five-warm-up-tips-for-cool-golf-days",
+        "label": "PGA of America • Golf warm-up",
+        "scope": "Arm circles, torso turns and knee bends."
+      },
+      "note": "มือเปล่า ไม่ใช้ไม้กอล์ฟ"
+    },
+    {
+      "id": "swimming",
+      "th": "ว่ายน้ำ",
+      "en": "Swimming",
+      "color": "#81cfff",
+      "icon": "swim",
+      "extra": [
+        "shoulder-rotate",
+        "arm-circle",
+        "heel-flick"
+      ],
+      "source": {
+        "url": "https://www.swimming.org/sport/land-warm-up-swimmers/",
+        "label": "Swim England • Land warm-up",
+        "scope": "Dry-land only; appropriate teacher and lifeguard supervision for water activity."
+      },
+      "note": "วอร์มบนบก ห่างขอบสระ"
+    },
+    {
+      "id": "tennis",
+      "th": "เทนนิส",
+      "en": "Tennis",
+      "color": "#cee991",
+      "icon": "tennis",
+      "extra": [
+        "arm-circle",
+        "side-step",
+        "torso-turn"
+      ],
+      "source": {
+        "url": "https://www.usta.com/en/home/improve/tips-and-instruction/national/dynamic-warm-up-and-flexibility-training.html",
+        "label": "USTA • Dynamic warm-up",
+        "scope": "Arm circles, side shuffle and rotation; easier beginner adaptations."
+      },
+      "note": null
+    },
+    {
+      "id": "table-tennis",
+      "th": "ปิงปอง",
+      "en": "Table tennis",
+      "color": "#f9bbd4",
+      "icon": "table",
+      "extra": [
+        "torso-turn",
+        "weight-shift",
+        "side-step"
+      ],
+      "source": {
+        "url": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+        "label": "NHS • General movement preparation",
+        "scope": "No sport-specific source verified here; adapted mobility for table tennis."
+      },
+      "note": null
+    },
+    {
+      "id": "futsal",
+      "th": "ฟุตซอล",
+      "en": "Futsal",
+      "color": "#edb481",
+      "icon": "football",
+      "extra": [
+        "side-step",
+        "heel-flick",
+        "weight-shift"
+      ],
+      "source": {
+        "url": "https://www.fifatrainingcentre.com/en/practice/futsal/fitness/warm-up-progression.php",
+        "label": "FIFA • Futsal warm-up",
+        "scope": "Progressively raised intensity and mobility context; solo adaptation."
+      },
+      "note": null
+    }
+  ],
+  "common": [
+    "march",
+    "heel-dig",
+    "knee",
+    "shoulder-roll",
+    "squat"
+  ],
+  "general": {
+    "url": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+    "label": "NHS • General warm-up",
+    "scope": "Marching, heel digs, knee lifts, shoulder rolls and knee bends."
+  }
+}
