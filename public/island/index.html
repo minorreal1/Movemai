@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121b19"><title>MoveMAI · After Class</title><link rel="stylesheet" href="/island/field.css"><script type="module" src="/island/field.mjs"></script><script type="module" src="/island/pixel-scene.mjs"></script><link rel="stylesheet" href="/island/solstice.css"><script defer src="/island/season.js"></script><link rel="stylesheet" href="/island/stage.css"><script type="module" src="/island/stage.mjs"></script><script type="module" src="/island/bell.mjs"></script></head>
+<body><svg class="defs" aria-hidden="true"><defs>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 9v6m-3-3h6m5-2h.01m3 4h.01"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s8-6 8-13a8 8 0 0 0-16 0c0 7 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 10v11h14V10m-9 11v-7h4v7"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 15 1-6 3 4 3-4 1 6"/></symbol>
+</defs></svg>
+<div id="park"><header class="nav">
+<a class="wordmark" href="/" aria-label="MoveMAI"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="m4 22 5-13 6 8 7-9 6 14-7-4-6 7-6-7z"/></svg></span>MOVE<span>MAI</span></a>
+<nav class="hud" aria-label="Account"><button class="wallet" id="wallet" aria-label="Buddy coins"><svg><use href="#i-coin"/></svg><span><b id="coins">…</b><small data-th="เหรียญฝึกซ้อม" data-en="Practice coins">เหรียญฝึกซ้อม</small></span></button>
+<button class="profile" id="profile"><img id="avatar" class="pet-icon" alt=""><span><b id="petname">Buddy</b><small id="lv">…</small></span></button>
+<button id="lang" class="language" aria-label="Change language">EN</button><button id="settings" class="language" aria-label="Settings">⚙</button></nav>
+</header>
+<main class="shell">
+<section class="intro"><div class="picks" role="group" aria-label="Lobby art"><button data-look="bell">After Class</button><button data-look="lap">Track Club</button><button data-look="winter">Winter</button></div><button id="theme" class="language" aria-label="Change theme">☀</button></section>
+<section id="stage43" aria-label="Game select">
+<div class="gameFrame"><canvas id="pixelScene" width="320" height="200" aria-hidden="true"></canvas><canvas id="fieldStage" aria-hidden="true"></canvas><div class="playInfo">
+<div class="badge43">AFTER CLASS &nbsp; ✦ &nbsp; KHON KAEN</div>
+<h1 data-th="มูฟมั้ย?" data-en="MoveMAI">มูฟมั้ย?</h1>
+<p class="why" data-th="ขยับหลังเลิกเรียน เล่นเกม เก็บเหรียญฝึกซ้อม แล้วเลี้ยง Buddy ของคุณ" data-en="Move after class. Play, earn practice coins and grow your Buddy."></p>
+<a id="launchNow" data-route href="/island/field-motion/index.html?quick=1"><b data-th="เริ่มเล่น" data-en="Start playing">เริ่มเล่น</b><span aria-hidden="true">▶</span></a>
+<p id="nowNote"></p></div></div>
+<nav aria-label="Modes" class="chooseGame"><a class="pickMode" data-route href="/island/field-motion/index.html"><span>01</span><svg aria-hidden="true"><use href="#i-game"/></svg><b>Move Play</b><div data-th="เล่น 6 เกม ฝึกจังหวะและการตอบสนอง" data-en="Train rhythm and reactions in six games.">เล่น 6 เกม ฝึกจังหวะและการตอบสนอง</div><small data-th="1–3 นาที · แตะ หรือกล้องในที่โล่ง" data-en="1–3 min · Touch or camera with space" data-earns>1–3 นาที · แตะ หรือกล้องในที่โล่ง</small></a>
+<a class="pickMode" data-route href="/relay/quest.html"><span>02</span><svg aria-hidden="true"><use href="#i-map"/></svg><b>Move Quest</b><div data-th="ดูเส้นทางจำลองไปยังธงบนแผนที่โรงเรียน" data-en="Watch a route to a random flag on the school map.">ดูเส้นทางจำลองไปยังธงบนแผนที่โรงเรียน</div><small data-th="1–3 นาที · ดูบนจอ · ปิด GPS · 0 M" data-en="1–3 min · Screen · GPS off · 0 M" >1–3 นาที · ดูบนจอ · ปิด GPS · 0 M</small></a>
+<a class="pickMode" data-route href="/relay/warmup.html"><span>03</span><svg aria-hidden="true"><use href="#i-move"/></svg><b>Prompt Move</b><div data-th="เลือกกีฬาแล้ววอร์มตามโค้ช 3D" data-en="Warm up with a 3D coach for your sport.">เลือกกีฬาแล้ววอร์มตามโค้ช 3D</div><small data-th="4–10 นาที + พัก · ที่โล่ง · 0 M" data-en="4–10 min + breaks · Space · 0 M" >4–10 นาที + พัก · ที่โล่ง · 0 M</small></a>
+<a class="pickMode" data-route href="/relay/match.html"><span>04</span><svg aria-hidden="true"><use href="#i-pin"/></svg><b>Move Match</b><div data-th="หาสนามและจัดตารางส่วนตัว" data-en="Find a venue and plan a private session.">หาสนามและจัดตารางส่วนตัว</div><small data-th="1–2 นาที · แตะ · 0 M" data-en="1–2 min · Touch · 0 M" >1–2 นาที · แตะ · 0 M</small></a>
+<a class="pickMode" data-route href="/relay/buddy-room/index.html"><span>05</span><svg aria-hidden="true"><use href="#i-home"/></svg><b>Buddy HQ</b><div data-th="เลี้ยงคู่หู แต่งตัวและขยายบ้าน" data-en="Dress your Buddy and grow their home.">เลี้ยงคู่หู แต่งตัวและขยายบ้าน</div><small data-th="1–5 นาที · แตะ · ใช้ M" data-en="1–5 min · Touch · Spend M" >1–5 นาที · แตะ · ใช้ M</small></a>
+<a class="pickMode" data-route href="/relay/gift/index.html"><span>06</span><canvas width="44" height="44" id="boxArt" aria-hidden="true"></canvas><b>Gift Catch</b><div data-th="ขยับตะกร้ารับของขวัญ 12 ชิ้น" data-en="Move the basket through 12 gift drops.">ขยับตะกร้ารับของขวัญ 12 ชิ้น</div><small data-th="1 นาที · แตะหรือกล้อง" data-en="1 min · Touch or camera" data-earns>1 นาที · แตะหรือกล้อง</small></a>
+</nav><div class="ribbon"><strong id="goal"></strong><button class="utility-btn" id="start" data-th="เกมสัมผัสแบบเดิม ↗" data-en="Classic touch ↗"></button></div></section>
+<section class="utility" aria-label="Buddy and daily progress"><div class="buddy-mini"><button id="buddy" aria-label="Greet buddy"><img id="pet" alt=""><span id="reaction" role="status"></span></button><div class="buddy-text"><span class="tiny-label" id="buddyLevel"></span><progress id="xp" value="0" max="30" aria-label="XP"></progress><small id="buddyXp"></small></div><button id="switch" class="utility-btn"><span data-th="เปลี่ยน" data-en="Switch">เปลี่ยน</span></button><button id="model" class="utility-btn">3D</button></div><button id="daily" class="daily-mini"><svg><use href="#i-coin"/></svg><span><span class="tiny-label" data-th="ภารกิจวันนี้" data-en="DAILY PRACTICE">ภารกิจวันนี้</span><b id="daily-count">…</b></span><svg><use href="#i-arrow"/></svg></button></section>
+<footer><span>MOVE<span class="lime">MAI</span> <span class="muted">· Preview</span></span><a href="/privacy.html" data-route data-th="ความเป็นส่วนตัว" data-en="Privacy">ความเป็นส่วนตัว</a></footer>
+</main></div><dialog id="panel"><div class="heading"><h2></h2><button id="close">×</button></div><div id="body"></div></dialog><div id="arcade" hidden></div></body></html>

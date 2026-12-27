@@ -1,0 +1,77 @@
+#plush{position:absolute;inset:3% 12% 5%;filter:drop-shadow(0 7px 5px #402b3444);z-index:2}
+.stage .marker{z-index:3;pointer-events:none;background:#142522eb;color:#fff;line-height:1.35}
+.stage .marker span{color:#dcff8d}
+#petTools,#palettes{display:flex;align-items:center;gap:9px;margin:8px 4px;flex-wrap:wrap}
+#petTools{padding:4px 7px;background:#eff5ea;border-radius:14px;color:#375246;font-size:14px}
+#petTools span{flex:1 1 135px}
+#petTools button,#palettes button{border-radius:11px;background:#234038;color:#fff;min-height:44px;padding:6px 12px}
+#palettes button{flex:auto;font-size:14px}
+#palettes button[aria-pressed=true]{background:#d6fc77;color:#173d2d;box-shadow:0 2px #88a353}
+#gearArt[data-variant="1"]{filter:hue-rotate(306deg) saturate(1.45)}
+#gearArt[data-variant="2"]{filter:hue-rotate(212deg) brightness(.72)}
+#dailyCare #custom{flex:0 0 auto;min-height:40px}
+#dailyCare #age,#dailyCare #bond{font-size:clamp(13px,2vw,16px)}
+#dailyCare .tend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dailyCare .tend button{min-height:46px;line-height:1.25;border-color:#527562}
+#dailyCare .tend button:disabled{color:#d6fc77;opacity:1;background:#203529}
+#dailyCare .tend button:not(:disabled):hover{background:#365c50}
+#dailyCare progress{width:100%;height:7px;accent-color:#c6f575;margin-top:8px}
+#dailyCare #careNote{line-height:1.5}
+#legacy summary{cursor:pointer;padding:12px;color:#cbe0d4}
+#legacy .mini{margin:auto;max-width:86px}
+#buddyDialog #roster button{line-height:1.3;min-height:74px;overflow-wrap:anywhere}
+#buddyDialog #roster .mini{filter:drop-shadow(0 3px 4px #0002)}
+#buddyDialog #roster button[aria-pressed=true]{background:linear-gradient(#f6ffca,#c8fb81)}
+#estateArt{width:87%;height:94%;left:1%;top:1%}
+#estateBuddy{width:20%;right:0;bottom:5%}
+.estateScene{background:radial-gradient(circle at 80% 17%,#fffccc 0 5%,transparent 5.3%),linear-gradient(#84caf1,#ddf6ff 65%,#bde0d1 66%,#91d1b7)}
+#estateArt g[data-level]:last-child,.planPreview g[data-level]:last-child{filter:drop-shadow(0 0 6px #fff387)}
+#estateArt g[data-level]{transform-box:fill-box;transform-origin:50% 100%}
+.buddyFx{position:absolute;z-index:4;left:59%;top:25%;font-size:34px;color:#ff637f;pointer-events:none;text-shadow:0 2px white}
+.hq button:focus-visible,#plush canvas:focus-visible{outline:3px solid #10a7ed;outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+ .buddyFx{animation:rise 1.6s ease both}
+ .build #estateArt g[data-level]:last-child{animation:settle .6s ease-out}
+ @keyframes rise{to{transform:translateY(-48px) rotate(18deg);opacity:0}}
+ @keyframes settle{0%{transform:translateY(-16px);opacity:.1}70%{transform:scaleY(.92)}}
+}
+@media(min-width:1000px){#dailyCare .tend{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:900px){.hq .world{position:relative;top:auto}}
+@media(max-width:480px){
+ #plush{inset:3% 7% 6%}
+ #dailyCare>div:first-child{flex-wrap:wrap}
+ #palettes{gap:5px}
+ #palettes button{padding-inline:7px}
+ .stage .marker{max-width:25%;bottom:4%;font-size:10px}
+ .worldFooter .bigBtn{flex-shrink:0}
+ #buddyDialog #roster button{font-size:13px}
+}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+
+.saveSlot{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:14px;font-weight:700;padding:8px 12px;margin-bottom:12px;background:#163a38;color:#e4ffe9;border-radius:14px}
+.saveSlot #slotSwitch{min-height:44px;white-space:nowrap;background:#ccff86;color:#153930;cursor:pointer}
+.saveSlot #slotSwitch:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* The same WebGL canvas moves between room and try-on, never a second camera. */
+#plush{filter:none}
+#petTools{display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:8px}
+#petTools #tip{grid-column:1/-1;line-height:1.4;font-size:13px;text-align:center}
+#turns{display:flex;gap:4px}
+#turns button{min-width:44px;font-size:20px;padding-inline:6px}
+#turns #faceFront{font-size:14px;background:#d6fc77;color:#173d2d;padding-inline:10px}
+#mode{font-size:14px;padding-inline:10px}
+#turns[hidden]+#mode{grid-column:1/-1}
+#preview.fitting .tryOn{display:none}
+.fittingStage{position:relative;width:100%;height:clamp(155px,37dvh,309px);overflow:hidden;border-radius:20px;background:radial-gradient(#fff9e3,#d4f2e8)}
+.fittingStage span{position:absolute;inset:8px auto auto 8px;background:#173d2d;color:#fff;padding:3px 8px;border-radius:9px;font-size:12px;pointer-events:none}
+.fittingStage canvas:focus-visible{outline:3px solid #10a7ed;outline-offset:-4px}
+.tryOn[data-variant="1"] .gear{filter:hue-rotate(306deg) saturate(1.45)}
+.tryOn[data-variant="2"] .gear{filter:hue-rotate(212deg) brightness(.72)}
+@media(max-width:375px){#petTools{grid-template-columns:1fr}#turns{justify-content:center}#turns #faceFront{flex:1}}
+#careCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:16px;background:#173b39;color:#effff4;font-size:14px;line-height:1.45}
+#careCard strong{font-size:17px;color:#d6fc77}
+#careCard [role=status]{flex:1 1 180px}
+#careCard #selectedNext{color:#ffe398}
+.anglePair{display:flex;width:min(38%,220px);min-width:144px;border-radius:12px;overflow:hidden}
+.anglePair i{position:relative;display:block;width:50%;aspect-ratio:1;overflow:hidden;background:#b9d8e3}
+.anglePair i img{position:absolute;inset:0 auto 0 0;height:100%;width:500%;max-width:none;transform:translateX(var(--frame))}
+@media(max-width:465px){#careCard{justify-content:center;text-align:center}.anglePair{width:min(100%,226px)}}

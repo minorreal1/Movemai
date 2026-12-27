@@ -1,0 +1,505 @@
+import {beginRound,finishRound,offer,receipt,goal} from '../../relay/practice.mjs'
+const rewards=document.documentElement.dataset.practice==='on'
+let ticket
+import {setProgress,playlists} from './sets.mjs'
+import {cover} from './art.mjs'
+import {RunnerLive,RunnerPractice} from './runner.mjs'
+import {CourtLive,CourtPractice} from './court.mjs'
+const games=[{id:'runner',name:'Skyline Run'},base[0],{id:'court',name:'Court Rush'},base[1],base[3],base[4],base[2]]
+import {arena} from './arena.mjs'
+import {Series,LiveRound,Practice} from './rounds.mjs'
+import{TrackingStats,games as base,FrameGate}from './engine.mjs';
+let language=new URLSearchParams(location.search).get('lang')
+if(rewards)try{
+ if(!['en','th'].includes(language))language=localStorage.getItem('mm-club-language')==='en'?'en':'th'
+ localStorage.setItem('mm-club-language',language)
+}catch{}
+const $=s=>document.querySelector(s),th=language!=='en',t=(e,h)=>th?h:e;document.documentElement.lang=th?'th':'en';$('#language').textContent=t('TH','EN');$('#language').onclick=()=>{
+ if(['camera','practice','loading'].includes(mode))pause()
+ if(mode==='paused'&&!confirm(t('Changing language restarts this round. Continue?','เปลี่ยนภาษาจะเริ่มรอบนี้ใหม่ ต้องการเปลี่ยนไหม')))return
+ location.search='?lang='+t('th','en')
+};
+if(rewards)$('#summary strong').textContent=t('ROUND CLEAR','ผ่านแล้ว!')
+$('#intro').textContent=t('6 games · 8 moves · Camera or touch practice','6 เกม รอบละ 8 ท่า เล่นด้วยกล้องหรือฝึกแตะ')+' · '+offer(!th);
+$('#privacy').textContent=t('Clear space, move comfortably, stop if pain or dizziness occurs. Camera frames stay on this device. No microphone, uploads or recordings. Practice only.','เว้นพื้นที่ให้โล่ง ขยับเท่าที่สบาย หยุดเมื่อปวดหรือเวียนหัว ภาพกล้องอยู่ในเครื่อง ไม่ใช้ไมค์ ไม่ส่งหรือบันทึกวิดีโอ เป็นการฝึกเท่านั้น');
+$("#home").href="/?lang="+t("en","th"); $("#legacy").textContent=t("Classic arcade practice (previous games)","เกมฝึกเล่นแบบเดิม"); $("#legacy").href="/relay/arcade/index.html?lang="+t("en","th");
+
+$('#gift').href+='?lang='+t('en','th')
+const root=document.documentElement.classList
+function theme(){
+ $('#theme').textContent=root.contains('day')?t('Night','มืด'):t('Day','สว่าง')
+}
+$('#theme').onclick=()=>{
+ root.toggle('day');theme()
+ try{localStorage.setItem('mm-sky',root.contains('day')?'day':'night')}catch{}
+}
+theme()
+let audio
+const sound=$('#sound')
+sound.textContent=t('Sound off','ปิดเสียง')
+sound.onclick=async()=>{
+ try{
+  audio??=new AudioContext()
+  await audio.resume()
+  const on=sound.getAttribute('aria-pressed')!=='true'
+  sound.setAttribute('aria-pressed',String(on))
+  sound.textContent=on?t('Sound on','เปิดเสียง'):t('Sound off','ปิดเสียง')
+  ping(550)
+ }catch{sound.textContent=t('No audio','เสียงไม่พร้อม');sound.disabled=true}
+}
+function ping(hz){
+ if(!audio||sound.getAttribute('aria-pressed')!=='true')return
+ const tone=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
+ tone.frequency.setValueAtTime(hz,now);tone.frequency.exponentialRampToValueAtTime(hz*1.45,now+.08)
+ gain.gain.setValueAtTime(.032,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.13)
+ tone.connect(gain).connect(audio.destination);tone.start();tone.stop(now+.14)
+}
+let worker,stream,raf,videoCallback,watchdog,mode='off',round,id,epoch=0,practice,pose=null,returnFocus;
+const video=$('video'),canvas=$('.arena canvas'),ctx=canvas.getContext('2d');
+const difficulty=document.createElement('div')
+difficulty.id='difficulty'
+const metrics=document.createElement('p')
+metrics.id='metrics'
+metrics.hidden=true
+$('#actions').before(difficulty)
+$('#actions').after(metrics)
+let hard=false,animation,stats,lastStats=0,lastScore=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let series
+function makeRound(){
+ series=new Series(id,hard,reduced.matches||root.contains('calm'))
+ return id==='court'?new CourtLive(series):id==='runner'?new RunnerLive(series):new LiveRound(id,series)
+}
+const cues={
+ runner:t('Shift lanes, lift one knee or dip slightly. Return to center for each point. No jumping needed.','เปลี่ยนเลน ยกเข่าหรือย่อเล็กน้อย แล้วกลับมายืนกลางเพื่อรับแต้ม ไม่ต้องกระโดด'),
+ court:t('Shift and reach sideways at shoulder height or lift both hands to block. Center and lower hands. No ball tracking.','ขยับตัวพร้อมเอื้อมข้างระดับไหล่ หรือยกสองมือบล็อก กลับกลางแล้วลดมือ เกมนี้ไม่ตรวจลูกบาส'),
+ orbit:t('Sweep one palm from center as the rings align. Reset to center.','กวาดมือเดียวจากกลางเมื่อวงซ้อนกัน แล้วกลับตรงกลาง'),
+ bloom:t('Touch a drifting flower with either wrist. Lower both hands to reset.','ใช้ข้อมือข้างใดก็ได้แตะดอกไม้ที่ลอยอยู่ แล้วลดมือทั้งสองข้าง'),
+ skyline:t('Shift toward the open lane, then return to center. No ball needed.','ย้ายน้ำหนักไปเลนที่เปิด แล้วกลับมากลาง ไม่ต้องใช้ลูกบอล'),
+ lift:t('Stand in full view. Bend a little, then stand up. Choose touch if bending is uncomfortable.','ยืนให้เห็นทั้งตัว ย่อเล็กน้อยแล้วยืนตรง หากไม่สะดวกให้เลือกฝึกแบบแตะ'),
+ relay:t('Mirror the silhouette. Hold briefly, then lower your hands.','ทำท่าตามเงาเหมือนส่องกระจก ค้างสั้น ๆ แล้วลดมือ')
+}
+const levelNote={
+ runner:t('New order, longer holds. Keep the same range.','เปลี่ยนลำดับและค้างนานขึ้น ไม่ต้องย่อลึกกว่าเดิม'),
+ court:t('Show both ankles. Add a small step toward the ball.','ให้เห็นข้อเท้าทั้งสอง แล้วก้าวสั้น ๆ ไปทางลูกบอล'),
+ orbit:t('Only mint windows count. Try again on the next pulse.','นับเมื่อวงเป็นสีเขียวเท่านั้น พลาดแล้วรอจังหวะถัดไป'),
+ bloom:t('Smaller flowers move faster.','ดอกไม้เล็กลงและเคลื่อนเร็วขึ้น'),
+ skyline:t('Show your feet. Take one small step to the open lane, then return.','ให้เห็นเท้าทั้งสองข้าง ก้าวสั้น ๆ ไปที่เลนเปิด แล้วกลับเข้ากลาง'),
+ lift:t('Hold a little longer, without bending further.','ค้างนานขึ้นอีกนิด ไม่ต้องย่อลึกกว่าเดิม'),
+ relay:t('Mirror the highlighted pose. Hold until the bar fills.','ทำตามท่าที่สว่าง ทำค้างจนแถบเต็ม')
+}
+const setup=t('Prop your device securely and leave room to move.','ตั้งเครื่องให้มั่นคง เว้นพื้นที่ให้ขยับได้')
+const copy={
+ runner:t('Switch lanes, duck & lift','หลบข้ามเลน ย่อ แล้วยกเข่า'),
+ court:t('Defend the hoop','ก้าวข้าง ชูมือบล็อก'),
+ orbit:t('Swipe to the pulse','กวาดมือให้ตรงจังหวะ'),
+ bloom:t('Chase drifting flowers','เอื้อมเก็บดอกไม้ลอยฟ้า'),
+ skyline:t('Read the court and shift lanes','สลับเลนฝึกฟุตเวิร์ก'),
+ lift:t('Bend and rise to grow a garden','ย่อแล้วยืนให้สวนเติบโต'),
+ relay:t('Mirror a sequence of poses','จำท่าแล้วทำตาม')
+}
+const bonus={
+ orbit:t('on the mint beat','ตรงจังหวะวงสีเขียว'),
+ lift:t('for a 1–6 s rep','เมื่อย่อแล้วยืนใน 1–6 วินาที'),
+ relay:t('on a clean pose','เมื่อทำท่าถูกโดยไม่พลาด')
+}
+const lesson=document.createElement('div')
+lesson.id='lesson'
+$('#panel').prepend(lesson)
+const framing={
+ orbit:t('Show one open palm in the center. Keep your fingers in frame.','วางฝ่ามือข้างเดียวตรงกลาง ให้เห็นครบทุกนิ้ว'),
+ bloom:t('Face the camera, hands down. Leave reaching room on each side.','หันเข้ากล้อง ลดมือ เว้นที่ทั้งสองข้างให้เอื้อมได้'),
+ relay:t('Show shoulders, hands and hips. Start with both arms down.','ให้เห็นไหล่ มือ และสะโพก เริ่มจากลดแขนสองข้าง'),
+ court:t('Stand centered with hands down. Keep both feet visible.','ยืนกลางภาพ ลดมือ ให้เห็นเท้าทั้งสองข้าง'),
+ skyline:t('Center your shoulders and hips. Make space on both sides.','ยืนให้ไหล่กับสะโพกอยู่กลางภาพ เว้นที่ทั้งสองข้าง')
+}
+function tutorial(){
+ const title=document.createElement('b')
+ title.textContent=id==='orbit'?'HAND 21 / SETUP':'POSE 33 / SETUP'
+ lesson.replaceChildren(title,framing[id]??t('Stand still with shoulders, knees and ankles visible.','ยืนนิ่งให้เห็นไหล่ เข่า และข้อเท้าทั้งสองข้าง'))
+ lesson.hidden=false
+}
+const strip=document.createElement('div')
+strip.id='strip'
+$('.arena').after(strip)
+function scoreboard(){
+ const value=t('Stage ','ด่าน ')+series.stage+' / 3   ·   '+series.points+t(' pts',' แต้ม')+'   ·   ×'+series.streak
+ if(strip.textContent!==value)strip.textContent=value
+}
+function explain(){
+ tutorial()
+ $('#hint').textContent=cues[id]
+ $('#status').textContent=(hard?levelNote[id]:setup)+t(' · 100 pts, 150 ',' · 100 แต้ม หรือ 150 ')+(bonus[id]??t('within ','ภายใน ')+(series.interval*1.25/1000).toFixed(2)+t(' s in stage 1',' วิ ในด่านแรก'))
+ scoreboard()
+}
+function levels(){
+ difficulty.replaceChildren()
+ difficulty.hidden=false
+ for(const [value,name] of [[false,t('Relaxed','สบาย ๆ')],[true,t('Challenge','ท้าทาย')]]){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.setAttribute('aria-pressed',String(hard===value))
+  button.onclick=()=>{
+   hard=value
+   round=makeRound()
+   for(const b of difficulty.children)b.setAttribute('aria-pressed',String(b===button))
+   draw()
+   explain()
+  }
+  difficulty.append(button)
+ }
+ if(!following&&(id==='runner'||id==='skyline')){
+  const alt=document.createElement('button')
+  alt.textContent=id==='runner'?t('Lanes only','เฉพาะเลน'):t('Full run','ด่านเต็ม')
+  alt.onclick=()=>choose(games.find(g=>g.id===(id==='runner'?'skyline':'runner')))
+  difficulty.append(alt)
+ }
+}
+function report(now){
+ const {hz,p95,skipped,stale}=stats.report(now)
+ metrics.hidden=false
+ metrics.textContent=(id==='orbit'?'HAND 21':'POSE 33')+' · '+hz+' Hz · p95 '+p95+' ms · '+t('busy skips ','ข้าม ')+skipped+' · '+t('stale ','ช้า ')+stale
+}
+function stop(){lesson.hidden=true;delete $('#label').dataset.phase;cancelAnimationFrame(animation);difficulty.hidden=true;++epoch;mode='off';clearInterval(watchdog);if(videoCallback!=null)video.cancelVideoFrameCallback?.(videoCallback);videoCallback=null;canvas.style.pointerEvents='none';cancelAnimationFrame(raf);worker?.terminate();worker=null;stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;video.hidden=true;pose=null;ctx.clearRect(0,0,640,480);}
+function action(label,cb,primary=false){let b=document.createElement('button');b.textContent=label;b.onclick=cb;if(primary)b.className='primary';$('#actions').append(b);}
+const sets=setProgress(()=>sessionStorage)
+let following=false
+const playlist=$('#playlist')
+function openSet(){
+ if(!sets.now)return
+ following=true
+ choose(games.find(g=>g.id===sets.now.id))
+}
+function listSets(){
+ playlist.replaceChildren()
+ function option(label,handler){
+  const button=document.createElement('button')
+  button.textContent=label;button.onclick=()=>{returnFocus=button;handler()};playlist.append(button)
+ }
+ const title=document.createElement('strong')
+ title.textContent=t('3-game set','ชุด 3 เกม')
+ playlist.append(title)
+ if(sets.now){
+  option(t('Continue','เล่นต่อ')+' '+(sets.now.index+1)+'/3 · '+games.find(g=>g.id===sets.now.id).name,openSet)
+  option(t('End set','จบชุด'),()=>{sets.clear();listSets()})
+ }else{
+  option(t('Stay in place','อยู่กับที่'),()=>{sets.start('small');openSet()})
+  option(t('Space to step','มีที่ก้าวข้าง'),()=>{sets.start('full');openSet()})
+ }
+}
+listSets()
+function choose(g){
+ stop()
+ const note=$('#setNote')
+ note.hidden=!following
+ if(following){
+  note.textContent=(sets.now.index+1)+'/3   '+playlists[sets.now.name].map(id=>games.find(g=>g.id===id).name).join(' → ')
+ }
+ $('#summary').hidden=true;$('#target').textContent='';id=g.id;round=makeRound();levels();metrics.hidden=true;practice=0;lastScore=0;$('#gallery').hidden=true;$('#room').hidden=false;$('#title').textContent=g.name;$('#label').textContent=t('SELECT MODE','เลือกโหมด');$('#status').textContent=t('Complete 8 moves · ','ทำครบ 8 ครั้ง · ')+offer(!th);$('#score').textContent='00 / 08';$('#progress').style.width='0%';$('#actions').replaceChildren();action(t('Enable camera','เปิดกล้อง'),camera,true);action(t('Touch practice','ฝึกแบบแตะ'),startPractice);explain();draw();$('#actions button').focus({preventScroll:true});window.scrollTo(0,0); }
+$('#back').onclick=()=>{stop();if(following){following=false;listSets();returnFocus=playlist.children[1]}$('#room').hidden=true;$('#gallery').hidden=false;returnFocus?.focus();};
+
+const colors=['#d7ff63','#80f6ff','#ffb661','#ffa8d0','#b1fc89','#c9afff']
+games.slice(0,6).forEach((g,i)=>{
+ const b=document.createElement('button')
+ b.className='tile'
+ b.style.setProperty('--accent',colors[i])
+ const title=document.createElement('b'),info=document.createElement('span'),tag=document.createElement('small'),start=document.createElement('i')
+ tag.textContent=['01 / RUN','02 / RHYTHM','03 / SPORT','04 / REACH','05 / SQUAT','06 / MIRROR'][i]
+ title.textContent=g.name
+ info.textContent=copy[g.id]
+ start.textContent=i?'▶':t('PLAY  ▶','เริ่มเกม  ▶')
+ start.setAttribute('aria-hidden','true')
+ b.append(cover(g.id),tag,title,info,start)
+ b.onclick=()=>{returnFocus=b;choose(g)}
+ $('#games').append(b)
+})
+const label={rise:t('Stand up comfortably to finish the rep.','กลับมายืนสบาย ๆ เพื่อจบท่า'),retry:t('Wait for the mint ring.','รอวงสีเขียวแล้วลองใหม่'),calibrate:t('Stand or sit steady; lower hands.','อยู่นิ่ง ลดมือให้สบาย'),tracking:t('Tracking paused. Bring landmarks into frame.','พักการตรวจจับ ขยับให้เห็นตัวชัด'),posture:t('Reset to a comfortable upright stance.','กลับท่าสบายก่อนเริ่มใหม่'),distance:t('Recenter after changing distance.','ตั้งท่าใหม่เมื่อเปลี่ยนระยะ'),neutral:t('Return to the starting position.','กลับสู่ท่าเริ่ม'),ready:t('Follow the target.','ทำตามจุดที่สว่าง'),hold:t('Hold briefly…','ค้างสักครู่…'),complete:t('Round completed','จบรอบแล้ว')};
+function show(s){
+ progress(s.score)
+ const aligning=s.status==='calibrate',lost=s.status==='tracking'
+ const blocked=lost||['posture','distance'].includes(s.status)
+ const indicator=$('#label')
+ if(indicator.dataset.phase!==s.status){
+  indicator.dataset.phase=s.status
+  indicator.textContent=blocked?t('Paused','พัก'):aligning?t('Calibrating','ตั้งท่า'):s.status==='hold'?t('Hold','ค้างไว้'):t('Camera','กล้อง')
+ }
+ $('#target').textContent=aligning?Math.round(s.calibration*100)+'%':blocked?t('Paused','พัก'):
+  s.status==='neutral'?t('Reset','กลับจุดเริ่ม'):['runner','court'].includes(id)?controlName(s.target):id==='lift'?(s.target===1?t('↑ Rise','↑ ยืน'):t('↓ Bend','↓ ย่อ')):s.target<0?left:s.target>0?right:t('Both','สองมือ')
+ let hint=label[s.status]
+ if(s.status==='distance'&&id==='court'&&!round.baseline)hint=t('Stand centered and step back slightly.','ยืนกลางภาพและถอยเล็กน้อย')
+ else if(id==='court'&&s.status==='neutral')hint=t('Center your feet and lower both hands.','กลับมายืนกลาง ลดมือทั้งสองข้าง')
+ else if(id==='court'&&s.status==='ready')hint=s.target===0?t('Raise both hands above shoulders.','ยกสองมือเหนือไหล่'):t('Move and reach to that side at shoulder level.','ขยับตัวและเอื้อมไปด้านนั้นระดับไหล่')
+ else if(id==='runner'&&s.status==='ready')hint=controlName(s.target)
+ else if(id==='orbit'&&(aligning||lost||s.status==='neutral'))hint=t('Hold one palm still in the center ring.','วางฝ่ามือข้างเดียวให้นิ่งในวงกลาง')
+ else if(aligning||lost){
+  if(['lift','runner'].includes(id)||id==='court'&&hard)hint=t('Stand comfortably with knees and ankles visible.','ยืนสบาย ๆ ให้เห็นเข่าและข้อเท้า')
+  else if(id==='skyline')hint=hard?t('Stand still with both feet visible.','ยืนนิ่งให้เห็นเท้าทั้งสองข้าง'):t('Keep shoulders and hips still in view.','อยู่นิ่งให้เห็นไหล่และสะโพก')
+  else hint=t('Show shoulders, wrists and hips. Lower both hands.','ให้เห็นไหล่ ข้อมือ และสะโพก ลดมือทั้งสองข้าง')
+ }
+ if($('#status').textContent!==hint)$('#status').textContent=hint
+ if(s.status==='calibrate')$('#progress').style.width=s.calibration*100+'%'
+ if(s.finished)finish()
+}
+function finish(){
+ const m=mode
+ if(m==='camera')report(performance.now())
+ stop()
+ arena(ctx,id,m==='practice'?practice:round,null,false)
+ $('#target').textContent='8 / 8';progress(8);scoreboard()
+ const summary=$('#summary')
+ summary.hidden=false
+ $('#summary b').textContent=series.points+' PTS'
+ $('#summary span').textContent='×'+series.best+' COMBO'
+ try{
+  const key='mm.localBest.'+[id,m,hard].join('.')
+  const best=Math.max(Number(localStorage.getItem(key))||0,series.points)
+  localStorage.setItem(key,String(best))
+  $('#summary span').textContent+='   ·   BEST '+best
+ }catch{}
+ $('#label').textContent=m==='practice'?t('TOUCH PRACTICE','ฝึกแบบแตะ'):t('CAMERA ROUND','รอบกล้อง')
+ const result=rewards?receipt(finishRound(ticket),!th):''
+ $('#hint').textContent=t('Best combo ×','คอมโบสูงสุด ×')+series.best+(rewards?' · '+goal(!th):'')
+ $('#status').textContent=t('Round complete · ','จบรอบ · ')+series.points+t(' points',' แต้ม')+ (rewards?' · '+result:'')
+ $('#actions').replaceChildren()
+ if(following&&sets.complete(id)){
+  following=false
+  listSets()
+  $('#setNote').textContent=sets.now?t('Rest before the next game. Camera off.','พักก่อนเกมถัดไป ปิดกล้องแล้ว'):t('SET CLEAR · 3 / 3 · Rest and drink water.','ผ่านครบ 3 เกมแล้ว พักดื่มน้ำสักหน่อย')
+  if(sets.now)action(t('Next · ','ต่อไป · ')+games.find(g=>g.id===sets.now.id).name,openSet,true)
+  action(t('Back to games','กลับหน้าเลือกเกม'),()=>$('#back').onclick())
+  $('#actions button').focus({preventScroll:true})
+  return
+ }
+ if(rewards)action(t('Upgrade home','อัปบ้าน'),()=>location.assign('/relay/buddy-room/index.html?lang='+(th?'th':'en')+'#upgrade'),true)
+ action(t('Play again','เล่นอีกครั้ง'),reset,!rewards)
+ if(!hard)action(t('Challenge','ท้าทาย'),()=>{hard=true;reset()})
+ action(t('Next game','เกมถัดไป'),()=>choose(games[id==='skyline'?1:(games.findIndex(g=>g.id===id)+1)%6]))
+ $('#actions button').focus({preventScroll:true})
+}
+function draw(){
+ scoreboard()
+ arena(ctx,id,mode==='practice'?practice:round,pose,mode==='camera')
+}
+function animatePractice(){
+ let last=0
+ function paint(now){
+  if(mode!=='practice')return
+  series.advance(now)
+  if(now-last>32){draw();last=now}
+  animation=requestAnimationFrame(paint)
+ }
+ animation=requestAnimationFrame(paint)
+}
+$('#back').textContent=t('‹ Games','‹ เลือกเกม')
+const reset=()=>choose(games.find(g=>g.id===id))
+const end=()=>action(t('End','จบ'),reset)
+const left=t('← Left','← ซ้าย'),right=t('Right →','ขวา →')
+const instructions={
+ runner:t('Match the signs and reset with Center or Space.','ตามป้ายแล้วกลับกลางด้วยปุ่มกลางหรือ Space'),
+ court:t('Move left, right or block, then return to center.','เลือกซ้าย ขวา หรือบล็อก แล้วกลับกลาง'),
+ orbit:t('Swipe toward the star on mint, or use the buttons.','ปัดไปทางดาวเมื่อวงสีเขียว หรือกดปุ่มทิศทาง'),
+ bloom:t('Tap the moving flower or press its direction.','แตะดอกไม้ที่ลอยอยู่หรือกดปุ่มทิศทาง'),
+ skyline:t('Visit the starred lane, then return to center.','เลือกเลนที่มีดาว แล้วกลับมาตรงกลาง'),
+ lift:t('Plant a seed with ↓ and grow it with ↑.','กด ↓ เพื่อปลูก แล้วกด ↑ ให้ต้นกล้าโต'),
+ relay:t('Match the raised hands. Choose the center for both.','เลือกมือที่ยกขึ้น ถ้ายกสองมือให้กดตรงกลาง')
+}
+function controlName(n){
+ if(id==='runner')return n===2?t('↑ Knee','↑ เข่า'):n===-2?t('↓ Duck','↓ ย่อ'):n===0?t('Center','กลาง'):n===1?right:left
+ if(id==='court'&&n===0)return (mode==='practice'?practice:round).step?t('Center','กลาง'):t('↑ Block','↑ บล็อก')
+ if(id==='lift')return n<0?t('↓ Plant','↓ ปลูก'):t('↑ Grow','↑ โต')
+ return n===-1?left:n===1?right:id==='relay'?t('↑ Both','↑ สองมือ'):t('↑ Center','↑ กลาง')
+}
+function progress(value){
+ if(value>lastScore)ping(value===8?880:series.earned===150?660:430)
+ if(value>lastScore&&!reduced.matches&&!root.contains('calm')){
+  $('#score').animate?.([{color:'#fff',transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:330})
+ }
+ lastScore=value
+ $('#score').textContent=String(value).padStart(2,'0')+' / 08'
+ $('#progress').style.width=value/8*100+'%'
+}
+function updateTouch(error=false){
+ progress(practice.score)
+ if(practice.finished){finish();return}
+ const target=practice.target
+ $('#target').textContent=controlName(target)
+ $('#status').textContent=(error?(id==='orbit'&&hard?t('Wait for mint · ','รอวงสีเขียว · '):t('Try again · ','ลองอีกครั้ง · ')):t('Next · ','ต่อไป · '))+controlName(target)
+ for(const b of document.querySelectorAll('[data-lane]')){b.textContent=controlName(Number(b.dataset.lane));b.classList.toggle('primary',Number(b.dataset.lane)===target)}
+ draw()
+
+}
+function hit(input){
+ if(mode==='practice'){const ok=practice.hit(input);if(!ok)ping(150);updateTouch(!ok)}
+}
+function startPractice(resume=false){
+ stop();mode='practice'
+ if(resume!==true){if(rewards)ticket=beginRound('touch');series=new Series(id,hard,reduced.matches||root.contains('calm'));practice=id==='court'?new CourtPractice(series):id==='runner'?new RunnerPractice(series):new Practice(id,series)}
+ $('#label').textContent=t('TOUCH','ฝึกแตะ')
+ metrics.hidden=true
+ $('#hint').textContent=instructions[id]+t(' Tap the playfield or use arrow keys. No camera.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง')+' · '+offer(!th)
+ $('#actions').replaceChildren()
+ for(const n of id==='runner'?[-1,-2,0,2,1]:['relay','skyline','court'].includes(id)?[-1,0,1]:[-1,1]){
+  action(controlName(n),()=>hit(n))
+  $('#actions button:last-child').dataset.lane=n
+ }
+ canvas.style.pointerEvents='auto'
+ canvas.style.cursor='pointer'
+ action(t('Pause','พัก'),pause);end();updateTouch();animatePractice()
+ $('#actions button').focus({preventScroll:true})
+}
+let finger,swiped=false
+canvas.addEventListener('pointerdown',e=>{
+ swiped=false
+ if(mode!=='practice'||id!=='orbit')return
+ finger=e.clientX
+ canvas.setPointerCapture(e.pointerId)
+})
+canvas.addEventListener('pointerup',e=>{
+ if(mode!=='practice'||id!=='orbit'||finger==null)return
+ const delta=e.clientX-finger
+ finger=null
+ if(Math.abs(delta)>30){swiped=true;hit(Math.sign(delta))}
+})
+canvas.addEventListener('click',e=>{
+ if(swiped){swiped=false;return}
+ if(mode!=='practice')return
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
+ if(id==='bloom')updateTouch(!practice.aim(x,y))
+ else if(id==='lift')hit(y<.475?1:-1)
+ else if(id==='runner'&&Math.abs(x-.5)<.15)hit(y<.4?2:y>.56?-2:0)
+ else if(['relay','skyline','court'].includes(id)&&Math.abs(x-.5)<.12)hit(0)
+ else hit(x<.5?-1:1)
+})
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+ if(e.key==='Escape'&&['camera','practice'].includes(mode)){pause();return}
+ if(mode!=='practice')return
+ const keys=id==='runner'?{ArrowDown:-2,ArrowUp:2,ArrowLeft:-1,ArrowRight:1,' ':0}:id==='lift'?{ArrowDown:-1,ArrowUp:1}:{ArrowLeft:-1,ArrowUp:0,ArrowRight:1}
+ if(Object.hasOwn(keys,e.key)){e.preventDefault();hit(keys[e.key])}
+})
+function pause(){
+ const touch=mode==='practice';if(mode==='camera')report(performance.now())
+ stop();mode='paused';series.freeze()
+ if(!touch)round.recenter()
+ arena(ctx,id,touch?practice:round,null,false);$('#label').textContent=t('PAUSED','พักเกม')
+ $('#target').textContent=''
+ $('#status').textContent=touch?t('Your round is paused.','พักรอบนี้ไว้แล้ว'):t('Camera off. Resume to recalibrate.','ปิดกล้องแล้ว เมื่อเล่นต่อจะตั้งท่าใหม่')
+ $('#actions').replaceChildren()
+ action(t('Resume','เล่นต่อ'),()=>touch?startPractice(true):camera(true),true)
+ end()
+ $('#actions button').focus({preventScroll:true})
+}
+function fail(reason){
+ // Keep a partially played round on this page. Never auto-request camera permission.
+ if((mode==='camera'||mode==='loading')&&series.count>0){
+  pause()
+  $('#status').textContent=t('Camera stopped. Your score is safe. Resume to reconnect and calibrate.','กล้องหยุดทำงาน เก็บคะแนนรอบนี้ไว้แล้ว กดเล่นต่อเพื่อเชื่อมใหม่และตั้งท่า')
+  return
+ }
+ reset()
+ if(reason?.message==='no-webgl'){
+  $('#status').textContent=t('This browser needs WebGL to track movement. Choose touch practice.','เบราว์เซอร์นี้เปิด WebGL ไม่ได้ ลองฝึกแบบแตะได้โดยไม่ใช้กล้อง')
+  return
+ }
+ if(reason?.name==='NotAllowedError'){
+  $('#status').textContent=t('Camera access denied. Allow access in site settings or practise with touch.','ยังไม่ได้รับอนุญาตให้ใช้กล้อง เปิดสิทธิ์ในการตั้งค่าเว็บไซต์หรือเลือกฝึกแบบแตะ')
+  return
+ }
+ $('#status').textContent=t('Camera or tracking unavailable. Try touch practice without the camera.','กล้องหรือโมเดลไม่พร้อม ลองฝึกแบบแตะโดยไม่ใช้กล้อง')
+}
+async function camera(resume=false){
+ stop()
+ if(resume!==true){if(rewards)ticket=beginRound('camera');round=makeRound()}
+ stats=new TrackingStats()
+ lastStats=0
+ metrics.hidden=true
+ $('#hint').textContent=cues[id]
+ const token=epoch,gate=new FrameGate()
+ mode='loading'
+ $('#actions').replaceChildren()
+ action(t('Cancel','ยกเลิก'),reset)
+ $('#status').textContent=t('Loading local model…','กำลังโหลดโมเดลในเครื่อง…')
+ $('#label').textContent=t('CAMERA','กล้อง')
+ let lastFrame=0,lastVisible=0
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)throw Error()
+  // The vision SDK still needs a WebGL context for image input with the CPU delegate.
+  const testCanvas=new OffscreenCanvas(1,1)
+  const probe=testCanvas.getContext('webgl2')||testCanvas.getContext('webgl')
+  if(!probe)throw new Error('no-webgl')
+  probe.getExtension('WEBGL_lose_context')?.loseContext()
+  worker=new Worker(new URL('./worker.mjs',import.meta.url))
+  let resolve,reject
+  const ready=new Promise((a,b)=>{resolve=a;reject=b})
+  worker.onmessage=({data:m})=>{
+   if(token!==epoch)return
+   if(m.type==='ready')resolve()
+   else if(m.type==='error'){reject(Error());if(mode==='camera')fail()}
+   else if(m.type==='result'&&mode==='camera'&&gate.release(m.time)){
+    lastFrame=performance.now()
+    pose=lastFrame-m.time>250?null:m.pose
+    const result=pose?round.input(pose,m.time):round.pause()
+    const usable=!['tracking','distance','posture'].includes(result.status)
+    stats.record(m.time,lastFrame,usable)
+    if(lastFrame-lastStats>=600){report(lastFrame);lastStats=lastFrame}
+    if(usable)lastVisible=lastFrame
+    show(result)
+    if(mode==='camera')draw()
+   }
+  }
+  worker.onerror=()=>{reject(Error());if(token===epoch&&mode==='camera')fail()}
+  worker.postMessage({type:'init',hand:id==='orbit'})
+  const timeout=setTimeout(()=>reject(Error()),30000)
+  try{await ready}finally{clearTimeout(timeout)}
+  if(epoch!==token)return
+  $('#status').textContent=t('Allow camera access','อนุญาตกล้อง')
+  const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:60}},audio:false})
+  if(epoch!==token){source.getTracks().forEach(x=>x.stop());return}
+  stream=source;video.srcObject=source;video.hidden=false
+  await video.play()
+  if(epoch!==token)return
+  mode='camera';lastFrame=lastVisible=performance.now()
+  source.getVideoTracks().forEach(x=>x.onended=()=>{if(epoch===token)fail()})
+  $('#actions').replaceChildren()
+  action(t('Pause','พัก'),pause)
+  action(t('Recenter','ตั้งท่าใหม่'),()=>{round.recenter();pose=null;show(round.view());draw()})
+  end();show(round.view())
+  watchdog=setInterval(()=>{
+   if(epoch!==token)return
+   const age=performance.now()-lastFrame
+   if(age>3000||performance.now()-lastVisible>14000){pause();return}
+   if(age>250&&round.status!=='tracking'){pose=null;show(round.pause());draw()}
+  },100)
+  function schedule(){
+   if(video.requestVideoFrameCallback)videoCallback=video.requestVideoFrameCallback(loop)
+   else raf=requestAnimationFrame(loop)
+  }
+  async function loop(now,metadata){
+   if(epoch!==token||mode!=='camera')return
+   schedule()
+   const stamp=metadata?.mediaTime??(video.getVideoPlaybackQuality?.().totalVideoFrames||video.currentTime)
+   if(video.readyState<2)return
+   if(stamp>gate.previous&&gate.pending!==null)stats.skipped++
+   if(!gate.offer(stamp,now))return
+   try{
+    const bitmap=await createImageBitmap(video,{resizeWidth:480,resizeHeight:360})
+    if(epoch!==token){bitmap.close();return}
+    worker.postMessage({type:'frame',bitmap,time:now},[bitmap])
+   }catch{if(epoch===token)fail()}
+  }
+  schedule()
+ }catch(error){if(epoch===token)fail(error)}
+}
+function leave(){
+ if(['practice','camera','loading'].includes(mode))pause()
+}
+addEventListener('pagehide',leave)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
+
+if(new URLSearchParams(location.search).get('quick')==='1'){
+ const url=new URL(location.href)
+ url.searchParams.delete('quick')
+ history.replaceState(null,'',url)
+ choose(games.find(g=>g.id==='bloom'))
+ startPractice()
+}

@@ -1,0 +1,25 @@
+html{scroll-padding-block:16px}
+body .mm-balance{
+ display:inline-flex;align-items:center;justify-content:center;justify-self:center;
+ font:750 14px/1.25 system-ui,sans-serif;white-space:nowrap;color:#ffe297;
+ background:#251e39;border:1px solid #746344;border-radius:10px;
+ padding:6px 8px;min-height:34px;letter-spacing:0;flex:none
+}
+body :where(button,select,a[href]){touch-action:manipulation}
+body :where(button,select,header a,nav a){min-height:44px;min-width:44px}
+body :is(a,button,summary,input,select,[tabindex]):focus-visible{
+ outline:3px solid #ffbe49;outline-offset:2px;box-shadow:0 0 0 5px #291936
+}
+@media(max-width:550px){
+ body header:has(.mm-balance){gap:5px;flex-wrap:wrap}
+ body header.searchbar:has(.mm-balance){flex-wrap:nowrap;gap:2px;padding-inline:4px}
+ body .mm-balance{padding:5px;font-size:12px}
+ body header:has(#home):has(.mm-balance)>:is(span,strong){display:none}
+ body header:has(.mm-balance) :is(.series){display:none}
+ html.motion body header button{padding-inline:6px}
+ html.motion body header{padding-inline:8px}
+ html.campus body header h1{font-size:14px;padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

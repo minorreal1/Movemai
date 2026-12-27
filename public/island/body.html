@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>MoveMAI · Motion Club</title>
+<link rel="icon" href="/island/milo.webp">
+<style>
+@font-face{font-family:N;src:url(/island/nunito.woff2)}@font-face{font-family:P;src:url(/relay/art/thai.ttf)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#dffaffab,#fff8e0eb),url(park.webp) center /cover fixed;font:800 16px N,P,sans-serif;color:#173653;min-height:100svh}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:0;background:white;box-shadow:0 4px 0 #12385930;border-radius:24px;min-height:46px;padding:10px 17px;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none}button:hover,a:hover{filter:brightness(.96)}:focus-visible{outline:4px solid #1264d3}
+main{max-width:980px;margin:auto;padding:14px 16px 32px}header,.actions,.hud{display:flex;justify-content:space-between;gap:10px;align-items:center}header b{font-size:20px}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,54px);font-weight:1000;letter-spacing:-1px}#gallery{text-align:center;padding:3vh 0 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.tile{position:relative;display:flex;flex-direction:column;padding:14px 6px 17px;background:radial-gradient(circle at 50% 21%,white,transparent 49%),var(--tone);border:4px solid #fff;box-shadow:0 5px #36658c35,0 13px 36px #14506818;border-radius:30px}
+.tile img{width:100%;height:clamp(94px,18vh,175px);object-fit:contain;filter:drop-shadow(0 7px 4px #66220120);transition:.25s}
+.tile:hover img{transform:translateY(-4px) rotate(4deg)}.tile b{font-size:clamp(16px,2vw,23px);margin-top:7px}.tile span{font-size:14px}.tile i{position:absolute;top:9px;left:9px;background:white;font-size:13px;padding:4px 10px;border-radius:18px;font-style:normal}
+#room{max-width:720px;margin:16px auto;text-align:center;border-radius:32px;background:#fff;padding:16px;box-shadow:0 15px 48px #1d4a632a}
+.hud{margin-bottom:10px}.hud strong{background:#ffdf65;padding:7px 13px;border-radius:20px;white-space:nowrap}
+#stage{position:relative;isolation:isolate;border-radius:22px;overflow:hidden;background:#81d5ff;aspect-ratio:1.65;max-height:49svh;margin:auto;touch-action:manipulation}
+canvas,video{position:absolute;inset:0;width:100%;height:100%}video{object-fit:contain;transform:scaleX(-1);background:#173653}#stage.live canvas{opacity:.97}
+#hint{font-size:clamp(16px,2.6vw,20px);margin:12px 0 7px;line-height:1.4}
+#status{font-size:15px;margin:6px 0;color:#325577}#notice{font-size:14px;color:#42576d;margin:14px auto 0;max-width:540px}
+.actions{justify-content:center;flex-wrap:wrap;margin:12px auto 6px}.actions button{background:#d6f1ff;flex:1;min-width:112px;max-width:280px}.actions button:first-child{background:#ffdc51}
+#stop{background:#ffd8d6}#load{font-size:15px;color:#29455a}
+[hidden]{display:none!important}
+@media(max-width:630px){.grid{grid-template-columns:1fr 1fr;gap:12px}.tile{border-radius:23px;padding:11px 2px}.tile span{font-size:13px}.tile img{height:clamp(82px,13vh,133px)}main{padding:10px}#room{padding:12px;margin-top:12px}.tile i{font-size:11px;padding:3px 6px;left:5px;top:4px}header b{font-size:16px}#stage{aspect-ratio:1/1.04;max-height:46svh}.hud h2{font-size:20px}.actions{gap:8px}button,a{padding:9px 11px;font-size:15px}.hud{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main><header><a href="/#play" id="back">← Move Play</a><b>MoveMAI</b><a id="lang">TH</a></header>
+<section id="gallery"><h1>Motion Club</h1><p id="subtitle"></p><div class="grid"></div></section>
+<section id="room" hidden><div class="hud"><button id="menu">←</button><h2></h2><strong id="count"></strong></div>
+<div id="stage"><video playsinline muted hidden></video><canvas></canvas></div>
+<p id="hint"></p><p id="status" role="status"></p><div id="actions" class="actions"></div><p id="notice"></p>
+</section></main><script type="module" src="body.mjs"></script></body></html>

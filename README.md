@@ -1,406 +1,133 @@
-# Movemai — isolated public-demo proposal
+# vinext-starter
 
-Adapted with permission from the original RunnerSphere prototype by the original author (kutomeieiei). Original source/history: https://github.com/kutomeieiei/runnersphere . This local proposal does not change their live production or use its Firebase data. Public demo is anonymous, no camera/GPS/auth registration, three simulated quest points, an optional general NHS-based warm-up timer, optional movement challenge timers, local-only game rewards and pet/garden progress, and a private invite-draft tool with no automatic sending or storage. No verified activity, health outcomes, live groups, or maps. General warm-up source: https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/ . Do not represent this as a validated product.
+A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
 
-**Default public deploy:** no Firebase variables or Maps key at all; all safe-pilot flags false. Server API checks are fail-closed; map editing requires a verified pilot account and explicit allowlist. Public registration permanently removed from the UI; if a future school-approved pilot is requested, provision accounts independently, disable public self-signup at the identity provider, require guardian/school consent, inspect approved routes in person, use a separate Firebase project, audit account/retention deletion, and test the backend and devices before setting any pilot flags. Enabling a feature flag is not approval. The inherited README below describes the legacy feature set and development workflow, not the current public demo. Do not follow its legacy instructions to enable production mock GPS or map editing.
+## Prerequisites
 
-# Movemai (ต้นแบบ / prototype)
+- Node.js `>=22.13.0`
+- Portable: Windows, macOS, or Linux; no Bash required
+- Managed Linux: managed Linux runtime with Bash, `flock`, `curl`, `sha256sum`, and GNU `timeout`
+- Git and `tar` (including Windows `tar.exe`) are required for publishing; portable publication does not require Bash
 
-เว็บแอปส่งเสริมสุขภาพสำหรับนักเรียน **โรงเรียนสาธิตมหาวิทยาลัยขอนแก่น (มอดินแดง)**
-ผู้เล่นเดินไปยังจุดที่สุ่มบนแผนที่ภายในโรงเรียน → ถึงจุดได้เหรียญ → นำเหรียญไปซื้ออาหารเลี้ยงสัตว์เลี้ยงในแอป
+## Sites Lifecycle
 
-> ⚠️ นี่คือ **ต้นแบบเพื่อการทดลอง** — พิกัดขอบเขตโรงเรียนและจุดภารกิจใน `src/config/game.ts`
-> เป็น **ค่าประมาณ / placeholder** ต้องตรวจสอบและแก้ให้ตรงกับสถานที่จริงก่อนใช้งาน (ดู [แก้พิกัดและรายการจุด](#6-แก้พิกัดและรายการจุด))
+The Sites initializer copies the shared starter and selects managed-linux only when `SITES_MANAGED_LINUX_CONTAINER=1`; otherwise it selects portable. It saves the selection only in ignored `.sites-runtime/execution-profile.json`. Both profiles copy/configure first, then use the plugin's separate `install-dependencies.mjs` step to measure installation independently. Edit source under `app/` and follow the Sites skill for installation, preview, builds, and publishing.
 
----
+Run `node <plugin-root>/scripts/configure-execution-profile.mjs` only when the profile is unknown for the current checkout and environment. Profile changes do not alter tracked source or require reinstalling otherwise-valid dependencies; restart an existing preview to use the new selection. Do not commit or upload `.sites-runtime/`.
 
-## สารบัญ
+This starter does not use `wrangler.jsonc`.
 
-1. [ฟีเจอร์](#ฟีเจอร์)
-2. [Tech stack](#tech-stack)
-3. [ทดลองรันในเครื่อง (เร็วที่สุด: ใช้ Firebase Emulator)](#ทดลองรันในเครื่อง-เร็วที่สุด-ใช้-firebase-emulator)
-4. [1. สร้าง Firebase project](#1-สร้าง-firebase-project)
-5. [2. สร้างและจำกัด Google Maps API key](#2-สร้างและจำกัด-google-maps-api-key)
-6. [3. Environment variables](#3-environment-variables)
-7. [4. Deploy ขึ้น Vercel](#4-deploy-ขึ้น-vercel)
-8. [5. ตั้ง Authorized domains ใน Firebase](#5-ตั้ง-authorized-domains-ใน-firebase)
-9. [6. แก้พิกัดและรายการจุด](#6-แก้พิกัดและรายการจุด)
-10. [7. ปรับกติกาเกม](#7-ปรับกติกาเกม)
-11. [8. Mock GPS (ทดสอบบนคอมพิวเตอร์)](#8-mock-gps-ทดสอบบนคอมพิวเตอร์)
-12. [9. ทดสอบ](#9-ทดสอบ)
-13. [สถาปัตยกรรม](#สถาปัตยกรรม)
-14. [ข้อจำกัดที่รู้อยู่](#ข้อจำกัดที่รู้อยู่)
+Publish archives outside the source checkout or under its ignored `outputs/` directory. Local `.env*`, `.dev.vars*`, TypeScript build state, and tool runtime directories are ignored; keep the hosting manifest, migrations, and authored scripts in source control.
 
----
+`install:ci` runs `npm ci` once against the shared lockfile, disables parent-workspace discovery, and includes required dev/optional dependencies despite production/omit settings. Sharp defaults to prebuilt binaries unless explicitly configured otherwise. Do not overlap installers.
 
-## ฟีเจอร์
+- **Portable:** Preserve host HOME, npm cache, registry, proxy, temporary paths, retry/concurrency settings, and lifecycle-script policy. Use `--prefer-offline --no-audit --no-fund`.
+- **Managed Linux:** Use the existing project-local HOME/cache/tmp setup and Linux install lock, tarball preflight, and timeout. Restore the image-seeded npm cache only when its lockfile hash matches; retain network fallback. Builds keep their existing timeout. These helpers are not invoked by the portable profile.
 
-- **ล็อกอินด้วยอีเมล + รหัสผ่าน** (Firebase Auth): สมัคร / เข้าสู่ระบบ / ลืมรหัสผ่าน, รหัสผ่านขั้นต่ำ 8 ตัว, error ภาษาไทย
-  ขอแค่อีเมล รหัสผ่าน และ **ชื่อเล่น** (ไม่ต้องใช้ชื่อจริง) · การยืนยันอีเมลเป็น feature flag (ปิดเป็นค่าเริ่มต้น)
-- **แผนที่ Google แบบถนนสีขาว** (เปลี่ยนเป็นดาวเทียม `hybrid` ได้ที่ `GAME_CONFIG.map.mapType`) จำกัดให้เลื่อนได้เฉพาะรอบโรงเรียน
-  แต่ถ้าผู้เล่นอยู่นอกโรงเรียน จะปลดล็อกและซูมให้เห็นทั้งผู้เล่นและโรงเรียน · โหลดครั้งเดียวต่อ session ไม่ remount เมื่อสลับหน้า
-  ถ้ายังไม่มี key หรือ key ใช้ไม่ได้ จะใช้ **แผนที่จำลอง (SVG)** แทนอัตโนมัติ
-- **Geofence**: เริ่มเกมได้เฉพาะในโรงเรียน
-- **ภารกิจจุดสุ่ม** จากรายการที่เตรียมไว้ ห่าง 50–300 ม. ไม่ซ้ำจุดก่อนหน้า ครั้งละ 1 ภารกิจ แสดงระยะ ทิศทาง และลูกศร
-- **ตรวจการถึงจุดที่ server เท่านั้น**: รัศมี 28 ม., accuracy ≤ 40 ม., ต้องอ่านในรัศมีติดกัน 3 ครั้ง
-- **กันโกงเบื้องต้น**: ตรวจ accuracy, ความเร็ว (จับ teleport), timestamp (กันค่าเก่า/ส่งซ้ำ), เวลาเดินขั้นต่ำ, rate limit
-- **เหรียญ + สัตว์เลี้ยง**: เหรียญตามระยะทาง/ความยาก, ความอิ่ม/ความสุขลดตามเวลา (ไม่ตาย ไม่หาย), เลเวล, อนิเมชันตอนกิน
-- **แต่งตัวสัตว์เลี้ยง**: ซื้อหมวก/ผ้าพันคอ/แว่นด้วยเหรียญ (ซื้อครั้งเดียวใส่ได้ทุกตัว) และปลดล็อกสัตว์ชนิดใหม่ที่เลเวล 3 / 5 / 8
-  รับเลี้ยงได้หลายตัว สลับตัวที่ออกเดินด้วยได้ ตัวที่พักอยู่บ้านค่าไม่ลด
-- **สุขภาพ**: ระยะทางสะสม, จำนวนจุด, สถิติรายวัน/สัปดาห์, คำเตือนความปลอดภัยก่อนเล่น, daily cap, เตือนพักดื่มน้ำ, ช่วงเวลาเล่น (ปิดเป็นค่าเริ่มต้น)
-- **กระดานอันดับรายสัปดาห์**: นับจำนวนจุดที่ไปถึง (เริ่มใหม่ทุกวันจันทร์) แสดงแค่ชื่อเล่น + ตัวเลข ซ่อนชื่อได้ในตั้งค่า และกรองชื่อเล่นที่ไม่สุภาพ
-- **ความเป็นส่วนตัว**: ไม่เก็บเส้นทางเดิน, หน้าอธิบายการใช้ตำแหน่ง (`/privacy`) · ไม่มีปุ่มลบบัญชีในแอป ผู้ใช้ขอลบผ่านครู/ผู้ดูแล (ดู "ลบบัญชีให้ผู้ใช้")
-- **PWA**: ติดตั้งลงหน้าจอโฮมได้ มีหน้าออฟไลน์
-- **Mock GPS** (dev mode) จำลองการเดิน, วาร์ป, accuracy แย่, ปฏิเสธสิทธิ์
+`scripts/sites-env.mjs` preserves the caller's HOME, npm cache, proxy, XDG, and temporary-directory configuration while defaulting Wrangler and Miniflare state to the checkout. If npm reports an unwritable cache, select a writable path with `npm_config_cache` for that install. The `dev` and `start` scripts also keep Wrangler logs inside the checkout. Generated `.sites-runtime/` and `.wrangler/` directories are disposable and ignored by Git.
 
-## Tech stack
+On portable, `npm run dev` uses `vinext dev` with HMR, starting at port 5173. Vinext records the running server in ignored `.vinext/` state, rejects an ordinary duplicate launch, and recovers stale state after a stopped process; exactly simultaneous starts can race. Pass `--port <port>` or `--hostname <host>` after `npm run dev --` when needed; keep portable previews on loopback.
 
-| ส่วน | ใช้ |
-| --- | --- |
-| Frontend | Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, mobile-first, PWA |
-| Map | Google Maps JavaScript API ผ่าน `@vis.gl/react-google-maps` (ค่าเริ่มต้น `roadmap`) |
-| Backend | Next.js Route Handlers (`src/app/api/*`) + Firebase Admin SDK |
-| Database/Auth | Firestore + Firebase Authentication (Email/Password) |
-| Hosting | Vercel |
-| Test | Vitest (unit), สคริปต์ E2E กับ Firebase Emulator |
+For managed Linux browser QA, follow the Sites skill's managed preview reference. The daemon runs the project's Vite dev script with `--host 0.0.0.0 --port 4173 --strictPort`; use the CLI's returned URL. The ignored local profile survives the daemon's cleared environment.
 
-ต้องใช้ **Node.js 20 ขึ้นไป** (ทดสอบกับ Node 22)
+The portable profile simulates ChatGPT sign-in only for loopback development requests. Visit `/signin-with-chatgpt?return_to=/` to sign in as `local_seedy` (`seedy@sites.test`, display name `Seedy`) and `/signout-with-chatgpt?return_to=/` to sign out. The development cookie preserves that identity across server restarts. Mock auth is disabled in the managed-linux profile and is not included in production builds; hosted authentication remains dispatch-owned.
 
----
+The Worker uses `vinext/server/fetch-handler`, including Vinext's config-aware image handling. After building, `npm start` runs that Worker locally through Wrangler on `127.0.0.1`, sharing `.wrangler/state` with dev preview and local D1 migrations; it does not deploy the site or simulate sign-in. Use the URL printed by the server. Pass `npm start -- --port <port>` to select a different built-preview port.
 
-## ทดลองรันในเครื่อง (เร็วที่สุด: ใช้ Firebase Emulator)
+Local previews use Miniflare's placeholder `Request.cf` metadata without a network lookup. Set `CLOUDFLARE_CF_FETCH_ENABLED=true` to opt into fetching preview metadata; this setting does not change hosted request metadata.
 
-ไม่ต้องสร้างโปรเจกต์ Firebase จริงก่อน — ต้องมี **Java 11+** (สำหรับ Firestore Emulator)
+Local tool usage metrics are disabled by default. Set `WRANGLER_SEND_METRICS=true` to opt in.
 
-```bash
-npm install
+## Included Shape
 
-# เทอร์มินัล 1: รัน Firebase Emulator (Auth + Firestore)
-npm run emulators
+- edit site code under `app/`
+- `app/chatgpt-auth.ts` provides optional dispatch-owned ChatGPT sign-in helpers
+- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
+- `vite.config.ts` simulates declared bindings for local development
+- `worker/index.ts` is the production Worker entrypoint and preserves request-scoped connector bindings
+- `scripts/vite/` contains the maintained Vite integrations and the vendored Sites plugin license
+- `scripts/connector-preview/` contains the local connector preview Worker and session helpers
+- the remaining `scripts/` files select execution profiles and run installation, development, and builds; the plugin's helpers orchestrate the Sites lifecycle
+- `dist/` contains generated deployment output; `.vinext/`, `.wrangler/`, and `.sites-runtime/` contain ignored local tool state
+- `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
+- `db/schema.ts` starts intentionally empty
+- `@cloudflare/workers-types` provides Worker types; `cloudflare-env.d.ts` declares optional `DB`/`BUCKET` bindings—update these declarations if binding names change
+- `examples/d1/` contains an optional D1 example surface
+- `drizzle.config.ts` supports local migration generation when needed
 
-# เทอร์มินัล 2: สร้าง .env.local สำหรับ emulator แล้วรันแอป
-cat > .env.local <<'EOF'
-NEXT_PUBLIC_FIREBASE_API_KEY=demo-key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-movemai.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-movemai
-NEXT_PUBLIC_FIREBASE_APP_ID=demo-app
-FIREBASE_PROJECT_ID=demo-movemai
-FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
-NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-EOF
-npm run dev
+## Workspace Auth Headers
+
+Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
+
+The user ID is stable for the same user on the same Site and different across Sites. Use it as the durable user key; use email and name for display or contact purposes.
+
+SIWC-authenticated workspace sites may also receive `oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty `name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by `oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
+
+Treat the full name as optional and fall back to email when it is absent:
+
+```tsx
+import { headers } from "next/headers";
+
+export default async function Home() {
+  const requestHeaders = await headers();
+  const userId = requestHeaders.get("oai-authenticated-user-id");
+  const email = requestHeaders.get("oai-authenticated-user-email");
+  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
+  const fullName =
+    encodedFullName &&
+    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
+      "percent-encoded-utf-8"
+      ? decodeURIComponent(encodedFullName)
+      : null;
+
+  const displayName = fullName ?? email;
+  // ...
+}
 ```
 
-เปิด http://localhost:3000 → สมัคร → กด "เข้าใจแล้ว" → เปิด **🧪 Mock GPS** มุมขวาบน → "สุ่มจุดภารกิจ" → "เดินไปที่จุด"
+## Optional Dispatch-Owned ChatGPT Sign-In
 
-ถ้าไม่ใส่ `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` จะเห็นแผนที่จำลอง (ไม่เสียเงิน) ซึ่งพอสำหรับพัฒนา
+Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs optional or required ChatGPT sign-in:
 
----
+- Use `getChatGPTUser()` for optional signed-in UI.
+- Use the returned `userId` as the stable user key for user-owned records; do not use email as a durable identifier.
+- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send anonymous visitors through Sign in with ChatGPT.
+- In a Server Component, start sign-in with `<a href={chatGPTSignInPath(returnTo)} target="_top">`. The auth helper module is server-only; do not import it into a Client Component.
+- Do not use `fetch`, XHR, a client-side router, or a framework link that can prefetch the sign-in route. SIWC must start as a top-level navigation.
+- Never request the AuthAPI authorization endpoint directly. The dispatch-owned `/signin-with-chatgpt` route must start the SIWC flow.
+- Use `chatGPTSignOutPath(returnTo)` for browser sign-out links or actions.
+- Pass a same-origin relative `returnTo` path for the destination after sign-in or sign-out. The helper validates and safely encodes it.
+- Mark protected pages with `export const dynamic = "force-dynamic"` because they depend on per-request identity headers.
 
-## 1. สร้าง Firebase project
+Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the OAuth cookies, and identity header injection. Do not implement app routes for those reserved paths. Routes that do not import and call the helper remain anonymous-compatible.
 
-1. ไปที่ <https://console.firebase.google.com> → **Add project** (ปิด Google Analytics ได้)
-2. **Authentication** → Get started → แท็บ **Sign-in method** → เปิด **Email/Password** (ไม่ต้องเปิด Email link)
-   - ไม่ต้องเปิด Google หรือ Anonymous
-   - (แนะนำ) แท็บ **Templates** → เปลี่ยนภาษาอีเมลเป็นไทย และแก้ชื่อผู้ส่ง
-3. **Firestore Database** → Create database → เลือก location **asia-southeast1 (Singapore)** → เริ่มแบบ **production mode**
-4. **Deploy Security Rules** จากไฟล์ `firestore.rules` ใน repo:
-   ```bash
-   npx -y firebase-tools@15.36.0 login
-   npx -y firebase-tools@15.36.0 deploy --only firestore:rules --project <your-project-id>
-   ```
-   หรือคัดลอกเนื้อหา `firestore.rules` ไปวางในแท็บ **Rules** ของ Firestore แล้วกด Publish
-5. **Web app config** (ค่า public): Project settings (⚙️) → General → Your apps → **Add app → Web** →
-   คัดลอก `apiKey`, `authDomain`, `projectId`, `appId` ไปใส่ `NEXT_PUBLIC_FIREBASE_*`
-6. **Service account** (ค่า secret สำหรับ server): Project settings → **Service accounts** → **Generate new private key**
-   → ได้ไฟล์ JSON นำ `project_id`, `client_email`, `private_key` ไปใส่ `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
-   - ⚠️ **ห้าม commit ไฟล์ JSON นี้หรือ `.env.local` ลง git** (`.gitignore` กันไว้แล้ว) เก็บไว้ที่ปลอดภัย ลบไฟล์ทิ้งหลังใส่ใน Vercel
+SIWC establishes identity only; it does not prove workspace membership. Use the Sites hosting platform's access policy controls for workspace-wide restrictions, or enforce explicit server-side membership or allowlist checks.
 
-> หมายเหตุ: Firebase แผน Spark (ฟรี) ใช้ได้กับต้นแบบนี้ ไม่ต้องอัปเกรดเป็น Blaze
+Use SIWC for account pages, user-specific dashboards, saved records, and write actions tied to the current ChatGPT user. Leave public content anonymous.
 
-## 2. สร้างและจำกัด Google Maps API key
+## Local D1 migrations
 
-> ⚠️ **Google Cloud ต้องผูกบัตรเครดิต (billing account)** จึงจะใช้ Maps JavaScript API ได้ แม้การใช้งานจะอยู่ในโควตาฟรีรายเดือนก็ตาม
-> แอปนี้ใช้ **เฉพาะ Maps JavaScript API** (ไม่ใช้ Places / Directions / Geocoding — คำนวณระยะ/ทิศเองด้วย haversine)
+For a D1-backed local preview, generate SQL with `npm run db:generate`. Build once through the Sites skill's build entrypoint (or `npm run build` for standalone use) to generate `dist/server/wrangler.json`, rebuilding if bindings change. From the project root, apply each pending migration in order:
 
-1. <https://console.cloud.google.com> → เลือก/สร้างโปรเจกต์ (ใช้โปรเจกต์เดียวกับ Firebase ได้) → **Billing** → ผูก billing account
-2. **APIs & Services → Library** → เปิด **Maps JavaScript API** อย่างเดียว
-3. **APIs & Services → Credentials** → **Create credentials → API key** → แก้ไข key:
-   - **Application restrictions → Websites (HTTP referrers)** ใส่:
-     ```
-     https://<your-app>.vercel.app/*
-     https://<your-app>-*.vercel.app/*        (preview deployments — ถ้าต้องการ)
-     https://<your-custom-domain>/*            (ถ้ามี)
-     http://localhost:3000/*
-     ```
-   - **API restrictions → Restrict key** → เลือก **Maps JavaScript API** เท่านั้น
-4. **ตั้ง budget alert**: Billing → **Budgets & alerts** → Create budget → ตั้งงบ เช่น 5–10 USD/เดือน → แจ้งเตือนที่ 50% / 90% / 100%
-   (budget alert แค่ "แจ้งเตือน" ไม่ได้หยุดการใช้งาน)
-5. **ตั้ง daily quota cap** (หยุดจริงเมื่อเกิน): APIs & Services → **Maps JavaScript API → Quotas & System Limits** →
-   แก้ **Map loads per day** ให้ต่ำ เช่น 500–1,000 ต่อวัน (นักเรียน 1 คนเปิดแอป 1 ครั้ง ≈ 1 map load เพราะแอปไม่ remount แผนที่)
-6. (ไม่บังคับ) **Map ID**: Google Maps Platform → Map management → Create Map ID (JavaScript, Raster) →
-   ใส่ใน `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` ถ้าไม่ใส่จะใช้ `DEMO_MAP_ID` (ใช้ได้ระหว่างทดลอง)
-
-ถ้า key ใช้ไม่ได้ (เช่น referrer ไม่ตรง) แอปจะสลับเป็นแผนที่จำลองพร้อมข้อความเตือน เกมยังเล่นต่อได้
-
-## 3. Environment variables
-
-คัดลอก `.env.example` → `.env.local` (สำหรับเครื่องตัวเอง) แล้วเติมค่า
-
-| ตัวแปร | ประเภท | คำอธิบาย |
-| --- | --- | --- |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | public | Firebase web config |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | public | เช่น `your-project.firebaseapp.com` |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | public | |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | public | |
-| `FIREBASE_PROJECT_ID` | server | จาก service account |
-| `FIREBASE_CLIENT_EMAIL` | **secret** | จาก service account |
-| `FIREBASE_PRIVATE_KEY` | **secret** | จาก service account (คง `\n` ไว้ได้ โค้ดแปลงให้) |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | public (จำกัด referrer) | เว้นว่าง = แผนที่จำลอง |
-| `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | public | ไม่บังคับ |
-| `NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION` | flag | `true` = ต้องยืนยันอีเมลก่อนเล่น (ค่าเริ่มต้น `false`) |
-| `NEXT_PUBLIC_ENABLE_MOCK_GPS` | flag | `true` = แสดงแผง Mock GPS ใน production (ควร `false` ตอนใช้จริง) |
-
-ตัวแปร `NEXT_PUBLIC_*` ถูกฝังตอน build — แก้แล้วต้อง **redeploy**
-
-## 4. Deploy ขึ้น Vercel
-
-1. Push repo ขึ้น GitHub
-2. <https://vercel.com/new> → Import repository → Framework: **Next.js** (ตรวจจับอัตโนมัติ)
-3. **Environment Variables** → ใส่ทุกตัวในตารางด้านบน (Production และ Preview)
-   - `FIREBASE_PRIVATE_KEY`: วางทั้งก้อนตั้งแต่ `-----BEGIN PRIVATE KEY-----` ถึง `-----END PRIVATE KEY-----\n` (แบบมี `\n` ก็ได้)
-4. **Deploy** → ได้โดเมน `https://<your-app>.vercel.app`
-   - `vercel.json` ตั้งให้ server รันที่ **สิงคโปร์ (`sin1`)** ใกล้ผู้เล่นในไทยและใกล้ Firestore `asia-southeast1`
-     ถ้าคุณสร้าง Firestore ไว้ที่ภูมิภาคอื่น ให้เปลี่ยน `regions` ใน `vercel.json` ให้ใกล้ Firestore แทน (ไม่งั้นทุกคำขอจะช้า)
-5. นำโดเมนไปใส่ใน **Firebase Authorized domains** (ข้อ 5) และ **HTTP referrers ของ Maps key** (ข้อ 2)
-
-### ตรวจการตั้งค่าหลัง deploy
-
-เปิด `https://<your-app>.vercel.app/api/health` ในเบราว์เซอร์ (ไม่ต้องล็อกอิน ไม่แสดงค่าของรหัสลับ):
-- `"ok": true` = พร้อมใช้งาน
-- `missingEnv` = ตัวแปรที่ยังไม่ได้ใส่ใน Vercel
-- `projectIdsMatch: false` = `FIREBASE_PROJECT_ID` กับ `NEXT_PUBLIC_FIREBASE_PROJECT_ID` มาจากคนละโปรเจกต์
-- `privateKeyLooksValid: false` = วาง `FIREBASE_PRIVATE_KEY` ไม่ครบ (ต้องมีตั้งแต่ `-----BEGIN` ถึง `-----END PRIVATE KEY-----`)
-- `firestore.problem` = `server_credentials` (กุญแจผิด) / `firestore_missing` (ยังไม่ได้สร้าง Firestore) / `server_permission` (กุญแจกับโปรเจกต์ไม่ตรงกัน)
-- `serverRegion` ควรเป็น `sin1`
-
-แก้ env แล้วต้อง **Redeploy** ทุกครั้ง
-
-## 5. ตั้ง Authorized domains ใน Firebase
-
-Firebase console → **Authentication → Settings → Authorized domains** → **Add domain**:
-- `<your-app>.vercel.app`
-- โดเมนจริงของคุณ (ถ้ามี)
-- (`localhost` มีให้อยู่แล้ว)
-
-ถ้าไม่ใส่ อีเมลรีเซ็ตรหัสผ่าน/ยืนยันอีเมลอาจลิงก์กลับมาที่แอปไม่ได้
-
----
-
-## 6. แก้พิกัดและรายการจุด
-
-ทุกอย่างอยู่ใน **`src/config/game.ts`** ไฟล์เดียว (ทั้ง client และ server ใช้ไฟล์นี้) ที่ส่วน `PLAY_AREAS`
-
-### หาพิกัด
-เปิด Google Maps (มุมมองดาวเทียม) → **คลิกขวา** ที่ตำแหน่ง → คลิกตัวเลขพิกัดบนสุดเพื่อคัดลอก เช่น `16.4745, 102.8260` (ละติจูด, ลองจิจูด)
-
-### พื้นที่เล่น (`PLAY_AREAS`)
-มีได้หลายพื้นที่ ผู้เล่นเลือกพื้นที่ได้จากปุ่มบนหน้าแผนที่ (และแอปเลือกให้อัตโนมัติเมื่อเดินเข้าพื้นที่)
-แผนที่แสดงและล็อกเฉพาะพื้นที่ที่เลือก · server ตัดสินจากตำแหน่งจริงเสมอว่าผู้เล่นอยู่พื้นที่ไหน
-
-ตอนนี้มี 3 พื้นที่ (⚠️ **พิกัดทั้งหมดเป็นค่าประมาณ** โดยเฉพาะ 2 พื้นที่ใหม่เป็น placeholder ล้วน):
-`satit-modindaeng` โรงเรียนสาธิต มข. (มอดินแดง) · `kku-agri-park` อุทยานเกษตร มข. (สวนเกษตร) · `satit-suksasart` โรงเรียนสาธิตศึกษาศาสตร์ มข.
-
-```ts
-{
-  id: "kku-agri-park",            // ห้ามซ้ำ ห้ามเปลี่ยนภายหลัง
-  name: "อุทยานเกษตร มข. (สวนเกษตร)",
-  shortName: "สวนเกษตร",           // ใช้ในที่แคบ เช่น ข้อความบนปุ่ม
-  icon: "🌾",
-  polygon: [                       // มุมรั้วเรียงรอบรูป อย่างน้อย 3 จุด ไม่ต้องปิดรูปด้วยจุดแรกซ้ำ
-    { lat: 16.4580, lng: 102.8125 },
-    // ...
-  ],
-  spots: [                         // จุดภารกิจในพื้นที่นี้ (อย่างน้อย 2 จุด)
-    { id: "agri-gate", name: "ประตูทางเข้าอุทยาน", position: { lat: 16.4545, lng: 102.8135 }, difficulty: 1 },
-  ],
-  // enabled: false,               // ซ่อนพื้นที่นี้ชั่วคราว
-},
+```sh
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_example.sql
 ```
 
-### จุดภารกิจ (`spots` ในแต่ละพื้นที่)
-เพิ่มจุดใหม่โดยคัดลอกบล็อกเดิม:
+Replace the filename with the pending migration and `DB` with your D1 binding name if different. Use `.wrangler/state`, not `.wrangler/state/v3`; Wrangler adds the versioned directories. Do not replay migrations already applied locally. This updates only the preview database; publishing applies production migrations separately.
 
-```ts
-{
-  id: "science-building",     // ห้ามซ้ำ (ทุกพื้นที่รวมกัน) ห้ามเปลี่ยนภายหลัง
-  name: "หน้าอาคารวิทยาศาสตร์", // ชื่อที่ผู้เล่นเห็น
-  hint: "ใต้ต้นจามจุรี",        // ไม่บังคับ
-  position: { lat: 16.4750, lng: 102.8255 },
-  difficulty: 2,              // 1–3 มีผลกับเหรียญโบนัส
-  // enabled: false,          // ปิดชั่วคราว
-},
-```
+## Diagnostic Commands
 
-แนวทางเลือกจุด: ที่โล่ง (GPS แม่นกว่า), ปลอดภัย, **ไม่ใช่** ถนนรถวิ่ง บันได ริมน้ำ หรือพื้นที่หวงห้าม · กระจายให้ห่างกัน 50–300 ม.
+- `npm run install:ci`: perform the one locked dependency install
+- `npm run dev`: start the Vite/Vinext development server
+- `npm run build`: build the deployable Sites artifact
+- `npm run start`: preview the built Worker locally with D1/R2 support
+- `npm run db:generate`: generate Drizzle migrations after schema changes
 
-หลังแก้ให้รัน `npm test` — มี test ตรวจว่า **ทุกจุดอยู่ในพื้นที่ของตัวเอง**, id ไม่ซ้ำ, และพื้นที่ไม่ทับกัน แล้วค่อย deploy
+When using the Sites plugin, follow its skill instructions for installation, builds, and publishing. These npm commands remain available for standalone use.
 
-### เครื่องมือ "แก้แผนที่" ในแอป (ชั่วคราวช่วงทดสอบ)
+The portable build runs Vinext directly without a host `timeout` command. The managed-linux build uses `scripts/build-verified.sh` and its existing `SITES_BUILD_TIMEOUT` setting.
 
-แทนการหาพิกัดเอง ใช้ปุ่ม **✏️ แก้แผนที่ (ทดสอบ)** บนหน้าแผนที่ได้เลย (เปิดอยู่ที่ `GAME_CONFIG.features.mapEditor`)
-1. เลือกพื้นที่ที่จะแก้จากปุ่มเลือกพื้นที่ด้านบน แล้วกด **✏️ แก้แผนที่**
-2. แท็บ **⬠ วาดกรอบพื้นที่**: แตะบนแผนที่ที่มุมรั้วทีละมุมเรียงรอบรูป (แผนที่ปลดล็อกให้เลื่อนไปตำแหน่งจริงได้)
-   หรือเดินไปยืนที่มุมแล้วกด **📡 ใช้ตำแหน่ง GPS** → **บันทึกกรอบ**
-3. แท็บ **📍 ปักจุดภารกิจ**: แตะตำแหน่ง (ต้องอยู่ในกรอบ) → ตั้งชื่อ → **บันทึกจุด** · ลบได้เฉพาะจุดที่ปักเอง
-4. มีผลทันที (server ใช้ตอนสุ่มภารกิจ ภายใน ~15 วินาที) ไม่ต้อง deploy
-5. ทดสอบเสร็จแล้ว กด **คัดลอกเป็นโค้ด config** → วางแทน `polygon` / `spots` ของพื้นที่นั้นใน `src/config/game.ts` → commit
-   แล้วตั้ง `mapEditor: false` และลบข้อมูลใน Firestore (`areaOverrides`, `customSpots`) ได้
+## Learn More
 
-- จุดสีเทา = จุดจาก config (แก้ได้ในโค้ดเท่านั้น) · จุดสีส้ม = จุดที่ปักเอง
-- ถ้าวาดกรอบใหม่ จุดจาก config ที่อยู่นอกกรอบใหม่จะไม่ถูกสุ่ม (ใช้เฉพาะจุดในกรอบ)
-- ⚠️ **จำกัดคนแก้ได้** ด้วย env `SPOT_EDITOR_EMAILS` (อีเมลคั่นด้วย `,`) บน Vercel — ถ้าไม่ตั้ง **ทุกคนที่ล็อกอินแก้ได้**
-- ข้อมูลเก็บใน Firestore `areaOverrides/{areaId}` และ `customSpots/{id}` (client อ่าน/เขียนตรงไม่ได้ ต้องผ่าน API)
-
-## 7. ปรับกติกาเกม
-
-ใน `GAME_CONFIG` (`src/config/game.ts`):
-
-| ค่า | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- |
-| `arrival.radiusM` | 28 | รัศมีที่นับว่าถึงจุด (ม.) |
-| `arrival.maxAccuracyM` | 40 | accuracy แย่กว่านี้ไม่นับ |
-| `arrival.requiredConsecutive` | 3 | ต้องอ่านในรัศมีติดกันกี่ครั้ง |
-| `start.minSpotDistanceM` / `maxSpotDistanceM` | 50 / 300 | ระยะจุดจากผู้เล่น |
-| `antiCheat.maxSpeedMps` | 7 | ความเร็วสูงสุดที่ยอมรับ (m/s) |
-| `coins.*` | | สูตรเหรียญ = base + ระยะ/metersPerCoin + โบนัสความยาก (มีเพดาน) |
-| `health.dailySpotCap` | 12 | จำนวนจุดสูงสุดต่อวัน |
-| `health.restReminderEvery` | 3 | เตือนพักทุกกี่จุด |
-| `playHours.enabled` | `false` | เปิดเพื่อจำกัดช่วงเวลาเล่น (`start`/`end` เป็นเวลาไทย) |
-| `leaderboard.enabled` | `true` | ปิดเพื่อซ่อนแท็บ "อันดับ" ทั้งหมด |
-| `leaderboard.topN` | 20 | แสดงกี่อันดับแรก |
-| `leaderboard.defaultVisible` | `true` | ผู้เล่นใหม่มีชื่อในกระดานโดยอัตโนมัติ (ตั้ง `false` = ต้องเปิดเอง) |
-| `profile.blockedWords` | | คำที่ห้ามใช้ในชื่อเล่น — เพิ่มได้ตามต้องการ |
-
-สัตว์เลี้ยง อาหาร และของแต่งตัวอยู่ใน `src/config/pets.ts`:
-- **ชนิดสัตว์** (`PET_SPECIES`): ตั้งชื่อ สี รูปหู (`round` / `bunny` / `cat` / `frog`) และเลเวลที่ปลดล็อก (`unlockLevel`) — ห้ามเปลี่ยน `id` หลังเปิดใช้
-- **ของแต่งตัว** (`ACCESSORIES`): ชื่อ ช่อง (`head` / `neck` / `face`) และราคา — ชิ้นใหม่ต้องวาดรูปเพิ่มใน `src/components/pet/Accessories.tsx` ด้วย id เดียวกัน (มี test เตือนถ้าลืม)
-- **อาหาร** (`FOODS`) และอัตราลดค่าสถานะ (`PET_CONFIG`)
-
-## 8. Mock GPS (ทดสอบบนคอมพิวเตอร์)
-
-เปิดอัตโนมัติเมื่อรัน `npm run dev` (หรือตั้ง `NEXT_PUBLIC_ENABLE_MOCK_GPS=true`) → ปุ่ม **🧪 Mock GPS** มุมขวาบนของหน้าแผนที่
-
-- **คลิกบนแผนที่** เพื่อย้ายตำแหน่ง
-- **เดินไปที่จุด** ด้วยความเร็ว 1.4 / 3 / 6 m/s (หรือ 15 m/s เพื่อทดสอบ anti-cheat)
-- **วาร์ปไปจุด** → จะถูกจับว่า "เร็วผิดปกติ"
-- ปรับ **accuracy** (ปุ่มลัด 8 / 35 / 60 / 1200 ม.) เพื่อจำลอง GPS แย่และ "ตำแหน่งโดยประมาณ"
-- จำลอง **ปฏิเสธสิทธิ์ตำแหน่ง** / **GPS ใช้ไม่ได้**
-- ปุ่ม **นอกโรงเรียน** เพื่อทดสอบ geofence
-
-ทดสอบ GPS จริงบนมือถือ: ต้องเปิดผ่าน **https** (เช่น Vercel preview) เพราะเบราว์เซอร์ไม่ให้ใช้ตำแหน่งบน http (ยกเว้น localhost)
-
-## 9. ทดสอบ
-
-```bash
-npm run lint        # ESLint
-npm run typecheck   # TypeScript
-npm test            # Unit tests (haversine, point-in-polygon, เลือกจุด, accuracy, anti-cheat, สัตว์เลี้ยง, config)
-npm run build       # production build
-```
-
-### ทดสอบแบบ end-to-end (API + Security Rules กับ Emulator)
-
-```bash
-npm run emulators            # เทอร์มินัล 1
-npm run dev                  # เทอร์มินัล 2 (ใช้ .env.local แบบ emulator ด้านบน)
-npm run test:e2e             # เทอร์มินัล 3 — ใช้เวลา ~1–2 นาที (จำลองการเดินจริง)
-```
-
-ตรวจ 75 กรณี เช่น token ไม่ถูกต้อง, uid จาก client ถูกเมิน, นอก geofence, accuracy แย่, ตำแหน่งโดยประมาณ, timestamp เก่า/ซ้ำ,
-teleport, rate limit, การเดินถึงจุด + ได้เหรียญ, cooldown, ไม่ซ้ำจุดเดิม, ให้อาหาร, เหรียญไม่พอ, Security Rules (อ่านได้เฉพาะของตัวเอง เขียนไม่ได้), กระดานอันดับ (อันดับ, ซ่อนชื่อ, ไม่หลุด uid, ชื่อไม่สุภาพ), ซื้อ/ใส่/ถอดของแต่งตัว, ปลดล็อกและสลับสัตว์เลี้ยง, ลบบัญชี
-ถ้าแก้พิกัดแล้ว ให้ตั้ง `E2E_CENTER="lat,lng"` เป็นจุดในพื้นที่แรก และแก้พิกัด `agri` ในสคริปต์ให้อยู่ในพื้นที่สวนเกษตร
-
----
-
-## สถาปัตยกรรม
-
-### โครงสร้างโฟลเดอร์
-
-```
-src/
-  config/
-    game.ts            ← geofence, จุดภารกิจ, กติกา, feature flags (แก้ที่นี่)
-    pets.ts            ← ชนิดสัตว์เลี้ยง, อาหาร, อัตราลดค่าสถานะ
-  lib/                 ← logic ล้วน (pure) + unit tests ใน __tests__/
-    geo.ts             haversine, bearing, point-in-polygon
-    missions.ts        เลือกจุด, คำนวณเหรียญ, เวลาเดินขั้นต่ำ
-    arrival.ts         ตรวจการถึงจุดทีละครั้ง (state machine)
-    anticheat.ts       timestamp, ความเร็ว, rate limit
-    pet.ts             ลดค่าตามเวลา, ให้อาหาร, เลเวล
-    wardrobe.ts        ปลดล็อกชนิด, ซื้อ/ใส่/ถอดของแต่งตัว
-    server/            ← ใช้เฉพาะฝั่ง server
-      firebase-admin.ts, auth.ts (ตรวจ ID token), game-service.ts (Firestore transactions)
-  app/
-    (auth)/            login, register, forgot-password, verify-email
-    (game)/            layout (auth guard + แผนที่ถาวร) + play, pet, leaderboard, stats, settings
-    api/               Route Handlers: profile, me, stats, leaderboard, missions/{start,check,cancel}, pet/{feed,accessory,active}, account
-    privacy/           หน้าอธิบายการใช้ตำแหน่ง
-  components/          UI, providers (Auth/Geo/Game), map, pet
-firestore.rules        Security Rules
-scripts/e2e-emulator.mjs
-```
-
-### ข้อมูลใน Firestore
-
-| Path | เนื้อหา |
-| --- | --- |
-| `users/{uid}` | ชื่อเล่น, เหรียญ, `activeMissionId`, `lastSpotId`, ยอดรวม (จุด/ระยะ/เหรียญ) |
-| `users/{uid}/pets/{petId}` | ชนิด, ความอิ่ม, ความสุข, XP, เลเวล, ของที่ใส่อยู่ (`equipped`), `updatedAt` — ตัวแรก id `main` ตัวที่รับเลี้ยงเพิ่ม id = ชนิด · `users/{uid}.activePetId` = ตัวที่ออกเดินด้วย, `users/{uid}.inventory` = ของแต่งตัวที่ซื้อแล้ว |
-| `users/{uid}/missions/{id}` | จุด, สถานะ, เวลาเริ่ม/จบ, เหรียญ, ระยะทางโดยประมาณ — **ไม่มีเส้นทางเดิน** (ตำแหน่งล่าสุด 1 จุดถูกเก็บชั่วคราวเพื่อตรวจความเร็ว และลบเมื่อจบภารกิจ) |
-| `users/{uid}/daily/{YYYY-MM-DD}` | จำนวนจุด, ระยะ, เหรียญของวันนั้น (เวลาไทย) |
-| `leaderboard/{วันจันทร์}/entries/{uid}` | ชื่อเล่น, จำนวนจุด, ระยะของสัปดาห์ — เขียนโดย server ตอนถึงจุด, client อ่านตรงไม่ได้ (ผ่าน `/api/leaderboard` ซึ่งไม่ส่ง uid ของคนอื่น) |
-
-ต่างจากที่เสนอไว้ตอนแรก: ไม่ใช้ `config/geofence` และ `config/spots` ใน Firestore เพราะต้องการให้แก้ที่ไฟล์เดียว
-(`src/config/game.ts`), ไม่มีหน้า admin, และไม่เสีย read ทุกครั้ง — ถ้าอนาคตต้องการแก้ผ่านหน้าเว็บค่อยย้ายไป Firestore
-
-### Flow การรับเหรียญ
-
-```
-client (watchPosition, enableHighAccuracy)
-  │  POST /api/missions/start  {lat,lng,accuracy,timestamp} + Bearer ID token
-  ▼
-server: verifyIdToken → ตรวจ play hours, daily cap, cooldown, timestamp, accuracy, geofence
-        → สุ่มจุด (ห่าง 50–300 ม., ไม่ซ้ำ) → สร้าง mission (transaction)
-  │
-  │  ระหว่างเดิน: POST /api/missions/check ทุก ~3 วิ (ใกล้จุด) / ~15 วิ (ไกล)
-  ▼
-server (transaction): หมดอายุ? → rate limit → timestamp ใหม่กว่าเดิม? → accuracy ≤ 40?
-        → ความเร็วจากจุดก่อนหน้า ≤ 7 m/s? → ในรัศมี 28 ม.? นับติดกัน
-        → ครบ 3 ครั้ง และเลยเวลาเดินขั้นต่ำ → ให้เหรียญ + อัปเดตสัตว์เลี้ยง + สถิติรายวัน → ลบตำแหน่งล่าสุด
-```
-
-client ส่งแค่ตำแหน่ง — **การตัดสินและการให้เหรียญทั้งหมดทำที่ server** · Security Rules ปิดการเขียนจาก client ทั้งหมด
-
----
-
-## ลบบัญชีให้ผู้ใช้
-
-ในแอปไม่มีปุ่มลบบัญชี เมื่อมีผู้ขอลบ ผู้ดูแลทำได้ที่ Firebase console:
-1. **Authentication → Users** → ค้นหาอีเมล → คัดลอก **User UID** → ⋮ → **Delete account**
-2. **Firestore Database** → `users` → เอกสารที่ id ตรงกับ UID → ⋮ → **Delete document** (เลือกลบ subcollections ด้วย)
-3. ถ้าผู้ใช้เคยขึ้นกระดานอันดับ: `leaderboard` → แต่ละสัปดาห์ → `entries` → ลบเอกสารที่ id ตรงกับ UID
-
-(ฝั่ง server ยังมี endpoint `DELETE /api/account` ที่ลบทั้งหมดนี้ให้ในครั้งเดียว แต่ไม่มีปุ่มในแอปเรียกใช้)
-
-## ข้อจำกัดที่รู้อยู่
-
-- **พิกัดพื้นที่เล่นและจุดภารกิจเป็นค่าประมาณ** (2 พื้นที่ใหม่เป็น placeholder ล้วน) ต้องสำรวจและแก้จริง
-- กันโกงเป็น **ระดับพื้นฐาน**: ผู้ที่ตั้งใจปลอม GPS ทั้งเครื่อง (mock location app) แล้ว "เดิน" ด้วยความเร็วสมจริงยังผ่านได้ — เว็บแอปตรวจสิ่งนี้ไม่ได้
-- ระยะทางสะสมเป็น **ระยะเส้นตรง** จากจุดเริ่มถึงจุดหมาย (เพราะไม่เก็บเส้นทาง) จึงน้อยกว่าระยะเดินจริง
-- `watchPosition` หยุดทำงานเมื่อปิดจอ/สลับแอป (ข้อจำกัดของเว็บ) ต้องเปิดแอปค้างไว้ระหว่างเดิน
-- Mock GPS ถูกซ่อนใน production build เว้นแต่ตั้ง `NEXT_PUBLIC_ENABLE_MOCK_GPS=true`
-- กระดานอันดับอาจกระตุ้นให้คนพยายามโกงมากขึ้น — มีเพดานวันละ 12 จุดจำกัดไว้ และครูควรสังเกตชื่อที่อันดับสูงผิดปกติ
-- ตัวกรองคำหยาบเป็นรายการคำง่ายๆ หลบได้ด้วยการสะกดแปลกๆ — ยังไม่มีหน้าให้ครูลบ/แก้ชื่อเล่น
-- ยังไม่มี: ระบบเพื่อน, หน้า admin, ระบบขอความยินยอมจากผู้ปกครอง (นอกขอบเขตต้นแบบ)
+- [vinext Documentation](https://github.com/cloudflare/vinext)
+- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)

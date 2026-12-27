@@ -4,7 +4,7 @@ Milo and British Shorthair studio renders, station emblems, and field illustrati
 
 Move Match is a directory of public facilities. Each entry links its source. No affiliation or real-time availability is implied. Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright . Tile service: https://operations.osmfoundation.org/policies/tiles/ .
 
-The basketball Mini Squat study uses Microsoft Rocketbox Sports_Male_04, with an original retargeted movement. https://github.com/microsoft/Microsoft-Rocketbox . Teacher review is pending; not medical advice or a validated exercise intervention.
+The thirteen Prompt Move coach animation studies use Microsoft Rocketbox Sports_Male_04 body/rig and original analytical motion curves. The full athlete mesh and textures are used under the MIT licence (warmup-v2/LICENSE-Microsoft-Rocketbox.md). Three.js viewer licence at warmup-v2/three-license.txt. The platform and 24 fps renders are original adaptations. no captured athlete motion or clinical validation is implied. https://github.com/microsoft/Microsoft-Rocketbox . Teacher review is pending; not medical advice or a validated exercise intervention.
 
 Prompt typeface Copyright (c) 2015, Cadson Demak, distributed under the SIL Open Font License 1.1 reproduced below.
 
@@ -223,3 +223,6 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Venue photography: Pudt, Khon Kaen Provincial Administrative Organization Stadion.jpg, 2018-04-14. Licensed for unrestricted reuse. Original JPEG unchanged: https://commons.wikimedia.org/wiki/File:Khon_Kaen_Provincial_Administrative_Organization_Stadion.jpg
+
+Sunny Park · MoveMAI. Original AI-assisted park, buddy portraits and game icons. Interactive models built with Three.js (see /island/THREE-LICENSE.txt). Nunito by Vernon Adams and contributors, SIL OFL (see /island/LICENSE.txt).
+Move Quest · School vector map and boundary © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/way/825337767 · https://www.openstreetmap.org/copyright · Extract in /relay/campus.mjs under ODbL 1.0. Map reference only.

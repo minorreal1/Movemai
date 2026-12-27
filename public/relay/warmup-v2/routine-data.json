@@ -285,6 +285,114 @@
         "scope": "Progressively raised intensity and mobility context; solo adaptation."
       },
       "note": null
+    },
+    {
+      "id": "walking",
+      "th": "เดินเร็ว",
+      "en": "Brisk walk",
+      "color": "#91eace",
+      "extra": [
+        "forward-step",
+        "heel-raise",
+        "weight-shift"
+      ],
+      "icon": "walking",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
+    },
+    {
+      "id": "cycling",
+      "th": "ปั่นจักรยาน",
+      "en": "Cycling",
+      "color": "#aedaff",
+      "extra": [
+        "heel-raise",
+        "heel-flick",
+        "weight-shift"
+      ],
+      "icon": "cycling",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
+    },
+    {
+      "id": "dance",
+      "th": "เต้น",
+      "en": "Dance",
+      "color": "#ffaec7",
+      "extra": [
+        "weight-shift",
+        "side-step",
+        "arm-circle"
+      ],
+      "icon": "dance",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
+    },
+    {
+      "id": "boxing",
+      "th": "มวย",
+      "en": "Boxing",
+      "color": "#ffac96",
+      "extra": [
+        "shoulder-rotate",
+        "weight-shift",
+        "torso-turn"
+      ],
+      "icon": "boxing",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
+    },
+    {
+      "id": "baseball",
+      "th": "เบสบอล",
+      "en": "Baseball",
+      "color": "#ffe39d",
+      "extra": [
+        "arm-circle",
+        "shoulder-rotate",
+        "torso-turn"
+      ],
+      "icon": "baseball",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
+    },
+    {
+      "id": "pickleball",
+      "th": "พิกเคิลบอล",
+      "en": "Pickleball",
+      "color": "#b4e885",
+      "extra": [
+        "side-step",
+        "torso-turn",
+        "shoulder-rotate"
+      ],
+      "icon": "pickleball",
+      "note": null,
+      "source": {
+        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+        "label": "American Heart Association · General warm-up principles",
+        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+      }
     }
   ],
   "common": [

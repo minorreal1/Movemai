@@ -1,3 +1,0 @@
-dist/vendor/*
-!dist/vendor/manifest.json
-!dist/vendor/pose-manifest.json

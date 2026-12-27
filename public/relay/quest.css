@@ -1,0 +1,66 @@
+@font-face{font-family:Track;src:url('/relay/art/track.ttf');font-display:swap}
+@font-face{font-family:Thai;src:url('/relay/art/thai.ttf');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f8ee;--muted:#b9c9bf;--acid:#d6fc77;--bg:#131b19;--pad:clamp(14px,3vw,30px)}
+body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.45 Thai,system-ui,sans-serif;display:flex;flex-direction:column}
+button,a{font:inherit;font-weight:650;text-decoration:none;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:1px solid #8caa943d;border-radius:16px;background:#23312d;padding:8px 13px;min-height:46px;min-width:46px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,#map:focus-visible{outline:3px solid #67baff;outline-offset:-3px}
+button:hover:not(:disabled){filter:brightness(1.18)}
+header,.actions,.tag{display:flex;align-items:center;gap:8px}
+header{padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px}
+h1,#home{font:italic 900 clamp(16px,4.2vw,22px) system-ui;letter-spacing:-.06em;margin:0}
+h1{flex:1;border-left:1px solid #587063;padding-left:10px}
+#home span,#gps,h2{color:var(--acid)}
+main{flex:1;display:grid;grid-template-rows:minmax(260px,1fr) auto}
+#stage,#map{position:relative;overflow:hidden;background:#202f29}
+#map,#tiles,canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#map{cursor:grab}
+#map:active{cursor:grabbing}
+#tiles img{position:absolute;width:256px;height:256px}
+#tiles,canvas{pointer-events:none}
+p{margin:6px 0;color:var(--muted)}
+#online,#tools,#failed,#credit{position:absolute}
+#online,#tools button,#failed{background:#182620;box-shadow:0 2px 12px #0002}
+#online{left:var(--pad);top:12px;color:var(--acid)}
+#tools{right:12px;top:50%;transform:translateY(-50%);display:grid;gap:6px}
+#tools button{font:600 24px system-ui}
+#tools button[aria-pressed=true],.primary{background:var(--acid);color:#15211b}
+#failed{bottom:32px;left:14px;max-width:70%}
+#credit{bottom:0;right:0;font:13px/1.4 system-ui;color:#15382e;background:white;padding:3px 7px}
+#dashboard{padding:16px var(--pad) calc(16px + env(safe-area-inset-bottom))}
+.tag{justify-content:space-between;color:var(--muted);font-size:14px}
+.actions button{flex:1;min-height:52px;padding-inline:7px}
+.actions .primary{flex:1.5}
+dialog{width:min(420px,94%);border:1px solid #587063;background:var(--bg);color:var(--ink);border-radius:26px;padding:24px}
+dialog::backdrop{background:#070b09af}
+dialog p{white-space:pre-line;margin:0 0 22px}
+[hidden]{display:none!important}
+#key{font-size:14px;color:#ffb172;margin:3px 0}
+#key::before{content:"";display:inline-block;vertical-align:middle;border-top:3px solid;width:17px;margin-right:7px}
+#quality{font:700 12px system-ui;color:#173e38;background:#deff80;border-radius:6px;padding:4px 9px}
+.tag{padding-bottom:8px;border-bottom:1px solid #728f8055}
+#dashboard h2{margin:0;font:800 clamp(22px,5vw,29px)/1.2 Track,system-ui;text-transform:uppercase;letter-spacing:-.03em}
+#tools{top:12px;transform:none;display:flex;gap:3px}
+#tools button{min-width:44px;padding:5px}
+#online{font-size:14px;padding:6px 9px}
+#trip{margin:12px 0}
+.demoTitle{font:700 14px Thai,system-ui;color:var(--acid)}
+#goal{margin:0;font:800 clamp(24px,5vw,32px)/1.25 Thai,system-ui;letter-spacing:-.025em;overflow-wrap:anywhere}
+#start{font-size:15px;color:var(--muted)}
+#estimate{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#travel{display:block;width:100%;height:14px;margin:5px 0 12px;accent-color:var(--acid)}
+#warning{font-size:14px;line-height:1.5;margin:10px 0}
+#google,#source{display:inline-block;padding:10px 0;color:var(--muted);font:600 13px/1.4 Thai,system-ui}
+@media(min-width:850px) and (min-height:540px){
+ main{min-height:0;grid-template-columns:1fr 390px;grid-template-rows:minmax(0,1fr)}
+ #dashboard{align-self:center;max-height:100%;overflow-y:auto}
+}
+@media(max-width:849px){
+ #dashboard{padding:10px 15px calc(10px + env(safe-area-inset-bottom))}
+ #trip{margin:8px 0}
+ #tools{right:8px}
+ #online{left:8px;max-width:calc(100% - 160px)}
+ .tag{font-size:13px}
+}

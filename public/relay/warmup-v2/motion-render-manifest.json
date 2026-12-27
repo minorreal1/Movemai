@@ -1,0 +1,162 @@
+{
+  "format": "studio-athlete-v2",
+  "source": "MIT Rocketbox skeletal study (not clinical instruction)",
+  "clips": {
+    "march": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 43,
+      "durationSeconds": 1.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/march.mp4",
+      "poster": "relay/warmup-v2/motions/march.webp",
+      "videoSha256": "e816a7204457dee0a5e761fc0fb77a356dfdb8293be7d4ee23767ef7057ecf26",
+      "posterSha256": "2f0001d2d233607d730071d9c7d54ededb27505446d18b9bf02f31ebd1885531"
+    },
+    "knee": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/knee.mp4",
+      "poster": "relay/warmup-v2/motions/knee.webp",
+      "videoSha256": "b3a8a1a707f3be98de2ebd3251a58067985004fe05b9b1ae74e9d3c524d71cdc",
+      "posterSha256": "e123cce0e9620c5f5639002c4c9df74be736f8d80f8507e3a52a0b08c63052b1"
+    },
+    "heel-dig": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 58,
+      "durationSeconds": 2.416667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/heel-dig.mp4",
+      "poster": "relay/warmup-v2/motions/heel-dig.webp",
+      "videoSha256": "d6ed5615376836312c0efb962fd12919839234f1ad4279fb02b5b562793586cb",
+      "posterSha256": "50196d1ce3c3d56c316d3fad98eb9cbba6e39c69651aaaaf5c1469024e1192dc"
+    },
+    "shoulder-roll": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 72,
+      "durationSeconds": 3.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/shoulder-roll.mp4",
+      "poster": "relay/warmup-v2/motions/shoulder-roll.webp",
+      "videoSha256": "038820cce7def677548940175b4d6506862ac3c897888ec6c8bde2ed7f217551",
+      "posterSha256": "67bd424c86d84c65565cc0f003aa8a12b988376a7a666f3e8203d1a9a02d282e"
+    },
+    "squat": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 96,
+      "durationSeconds": 4.0,
+      "silent": true,
+      "video": "relay/art/squat.mp4",
+      "poster": "relay/art/squat-poster.webp",
+      "videoSha256": "ff08ab555d666718c2463ee6bed54a6537397ff014e1be97aca46083598b1f07",
+      "posterSha256": "e1a075ea44505cfd6a00fbb7716e5f0ee53d6bf9831c73047a2615f75964fd22"
+    },
+    "side-step": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/side-step.mp4",
+      "poster": "relay/warmup-v2/motions/side-step.webp",
+      "videoSha256": "6be4b5e86c2dfeae65c4c78882b0db6b12711dad28d848a9863581676671b8db",
+      "posterSha256": "7556869e34e7dd1993ef989fb4ba2b28fb0ba8b9ed628effcce83b86cd97c9d9"
+    },
+    "heel-raise": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 84,
+      "durationSeconds": 3.5,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/heel-raise.mp4",
+      "poster": "relay/warmup-v2/motions/heel-raise.webp",
+      "videoSha256": "92bf5d064c4aef52912ab0900eaf28698267d426478902caa3ab2fd31556b4de",
+      "posterSha256": "59be1bbb3e16e491e5a8594dd3d9cc689d8187b4d4494b86db36222a5d51fb15"
+    },
+    "arm-circle": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/arm-circle.mp4",
+      "poster": "relay/warmup-v2/motions/arm-circle.webp",
+      "videoSha256": "0762faafbdebc8c7f4bd95a92eb2566494e533b7ffc47dc8d4c4520239fe026e",
+      "posterSha256": "781b86603c51866f00e6a310ac8e17195e6e5f870f6480c8409551989cf1628a"
+    },
+    "torso-turn": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 86,
+      "durationSeconds": 3.583333,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/torso-turn.mp4",
+      "poster": "relay/warmup-v2/motions/torso-turn.webp",
+      "videoSha256": "85e7837154a8fb7dfc77c40a99abc059027044cbf039dbf1c7a1ccb877ebadac",
+      "posterSha256": "e0673fe52848b06db4a800c781907b3d8658b553f8673f267335ee744db3da7c"
+    },
+    "heel-flick": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 48,
+      "durationSeconds": 2.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/heel-flick.mp4",
+      "poster": "relay/warmup-v2/motions/heel-flick.webp",
+      "videoSha256": "32a2c85cb3585dc2768c5bffb0cdbf7fa381ac74b5058e77db3141d9e442b41b",
+      "posterSha256": "90a57a8747b93553372cfb291d980ab6de0df287d0e9340735d91b11c215c331"
+    },
+    "weight-shift": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 84,
+      "durationSeconds": 3.5,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/weight-shift.mp4",
+      "poster": "relay/warmup-v2/motions/weight-shift.webp",
+      "videoSha256": "f40695d93cb841a52310a19edf9074c7053a2be921c480e350a89f1dec13644a",
+      "posterSha256": "4f06a5199ea324a1526ce70f9de9c396744c9d9eca85c7246df72b700cce8e7e"
+    },
+    "forward-step": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 72,
+      "durationSeconds": 3.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/forward-step.mp4",
+      "poster": "relay/warmup-v2/motions/forward-step.webp",
+      "videoSha256": "ed3c6f19ecbdafa22c68f0b98f54632ad0ec95fa7be1890f187671582a2107e2",
+      "posterSha256": "d0c8f40811ed259c3599bab99e02596dce32c8c007839bb972f26e31c162052f"
+    },
+    "shoulder-rotate": {
+      "width": 720,
+      "height": 720,
+      "fps": 24,
+      "frames": 77,
+      "durationSeconds": 3.208333,
+      "silent": true,
+      "video": "relay/warmup-v2/motions/shoulder-rotate.mp4",
+      "poster": "relay/warmup-v2/motions/shoulder-rotate.webp",
+      "videoSha256": "d1ece909b26685ad5519be17e1d11778c3f25a0be11bdd664c45646c5b8b0f38",
+      "posterSha256": "f76d120137e7b74204339bee6f3be9382ad6c7d0609db2a213f606b4b9a98311"
+    }
+  }
+}
