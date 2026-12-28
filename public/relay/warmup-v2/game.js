@@ -107,10 +107,10 @@ const coachKey='mm-prompt-coach'
 let female=false
 try{female=localStorage.getItem(coachKey)==='female'}catch{}
 function coachLabels(){
- text('coachLabel',tr('โค้ช 3D','3D coach'))
+ text('coachLabel',tr('โค้ชสาธิต','Demo coach'))
  for(const el of [$('coach'),$('changeCoach')]){
   el.value=female?'female':'male'
-  el.setAttribute('aria-label',tr('โค้ช 3D','3D coach'))
+  el.setAttribute('aria-label',tr('โค้ชสาธิต','Demo coach'))
   if(el.options[0]){
    el.options[0].textContent=tr('โค้ชชาย','Male coach')
    el.options[1].textContent=tr('โค้ชหญิง','Female coach')
@@ -122,9 +122,12 @@ for(const el of [$('coach'),$('changeCoach')])el.onchange=()=>{
  try{localStorage.setItem(coachKey,female?'female':'male')}catch{}
  coachLabels()
  if(!selected)return
- pause()
+ // Only change the demonstration. Keep the exercise and rest clocks untouched.
+ const rotate=viewMode||viewerLoading,playing=!clipEl.paused,at=clipEl.currentTime
  disposeViewer()
- openViewer()
+ changeMedia(exercise().id,at)
+ if(rotate)openViewer()
+ if(playing)$('motionToggle').click()
 }
 
 function note(message=''){text('studioNote',message);$('studioNote').hidden=!message}
@@ -147,10 +150,11 @@ function studioLabels(){
  $('rate').setAttribute('aria-label',tr('ความเร็วตัวอย่าง','Demo playback speed'));text('rate',rate+'×');
  for(const b of $('views').querySelectorAll('button'))b.textContent=({'0':tr('หน้า','Front'),'40':tr('เฉียง','Oblique'),'90':tr('ข้าง','Side')})[b.dataset.angle];
 }
+const videoLabel=()=>female?tr('วิดีโอ · โค้ชหญิง','Video · Female coach'):tr('วิดีโอ · โค้ชชาย','Video · Male coach')
 function fallback3D(message=''){
  disposeViewer();clipEl.hidden=!clipEl.src;$('motionFallback').hidden=!!clipEl.src;
  studioLabels();note(message);
- text('mediaLabel',tr('วิดีโอ · โค้ชชาย','Video · Male coach'));
+ text('mediaLabel',videoLabel());
 }
 async function openViewer(){
  if(viewMode){fallback3D();return}
@@ -160,13 +164,13 @@ async function openViewer(){
  try{
    const {createViewer}=await import('/relay/warmup-v2/viewer.js');
    if(token!==viewerEpoch)return;
-   const v=await createViewer($('canvas'),()=>{if(token===viewerEpoch)fallback3D(tr('เปิดมุม 3D ไม่ได้ ใช้วิดีโอโค้ชชายแทน','3D unavailable. Showing the male coach video.'))},female?'female':'male');
+   const v=await createViewer($('canvas'),()=>{if(token===viewerEpoch)fallback3D(tr('เปิด 3D ไม่ได้ กำลังแสดงคลิปโค้ชที่เลือก','3D unavailable. Showing your chosen coach on video.'))},female?'female':'male');
    if(token!==viewerEpoch||!selected){v.dispose();return}
    viewer=v;viewMode=true;viewerLoading=false;$('views').hidden=false;$('motionFallback').hidden=true;
-   studioLabels();text('mediaLabel',viewMode?tr('ตัวอย่าง 3D','3D demo'):tr('วิดีโอ · โค้ชชาย','Video · Male coach'));sync();
+   studioLabels();text('mediaLabel',viewMode?tr('ตัวอย่าง 3D','3D demo'):videoLabel());sync();
    if(!clipEl.paused&&!frame)frame=requestAnimationFrame(animation);
    note(tr('ลากเพื่อหมุน หรือเลือกมุมด้านล่าง','Drag to rotate or select a view below.'));
- }catch(e){if(token===viewerEpoch)fallback3D(tr('อุปกรณ์นี้เปิด 3D ไม่ได้ ใช้วิดีโอโค้ชชายแทน','3D unavailable on this device. Showing the male coach video.'))}
+ }catch(e){if(token===viewerEpoch)fallback3D(tr('อุปกรณ์นี้เปิด 3D ไม่ได้ กำลังแสดงคลิปโค้ชที่เลือก','3D unavailable on this device. Showing your chosen coach on video.'))}
 }
 $('orbit').onclick=openViewer;
 $('rate').onclick=()=>{rate=rate===1?.5:rate===.5?2:1;clipEl.playbackRate=rate;studioLabels();checkpoint(true)};
@@ -210,13 +214,13 @@ function restoreStep(){
  phase=!remaining?'done':remaining<exercise().seconds*1000?'paused':'ready'
  renderStep();restUI()
 }
-function changeMedia(id){
+function changeMedia(id,at=0){
  ++generation;pauseMotion();const reuse=!!(viewer&&viewMode);if(!reuse)disposeViewer();else viewer.setPose(id,0);studioLabels();note('');$('scrub').value='0';$('scrub').disabled=true;const clip=$('knownClip'),canvas=$('canvas'),fallback=$('motionFallback');$('motionToggle').disabled=true;canvas.hidden=!reuse;clip.hidden=true;fallback.hidden=reuse;
- const base=id==='squat'?'/relay/art/squat':'/relay/warmup-v2/motions/'+id;
+ const base=female?'/relay/warmup-v2/motions-f/'+id:id==='squat'?'/relay/art/squat':'/relay/warmup-v2/motions/'+id;
  const epoch=generation;
  function unavailable(){if(epoch!==generation)return;disposeViewer();studioLabels();clip.hidden=true;fallback.hidden=false;text('mediaLabel',tr('คำแนะนำข้อความ','WRITTEN GUIDE'));text('motionPending',tr('เปิดคลิปไม่ได้','Motion clip unavailable'));text('motionFallbackText',tr('อ่านวิธีทำด้านล่างแทนได้','Follow the written instructions below.'));$('motionToggle').disabled=true}
- clip.onloadeddata=()=>{if(epoch!==generation)return;fallback.hidden=true;clip.hidden=viewMode||viewerLoading;text('mediaLabel',viewMode?tr('ตัวอย่าง 3D','3D demo'):tr('วิดีโอ · โค้ชชาย','Video · Male coach'));$('motionToggle').disabled=false;$('scrub').disabled=false;clip.playbackRate=rate;sync()};
- clip.onerror=unavailable;clip.poster=base+(id==='squat'?'-poster.webp':'.webp');clip.src=base+'.mp4';
+ clip.onloadeddata=()=>{if(epoch!==generation)return;clip.onloadeddata=null;if(Number.isFinite(at)&&at>0&&at<clip.duration)clip.currentTime=at;fallback.hidden=true;clip.hidden=viewMode||viewerLoading;text('mediaLabel',viewMode?tr('ตัวอย่าง 3D','3D demo'):videoLabel());$('motionToggle').disabled=false;$('scrub').disabled=false;clip.playbackRate=rate;sync()};
+ clip.onerror=unavailable;clip.poster=base+(!female&&id==='squat'?'-poster.webp':'.webp');clip.src=base+'.mp4';
  text('mediaLabel',tr('กำลังโหลดคลิป','LOADING MOTION'));text('motionPending',tr('กำลังเตรียมตัวอย่างนักกีฬา','Loading athlete motion'));text('motionFallbackText',tr('กดดูการเคลื่อนไหว หรืออ่านวิธีทำ','Tap Play demo, or read the cue.'));clip.hidden=reuse;fallback.hidden=true;$('motionToggle').disabled=false;clip.load();clip.playbackRate=rate;
 }
 function renderProgress(){const p=program(sport());$('progress').style.setProperty('--steps',String(p.length));$('progress').replaceChildren(...p.map((m,i)=>{const b=document.createElement('button');b.className=i===index?'now':completed.has(i)?'done':'';b.setAttribute('aria-label',(i+1)+' · '+label(m)+(completed.has(i)?tr(' ครบเวลา',' complete'):''));b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>setStep(i);return b;}));$('steps').replaceChildren(...p.map((m,i)=>{const b=document.createElement('button');b.dataset.complete=String(completed.has(i));b.textContent=(completed.has(i)?'✓ ':'')+(i+1)+' • '+label(m)+' · '+fmt(m.seconds);b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>setStep(i);return b;}))}
@@ -224,7 +228,7 @@ function renderStep(){const s=sport(),m=exercise();$('arena').style.setProperty(
  text('safety',tr('ชุดท่านี้ใช้ฝึกเบื้องต้น ไม่ใช่โปรแกรมแข่งขัน หยุดหากเจ็บ เวียนศีรษะ หรือไม่สบาย แจ้งผู้ดูแล และไม่ฝืนเคลื่อนไหว'+(s.id==='swimming'?' วอร์มบนบกที่แห้ง ไม่ลื่น ห่างขอบสระ และไม่ลงน้ำโดยไม่มีครู/เจ้าหน้าที่ดูแล':s.id==='golf'?' ทำมือเปล่า ไม่ใช้ไม้หรือลูก':''),
  'These introductory routines do not cover a full competition warm-up. Stop for pain, dizziness or feeling unwell. Tell a supervisor and never force the movement.'+(s.id==='swimming'?' Stay on dry, stable ground away from pool edges; supervised swimming only.':s.id==='golf'?' Empty hands only; no golf club or ball.':'')));
  $('generalSource').href=D.general.url;$('generalSource').textContent=D.general.label;$('sportSource').href=s.source.url;$('sportSource').textContent=s.source.label;text('sourceScope',tr('MoveMAI ปรับท่า ลำดับและเวลาสำหรับฝึกเบื้องต้น รอครูพละตรวจ โปรแกรมนี้ไม่ได้รับการรับรองจากแหล่งอ้างอิง','MoveMAI adapted the sequence and timing for beginners. Pending PE review. Sources offer background, not endorsement.'));
- motionButton(false);renderProgress();timerUI();changeMedia(m.id);coachLabels();if(female&&!viewMode)openViewer();
+ motionButton(false);renderProgress();timerUI();changeMedia(m.id);coachLabels();
 }
 function choose(s,saved=null){
  if(!saved&&draft&&!window.confirm(tr('เริ่มใหม่แทนรอบที่พักไว้ใช่ไหม?','Start a new routine and replace the paused one?')))return

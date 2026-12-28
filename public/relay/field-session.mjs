@@ -19,6 +19,10 @@ export const sites=[
  [490343931,'อาคาร A1','A1 building'],[490343938,'โรงอาหารมัธยม','Secondary cafeteria'],
  [927712311,'สนามเด็กเล่น','Playground'],[927712326,'ช็อปศิลป์','Art workshop']
 ].map(([way,th,en,node,lon,lat],i)=>({way,th,en,node,lon,lat,n:i+1}))
+// Unpinned OSM POIs from the same extract. A statue or shelter is not a footway.
+for(const [poi,th,en] of [[8636479100,'พระพุทธมอดินแดง','Phra Phuttha Modindang statue'],[9157591780,'ที่พักมีหลังคา (ยังไม่ทราบชื่อ)','Shelter (name unknown)']]){
+ sites.push({poi,th,en,n:sites.length+1})
+}
 export const anchors=sites.filter(p=>p.node)
 export const boundary=features.find(f=>f[0]==='zone')[2]
 export function inside({lon,lat}){
@@ -29,6 +33,20 @@ export function inside({lon,lat}){
  }
  return ok
 }
+// Local tangent plane in metres. Require the entire reported accuracy circle
+// to fit within the mapped boundary. It is a safety screen, not proof of access.
+export function edgeDistance(p){
+ const sx=111195*Math.cos(p.lat*Math.PI/180)
+ let min=Infinity
+ for(let i=0,j=boundary.length-1;i<boundary.length;j=i++){
+  const [ax,ay]=boundary[j],[bx,by]=boundary[i]
+  const x=(ax-p.lon)*sx,y=(ay-p.lat)*111195
+  const dx=(bx-ax)*sx,dy=(by-ay)*111195
+  const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)))
+  min=Math.min(min,Math.hypot(x+t*dx,y+t*dy))
+ }
+ return min
+}
 export const nearest=(p,list)=>[...list].reduce((a,b)=>!a||distance(p,b)<distance(p,a)?b:a,null)
 export class Survey {
  constructor(){this.checked=new Set();this.completed=0;this.target=null;this.arrived=false;this.clear('off')}
@@ -37,6 +55,7 @@ export class Survey {
   const p=position?.coords&&sample(position,now)
   if(!p||p.a>10||p.time>now+1000||now-p.time>8000)return this.clear('weak')
   if(!inside(p))return this.clear('outside')
+  if(edgeDistance(p)<=p.a)return this.clear('edge')
   if(this.fix){
    const dt=(p.time-this.fix.time)/1000
    if(dt<=0)return this.quality
@@ -44,8 +63,9 @@ export class Survey {
    else if(distance(this.fix,p)>3.5*dt+this.fix.a+p.a)return this.clear('jump')
   }
   const a=this.target||nearest(p,anchors),r=distance(p,a)
-  if(a!==this.near||r+p.a>18){this.since=null;this.samples=0}
-  if(r+p.a<=18){this.since??=p.time;this.samples++}
+  const stopped=position.coords.speed==null||Number.isFinite(position.coords.speed)&&position.coords.speed>=0&&position.coords.speed<1
+  if(!stopped||a!==this.near||r+p.a>18){this.since=null;this.samples=0}
+  if(stopped&&r+p.a<=18){this.since??=p.time;this.samples++}
   this.fix=p;this.near=a;this.range=r
   this.ready=this.samples>=3&&p.time-this.since>=6000
   return this.quality='ok'
@@ -75,6 +95,11 @@ export class Survey {
   if(!pool.length)return false
   this.target=pool[Math.floor(random()*pool.length)]
   this.arrived=false;this.clear('waiting');return true
+ }
+ withdraw(a){
+  if(!this.checked.delete(a))return false
+  if(this.target===a)this.survey()
+  return true
  }
  survey(){this.target=null;this.arrived=false;this.clear('waiting')}
 }

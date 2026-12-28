@@ -1,9 +1,9 @@
 // Local build at project root using three 0.180.0 and esbuild:
-// NODE_PATH=../prompt-move-next/node_modules ../prompt-move-next/node_modules/.bin/esbuild studio/pets/viewer.js --bundle --minify --format=esm --outfile=public/relay/buddy-room/pet-view.mjs
+// NODE_PATH=../../prompt-move-next/node_modules ../../prompt-move-next/node_modules/.bin/esbuild studio/pets/viewer.js --bundle --minify --format=esm --outfile=public/relay/buddy-room/pet-view.mjs
 // Three.js MIT license accompanies the bundle in pet-three-license.txt.
 import {Group,Mesh,SphereGeometry,CylinderGeometry,TorusGeometry,MeshStandardMaterial,Color,
   Scene,HemisphereLight,DirectionalLight,OrthographicCamera,WebGLRenderer,Vector3,
-  PlaneGeometry,CanvasTexture,MeshBasicMaterial} from 'three'
+  PlaneGeometry,CanvasTexture,MeshBasicMaterial,Uint8BufferAttribute} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // crown height relative to Head, neck height, collar width, head accessory scale
@@ -132,9 +132,37 @@ function ornaments(rig,{style={},equipped=[]}){
   return [hat,collar,frames]
 }
 
+// Bake a soft contact tint at the feet and under the chin once at load.
+// 3 normalized bytes per fur vertex, shared by every coat and outfit.
+function shadePlush(root,head){
+  const fabrics=new Set(['coat','cream','shade','lagoon','surf'])
+  root.updateMatrixWorld(true)
+  const point=new Vector3()
+  const clamp=x=>Math.max(0,Math.min(1,x))
+  root.traverse(node=>{
+    if(!node.isMesh||!fabrics.has(node.material.name))return
+    const geometry=node.geometry
+    if(geometry.hasAttribute('color'))return
+    const pos=geometry.getAttribute('position')
+    const tint=new Uint8BufferAttribute(pos.count*3,3,true)
+    const chin=head.position.y-.64
+    for(let i=0;i<pos.count;i++){
+      point.fromBufferAttribute(pos,i).applyMatrix4(node.matrixWorld)
+      const foot=clamp(1-point.y/.32)
+      const shade=clamp(1-Math.abs(point.y-chin)/.45)*clamp(1.45-Math.abs(point.x))
+      const depth=Math.max(foot*.39,shade*.31)
+      tint.setXYZ(i,1-depth,1-1.12*depth,1-.66*depth)
+    }
+    geometry.setAttribute('color',tint)
+    node.material.vertexColors=true
+    node.material.roughness=.75
+  })
+}
+
 function makeRig(root,id){
   const find=n=>root.getObjectByName(n)
   const head=find('Head'), torso=find('Torso'), tail=find('Tail')
+  shadePlush(root,head)
   const pair=name=>[find(name+'L'),find(name+'R')]
   const eyes=pair('Eye'), ears=pair('Ear'), paws=pair('Paw'), dyes=new Map()
   root.traverse(n=>{if(['coat','iris','sparkle'].includes(n.material?.name))dyes.set(n.material,n.material.color.clone())})
@@ -142,7 +170,19 @@ function makeRig(root,id){
     lock:find('Forelock'),tongue:find('Tongue'),wave:find('Wave'),crest:find('Crest'),
     snack:find('Snack'),pouches:pair('Pouch'),bib:find('Bib')
   }
-  return {root,id,head,home:head.position.y,torso,tail,eyes,ears,paws,dyes,gear:[],features}
+  // Preserve the artist's asymmetric rabbit ear pivots. Other breeds start at zero.
+  const earRest=ears.map(ear=>ear.rotation.z)
+  // Replace the glass highlights with a single soft arch while the lids are shut.
+  const lidShape=new TorusGeometry(.126,.023,7,18,Math.PI)
+  const lash=new MeshStandardMaterial({color:0x27152c,roughness:.8})
+  const lids=eyes.map(eye=>{
+    const lid=new Mesh(lidShape,lash)
+    lid.position.copy(eye.position);lid.quaternion.copy(eye.quaternion)
+    lid.translateZ(.062);lid.visible=false
+    head.add(lid)
+    return lid
+  })
+  return {root,id,head,home:head.position.y,torso,tail,eyes,lids,ears,earRest,paws,dyes,gear:[],features}
 }
 function dress(rig,opts){
   const {style={},stage=0}=opts
@@ -158,22 +198,26 @@ function dress(rig,opts){
     material.color.copy(color?new Color(color):base)
   }
   rig.head.traverse(o=>{if(o.name.startsWith('Glint'))o.scale.setScalar(style.gaze===2?1.38:1)})
-  rig.root.scale.setScalar(([.91,.96,1][stage]||1)*([.89,.95,1][style.size]||.95))
-  rig.head.scale.setScalar([1.04,1,.965][stage]||1)
+  rig.root.scale.setScalar(([.85,.93,1][stage]||1)*([.89,.95,1][style.size]||.95))
+  rig.head.scale.setScalar([1.07,1.015,.965][stage]||1)
   // Scale from rest, not the current pose: repeated look changes must not accumulate.
   const {lock,crest}=rig.features
   if(lock)lock.scale.setScalar([.83,1,1.08][stage])
   if(crest)crest.scale.setScalar([.77,.91,1][stage])
   rig.tail.scale.setScalar([.82,.93,1][stage])
-  for(const ear of rig.ears)ear.scale.setScalar([.898,.951,1][stage])
+  const earSize=rig.id==='lop'?[.76,.89,1]:[.846,.934,1]
+  for(const ear of rig.ears)ear.scale.setScalar(earSize[stage])
 }
-function pose(rig,style,time,action,elapsed){
+function pose(rig,style,time,action,elapsed,side=0){
   const {id,root,head,home,eyes,ears,paws,tail}=rig
   const bird=id==='cockatiel', dog=id==='milo', rabbit=id==='lop', mouse=id==='hamster'
   const t=time*([1,1.44,.72][style.mood]||1), wave=Math.sin(t*2)
   const pulse=Math.sin(Math.PI*Math.min(1,elapsed/2.15))
   const intensity=kind=>action===kind?pulse:0
   const rest=intensity('rest'),play=intensity('play'),wash=intensity('bath'),pet=intensity('pet')
+  // Follow the tapped side first, then lean in. The keyboard gives a centered greeting.
+  const listen=pet*Math.exp(-2.6*(elapsed-.52)**2)
+  const lean=side*listen
   const nuzzle=pet*Math.sin(elapsed*6)
   const breathe=.5+.5*Math.sin(t*(bird?3.8:mouse?3.35:1.94))
   rig.torso.scale.y=1+.018*breathe
@@ -185,36 +229,53 @@ function pose(rig,style,time,action,elapsed){
   tail.rotation.y=Math.sin(t*(dog?5:2))*(dog?.28+pet*.39:.132)+play*.24
   // All joints use time in seconds. Gestures decay to a gentle idle pose.
   const parts=rig.features
+  head.rotation.y+=lean*(bird?.31:.24)
+  head.rotation.z-=lean*.098
+  if(rabbit)head.rotation.x+=pet*.096*Math.sin(13*elapsed)
   const nibble=eat*(.65+.35*Math.cos(elapsed*18))
   if(parts.tongue){
     parts.tongue.scale.y=.85+.153*wave+.32*play-.42*eat
     parts.tongue.rotation.z=.09*wave+.09*nuzzle
     parts.lock.rotation.x=.033*wave+.18*bounce-.11*pet
+    // The puppy lifts the near paw to shake.
+    tail.rotation.z=.086*pet*(1+Math.sin(elapsed*16))
     head.rotation.z+=.064*Math.sin(t*.79)+.094*nuzzle
   }
   if(parts.wave){
-    const hello=play+.58*pet
+    const hello=play+.91*pet
     parts.wave.rotation.z=.088*wave+.52*hello*Math.sin(10*elapsed)
     head.rotation.y+=.064*Math.sin(t*.61)
   }
   if(parts.snack){
-    parts.snack.position.y=.344+.144*nibble+.007*wave
+    parts.snack.position.y=.344+.144*nibble+.007*wave+.077*listen
     parts.snack.position.z=.622+.086*nibble
     parts.snack.rotation.z=.026*wave+.064*nibble
     for(const pouch of parts.pouches)pouch.scale.setScalar(1+.025*wave+.135*nibble+.067*pet)
   }
   if(parts.crest){
-    parts.crest.rotation.x=-.073*wave-.19*play+.33*rest
+    parts.crest.rotation.x=-.073*wave-.19*play+.33*rest-.31*listen
+    head.rotation.x+=.143*pet*Math.sin(elapsed*11)
     head.rotation.z+=.086*Math.sin(1.28*t+.5)
   }
   for(let i=0;i<2;i++){
     const s=i?1:-1
     const blink=Math.pow(Math.max(0,Math.cos(t*1.8+2)),75)
-    eyes[i].scale.y=Math.max(.078,1-Math.max(blink,rest,pet*.86,style.gaze===1?.59:0))
-    ears[i].rotation.z=s*(rabbit?.096:.045)*(wave+wash*Math.sin(elapsed*14)*2+nuzzle*.85)
+    const closed=Math.max(blink,rest,pet)
+    eyes[i].visible=closed<.70
+    rig.lids[i].visible=!eyes[i].visible
+    rig.lids[i].scale.y=rest>.7?-.42:pet>.69?.52:.18
+    eyes[i].scale.y=1-Math.max(closed,style.gaze===1?.59:0)
+    ears[i].rotation.z=rig.earRest[i]+s*(rabbit?.096:.045)*(wave+wash*Math.sin(elapsed*14)*2+nuzzle*.85)
     if(rabbit)ears[i].rotation.z+=s*.082*Math.sin(t*3+i*1.8)+.072*bounce
+    const near=side*s>0
+    if(rabbit)ears[i].rotation.z+=s*(near?.178:-.066)*listen
+    if(dog)ears[i].rotation.z+=s*.137*pet*Math.sin(elapsed*10+i*.83)
+    if(parts.wave&&near)ears[i].rotation.z+=s*.204*listen
+    if(mouse)ears[i].rotation.z+=s*.121*pet*Math.sin(17*elapsed+i)
     const lift=dog?.44:mouse?.035:parts.wave?.107:.55
     paws[i].rotation.x=bird?0:mouse?-.25*nibble:-(dog?.12:.38)*eat-(i===0?lift*play:0)-pet*.094
+    if(dog&&(near||(!side&&i===0)))paws[i].rotation.x-=.56*pet
+    if(mouse)paws[i].rotation.x-=.132*listen
     paws[i].rotation.z=bird?s*(.053*wave+.24*pet+play*(1.06+.66*Math.sin(elapsed*15))):parts.wave&&i===0?-.215*play-.068*pet:s*.16*bounce
   }
 }
@@ -241,7 +302,7 @@ export function mountPet(host,options){
   const listeners=new AbortController(),canvas=document.createElement('canvas')
   const scene=new Scene(),camera=new OrthographicCamera(-2,2,2,-2,.1,25)
   const quiet=matchMedia('(prefers-reduced-motion: reduce)')
-  let calm=false
+  let calm=false,touchSide=0
   try{calm=localStorage.getItem('mm-calm')==='yes'}catch{}
   const api={update,destroy,greet,turn,preview}
   const on=(node,type,fn)=>node.addEventListener(type,fn,{signal:listeners.signal})
@@ -269,7 +330,8 @@ export function mountPet(host,options){
     if(now-last<(drag?12:32))return
     last=now
     rig.root.rotation.y=angle
-    pose(rig,opts.style||{},quiet.matches||calm?0:now/1000,quiet.matches||calm?'':action,Math.max(0,now-started)/1000)
+    const still=quiet.matches||calm
+    pose(rig,opts.style||{},still?0:now/1000,still?'':action,still?0:Math.max(0,now-started)/1000,touchSide)
     shadow.scale.setScalar(rig.root.scale.x*(1+.42*rig.root.position.y))
     shadow.material.opacity=.67-1.55*rig.root.position.y
     try{renderer.render(scene,camera)}catch(error){fail(error);return}
@@ -340,9 +402,9 @@ export function mountPet(host,options){
         rig=makeRig(model,id);dress(rig,opts);scene.add(model);invalidate()
       }).catch(error=>{if(!signal.aborted)fail(error)})
   }
-  function greet(kind='play'){
+  function greet(kind='play',side=0){
     if(disposed||!rig)return
-    action=kind;started=performance.now()
+    touchSide=side;action=kind;started=performance.now()
     if(kind==='pet'&&!trial)opts.onPet?.()
     invalidate()
   }
@@ -382,7 +444,11 @@ export function mountPet(host,options){
       if(e.pointerId!==drag?.id)return
       const tap=e.type==='pointerup'&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7
       canvas.style.cursor='grab';drag=null
-      if(tap)greet('pet')
+      if(tap){
+        const {left,width}=canvas.getBoundingClientRect()
+        const offset=(e.clientX-left)/Math.max(width,1)-.5
+        greet('pet',Math.abs(offset)<.042?0:Math.sign(offset*Math.cos(angle)))
+      }
     }
     for(const kind of ['pointerup','pointercancel','lostpointercapture'])on(canvas,kind,finishDrag)
     on(canvas,'keydown',e=>{

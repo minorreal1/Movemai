@@ -66,3 +66,33 @@ test('Real page handlers request only on consent. Simulated denial, outside, sto
  document.hidden=true;events.visibilitychange();assert.equal(cleared,2);received(pos(anchors[1],Date.now()))
  assert.match(signal.textContent,/stopped/);assert.equal(stop.hidden,true)
 })
+test('A centre inside campus with an overlapping accuracy circle is never eligible',async()=>{
+ const {edgeDistance}=await import('./public/relay/field-session.mjs')
+ const spot=anchors.find(a=>a.way===931574649),s=new Survey()
+ assert.ok(inside(spot)&&edgeDistance(spot)>3&&edgeDistance(spot)<4)
+ assert.equal(s.update(pos(spot,1000,5),1000),'edge')
+ assert.equal(s.fix,null)
+ assert.equal(s.update(pos(spot,2000,2),2000),'ok')
+})
+test('A pass-through or an interruption cannot count as a stationary visit',()=>{
+ const a=anchors[0],s=new Survey()
+ for(let t=0;t<=9000;t+=3000)s.update(pos(a,t,4,1.2),t)
+ assert.equal(s.samples,0)
+ assert.ok(!s.verify(a,9000))
+ stand(s,a,10000);assert.ok(s.ready)
+ s.update(pos(a,17000,3,1.5),17000);assert.equal(s.ready,false)
+})
+test('Revoking an unsafe target cancels arrival and excludes it from subsequent draws',()=>{
+ const s=new Survey(),[a,b]=anchors
+ for(const [i,p] of [a,b].entries()){s.clear('waiting');stand(s,p,i*70000);s.verify(p,i*70000+6000)}
+ assert.ok(s.start(77000));assert.equal(s.target,b)
+ assert.ok(s.withdraw(b));assert.equal(s.target,null);assert.ok(!s.confirm(77001))
+ stand(s,a,100000);assert.ok(s.start(106100));stand(s,a,110000)
+ assert.ok(s.confirm(116200));assert.ok(!s.next(116300))
+ assert.deepEqual([...s.checked],[a]);assert.ok(!s.withdraw(b))
+})
+test('Only mapped footways get active positions. All other references remain unpinned',()=>{
+ assert.equal(sites.length,19)
+ assert.equal(sites.filter(a=>!a.node).length,12)
+ assert.equal(new Set(sites.map(a=>a.way??a.poi)).size,sites.length)
+})

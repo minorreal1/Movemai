@@ -27,7 +27,7 @@ function harness(supported=true){
   forceContextLoss(){}
  }
  const rig={root:{rotation:{},scale:{x:1},position:{y:0}}}
- const canvas={style:{},setAttribute(){},setPointerCapture(){},clientWidth:320,
+ const canvas={style:{},getBoundingClientRect(){return {left:0,width:this.clientWidth}},setAttribute(){},setPointerCapture(){},clientWidth:320,
   getContext:()=>supported?{}:null,addEventListener:(key,f)=>handlers[key]=f,
   remove(){canvas.parent=null}}
  const container=()=>({append(c){c.parent=this},clientWidth:320,clientHeight:280})

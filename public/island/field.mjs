@@ -23,7 +23,7 @@ function quick(){
  const href=$('launchNow').href
  function go(){put(intro,'done');location.assign(href)}
  if(get(intro)||get(B)||get(KEY)){go();return}
- show(t('เลือกคู่หูแล้วเล่นเลย','Pick a Buddy and play'),'<p>'+t('แตะตามเป้า 8 ครั้ง ไม่ต้องใช้กล้อง เปลี่ยนคู่หูทีหลังได้','Tap 8 targets. No camera. Switch buddies any time.')+'</p><div class="roster">'+STARTERS.map(b=>'<button data-id="'+b+'"><img alt="" src="'+img(b)+'">'+name(b)+'</button>').join('')+'</div><button id="skip" class="row">'+t('ข้าม ไปเล่นเลย','Skip and play')+' ▶</button>')
+ show(t('เลือกคู่หูแล้วเล่นเลย','Pick a MoveMate and play'),'<p>'+t('แตะตามเป้า 8 ครั้ง ไม่ต้องใช้กล้อง เปลี่ยนคู่หูทีหลังได้','Tap 8 targets. No camera. Switch buddies any time.')+'</p><div class="roster">'+STARTERS.map(b=>'<button data-id="'+b+'"><img alt="" src="'+img(b)+'">'+name(b)+'</button>').join('')+'</div><button id="skip" class="row">'+t('ข้าม ไปเล่นเลย','Skip and play')+' ▶</button>')
  panel.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{put(B,btn.dataset.id);go()})
  $('skip').onclick=go
 }
@@ -58,7 +58,7 @@ function render(){
  $('wallet').ariaLabel=(trial?t('เหรียญทดสอบไม่จำกัด','Unlimited test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('lang').textContent=t('EN','TH');$('settings').ariaLabel=t('ตั้งค่า','Settings');$('profile').ariaLabel=t('เปลี่ยนคู่หู','Switch buddy');
  $('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
- $('model').textContent=STARTERS.includes(id)?'3D':'HQ'
+ $('model').textContent=STARTERS.includes(id)?'3D':'MoveMate'
  $('start').onclick=play
 }
 window.addEventListener('storage',e=>{if([KEY,B,storageKey(id)].includes(e.key)){if(BUDDIES.includes(get(B)))id=get(B);render()}})

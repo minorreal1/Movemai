@@ -1,0 +1,162 @@
+{
+  "format": "studio-athlete-v2",
+  "source": "MIT Rocketbox Sports_Female_02 skeletal study (not clinical instruction)",
+  "clips": {
+    "march": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 43,
+      "durationSeconds": 1.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/march.mp4",
+      "poster": "relay/warmup-v2/motions-f/march.webp",
+      "videoSha256": "59f1e446cd9d85291cdd31a7250a9e23f0d596a5adf85efbd7d96712ff9d9173",
+      "posterSha256": "a63fc16018a89d486723cbdc7b5a229fc9833508f5ac459bbb434673978b3c17"
+    },
+    "knee": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/knee.mp4",
+      "poster": "relay/warmup-v2/motions-f/knee.webp",
+      "videoSha256": "816d62b3a6d0c59f8938c105c29fa1bd00ab036e8bbfdab9361c5af8b18897c5",
+      "posterSha256": "61992aeffc15d28b0fa053ded889b6f14dbe70495ef76142028600523b7dc4e8"
+    },
+    "heel-dig": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 58,
+      "durationSeconds": 2.416667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/heel-dig.mp4",
+      "poster": "relay/warmup-v2/motions-f/heel-dig.webp",
+      "videoSha256": "02bc50b1abd3f1761ce7f2770bbf9d6d39db6d9ed8c5e2007b535355f2ae9486",
+      "posterSha256": "65c0e7b177deed15327d353b0997757b49abe9c21f1835a46b4483932648ea22"
+    },
+    "shoulder-roll": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 72,
+      "durationSeconds": 3.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/shoulder-roll.mp4",
+      "poster": "relay/warmup-v2/motions-f/shoulder-roll.webp",
+      "videoSha256": "3757b2a33883ee84907266e66307dcc36efb1652506adc804db9fd66dfadd9b2",
+      "posterSha256": "2890ceb3134b42880cc15147d31bed7bd30a8aa77531d0434dd3664acef9b0bd"
+    },
+    "squat": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 96,
+      "durationSeconds": 4.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/squat.mp4",
+      "poster": "relay/warmup-v2/motions-f/squat.webp",
+      "videoSha256": "b602bd1f4be1d83ec40378efd3b8322e5235f6299e7ad8eb2afe50fe21802210",
+      "posterSha256": "fd1a4cc71b0c6c407d044e73cb82330a92840e06be735f81a88e84f76ac24f33"
+    },
+    "side-step": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/side-step.mp4",
+      "poster": "relay/warmup-v2/motions-f/side-step.webp",
+      "videoSha256": "89225a33ad0fbb60574350649ccabe7a068b50fec00d4d5ff90cdac66ac31eb1",
+      "posterSha256": "3b4024180a3b50f143102e42488e5e48d7874cc27c6a88f84929351fcbcf3bb5"
+    },
+    "heel-raise": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 84,
+      "durationSeconds": 3.5,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/heel-raise.mp4",
+      "poster": "relay/warmup-v2/motions-f/heel-raise.webp",
+      "videoSha256": "064dccd37c813dac093cc6896bad04d1a112f76369fa55198722dda0e2b3b4ce",
+      "posterSha256": "edf661f5275a54163f77729314d4a97bba3d377c76f50ff320723c69034e826c"
+    },
+    "arm-circle": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 67,
+      "durationSeconds": 2.791667,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/arm-circle.mp4",
+      "poster": "relay/warmup-v2/motions-f/arm-circle.webp",
+      "videoSha256": "74b5505b2a5712674572f797b15240cea76d1450e5b8057ffdcbd89ebf0a8158",
+      "posterSha256": "d52ed115f57693bd41104c2c31293e921e2de8e0b17d7e5078f731385593bf5d"
+    },
+    "torso-turn": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 86,
+      "durationSeconds": 3.583333,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/torso-turn.mp4",
+      "poster": "relay/warmup-v2/motions-f/torso-turn.webp",
+      "videoSha256": "3805bad7cb922d637fda41453dbfb3d239f3cdb77b1abed40049243c38977cb2",
+      "posterSha256": "06a17c33a1d5051ecfc142d151b4ed6b6626536eb5c2b015624221a6f55f23f7"
+    },
+    "heel-flick": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 48,
+      "durationSeconds": 2.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/heel-flick.mp4",
+      "poster": "relay/warmup-v2/motions-f/heel-flick.webp",
+      "videoSha256": "5575a2d982175e27aced06ca32d1086e2ec068b10c18da114bcd36eabf2cf292",
+      "posterSha256": "60d3313092f962211b8ea7009f80d327d19238659f2477fd8c57ede576b0518a"
+    },
+    "weight-shift": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 84,
+      "durationSeconds": 3.5,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/weight-shift.mp4",
+      "poster": "relay/warmup-v2/motions-f/weight-shift.webp",
+      "videoSha256": "01778cb1d64a10953531bbe687c1ac2659bc98a848f8c5fd1e35b6c30c5a622b",
+      "posterSha256": "467819b6b0082760dd5def374ae2aefc838d1d9124d61e473464d31558706aa6"
+    },
+    "forward-step": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 72,
+      "durationSeconds": 3.0,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/forward-step.mp4",
+      "poster": "relay/warmup-v2/motions-f/forward-step.webp",
+      "videoSha256": "963d977facc7eb2d9b06fac37a4999fd25e8719a7fa9347308bb530a8a8d032b",
+      "posterSha256": "5fe991afa8324a254351e1deb4c7242b8f891ba93b5240c63a183fc23752846e"
+    },
+    "shoulder-rotate": {
+      "width": 480,
+      "height": 480,
+      "fps": 24,
+      "frames": 77,
+      "durationSeconds": 3.208333,
+      "silent": true,
+      "video": "relay/warmup-v2/motions-f/shoulder-rotate.mp4",
+      "poster": "relay/warmup-v2/motions-f/shoulder-rotate.webp",
+      "videoSha256": "5677082142577cd98e3d0cc1de3b19f236b4fc532dc0069ded63a2bfac2c85c7",
+      "posterSha256": "decfdd787a3f70d98813b28180f7b987ae2c763294268c3b9f47b200a73c8a98"
+    }
+  }
+}

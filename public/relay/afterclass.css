@@ -12,3 +12,14 @@ body :where(button:not(:disabled),a[href],summary):active{translate:0 2px;filter
 #pairGoals span{border:1px solid #9183ad88;border-radius:9px;padding:6px 9px;font:700 .83rem/1.6 Thai,system-ui;overflow-wrap:anywhere}
 #pairGoals .complete{background:#69cd9c22;border-color:#4d9469}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+/* After Class control panels retain their own content layouts. */
+html:not(.day) body :is(#tuning,#dailyCare,.saveSlot,#buddyDialog){background:#292549;color:#fff6df;border:1px solid #625779;border-radius:15px}
+html:not(.day) body #tuning label span,html:not(.day) body #dailyCare p,html:not(.day) body #buddyDialog p{color:#e6def4}
+html:not(.day) body :is(#dailyCare button,#tuning select,#buddyDialog button:not([aria-pressed=true]),#turns button,#petTools #mode){background:#372f54;color:#fff6df;border-color:#756793}
+html:not(.day) body #buddyDialog button[aria-pressed=true],html:not(.day) body .saveSlot button{background:#ffd465;color:#211b42;border-color:#ffdf98;box-shadow:0 2px #945321}
+html:not(.day) #growing{accent-color:#ffd465}
+html:not(.day) body #tuning select{background:#19172e;color:#ffda80}
+html:not(.day) body #dailyCare button:disabled{opacity:.8;color:#a6ecc0}
+#dailyCare .tend button{white-space:normal;min-height:44px}
+html:not(.day) body #tuning label,html:not(.day) body #tuning p{color:#fff6df}
+html:not(.day) #buddyDialog h2{color:#ffdf98}

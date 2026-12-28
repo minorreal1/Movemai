@@ -274,7 +274,7 @@ function showStep(){
   text('legacyTitle',tr('คลังเพื่อนรุ่นเดิม · 2D','Classic collection · 2D'))
   const classic=buddies.filter(({id})=>{
    if(STARTERS.includes(id))return false
-   if(state.buddy===id||chosen===id||state.events.some(e=>e.buddy===id))return true
+   if(state.buddy===id||chosen===id||state.outfits?.[id]||state.layers?.[id]||state.events.some(e=>e.buddy===id))return true
    try{return !!localStorage.getItem(storageKey(id))}catch{return false}
   })
   $('legacy').hidden=!classic.length

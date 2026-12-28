@@ -16,5 +16,19 @@ details{border-block:1px solid #484264}
 #warning{border-left:3px solid #ef9861;padding-inline-start:10px}
 #place{color:var(--acid)}
 #info{padding-inline:9px}
+#guide{margin:6px 0 10px;font-weight:700;color:var(--ink);font-size:15px}
+#places button{margin:3px 8px;min-height:44px}
+#unsafe{background:transparent;color:#ffbdad;border-color:#ac7477;width:100%}
+#dashboard #unsafe[hidden]{display:none}
+#detail{font-variant-numeric:tabular-nums}
+#dialog #details{white-space:pre-line}
+html.campus #home,html.campus h1{font:normal 22px/1.2 Track,Thai,system-ui;letter-spacing:.02em;text-transform:uppercase}
+html.campus #home{color:var(--acid)}
+@media(max-width:359px){html.campus #home,html.campus h1{font-size:17px}}
 @media(max-width:849px){main{grid-template-rows:clamp(260px,40dvh,480px) auto}#dashboard{padding-top:12px}}
 @media(max-height:539px) and (min-width:640px){main{grid-template-columns:1fr minmax(295px,43%);grid-template-rows:1fr;min-height:0}#dashboard{overflow:auto;max-height:100%}}
+.day.campus #count{color:#64500f}
+.day.campus #unsafe{color:#8b301f;background:#fff5f0;border-color:#b86252}
+.day.campus #guide{color:#211b42}
+.day.campus #pilot{color:#ffdf98}
+.day.campus #dashboard :is(summary,#practice,#handoff,#place){color:#543f89}

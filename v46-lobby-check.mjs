@@ -9,7 +9,7 @@ test('Both lobby routes keep After Class and open the field pilot by default',()
   assert.match(html,/id="fieldStage"/)
   assert.match(html,/relay\/field.html/)
   assert.doesNotMatch(html,/data-look=|pixelScene|Track Club|Winter|Buddy HQ/)
-  assert.match(html,/MoveMate/)
+  assert.match(html,/MoveMate<\/b>/)
  }
 })
 test('The current modes share the After Class stylesheet and preserve the historical room link',()=>{
