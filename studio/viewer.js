@@ -82,7 +82,7 @@ function studio(scene, model) {
   }
 }
 
-export async function createViewer(host, onError) {
+export async function createViewer(host, onError, coach="male") {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', {alpha:true, antialias:true, powerPreference:'low-power'})
   if (!context) throw new Error('WebGL2 unavailable')
@@ -196,7 +196,7 @@ export async function createViewer(host, onError) {
     canvas.setAttribute('aria-label', document.documentElement.lang === 'th' ?
       'โค้ช 3 มิติ ลากหรือกดลูกศรซ้ายขวาเพื่อหมุน จีบหรือกดบวกลบเพื่อซูม แตะสองครั้งหรือกด Home เพื่อคืนมุม' :
       '3D coach. Drag or use left and right arrows to rotate. Pinch or use plus and minus to zoom. Double click or press Home to reset.')
-    const gltf = await new GLTFLoader().loadAsync('/relay/warmup-v2/coach.glb')
+    const gltf = await new GLTFLoader().loadAsync(coach==='female'?'/relay/warmup-v2/coach-f.glb':'/relay/warmup-v2/coach.glb')
     model = gltf.scene
     scene.add(model)
     if (context.isContextLost()) throw new Error('WebGL context lost')

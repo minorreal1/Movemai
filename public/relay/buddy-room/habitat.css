@@ -6,14 +6,14 @@
 #petTools span{flex:1 1 135px}
 #petTools button,#palettes button{border-radius:11px;background:#234038;color:#fff;min-height:44px;padding:6px 12px}
 #palettes button{flex:auto;font-size:14px}
-#palettes button[aria-pressed=true]{background:#d6fc77;color:#173d2d;box-shadow:0 2px #88a353}
+#palettes button[aria-pressed=true]{background:#ffd465;color:#173d2d;box-shadow:0 2px #88a353}
 #gearArt[data-variant="1"]{filter:hue-rotate(306deg) saturate(1.45)}
 #gearArt[data-variant="2"]{filter:hue-rotate(212deg) brightness(.72)}
 #dailyCare #custom{flex:0 0 auto;min-height:40px}
 #dailyCare #age,#dailyCare #bond{font-size:clamp(13px,2vw,16px)}
 #dailyCare .tend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dailyCare .tend button{min-height:46px;line-height:1.25;border-color:#527562}
-#dailyCare .tend button:disabled{color:#d6fc77;opacity:1;background:#203529}
+#dailyCare .tend button:disabled{color:#ffd465;opacity:1;background:#203529}
 #dailyCare .tend button:not(:disabled):hover{background:#365c50}
 #dailyCare progress{width:100%;height:7px;accent-color:#c6f575;margin-top:8px}
 #dailyCare #careNote{line-height:1.5}
@@ -57,7 +57,7 @@
 #petTools #tip{grid-column:1/-1;line-height:1.4;font-size:13px;text-align:center}
 #turns{display:flex;gap:4px}
 #turns button{min-width:44px;font-size:20px;padding-inline:6px}
-#turns #faceFront{font-size:14px;background:#d6fc77;color:#173d2d;padding-inline:10px}
+#turns #faceFront{font-size:14px;background:#ffd465;color:#173d2d;padding-inline:10px}
 #mode{font-size:14px;padding-inline:10px}
 #turns[hidden]+#mode{grid-column:1/-1}
 #preview.fitting .tryOn{display:none}
@@ -68,7 +68,7 @@
 .tryOn[data-variant="2"] .gear{filter:hue-rotate(212deg) brightness(.72)}
 @media(max-width:375px){#petTools{grid-template-columns:1fr}#turns{justify-content:center}#turns #faceFront{flex:1}}
 #careCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:16px;background:#173b39;color:#effff4;font-size:14px;line-height:1.45}
-#careCard strong{font-size:17px;color:#d6fc77}
+#careCard strong{font-size:17px;color:#ffd465}
 #careCard [role=status]{flex:1 1 180px}
 #careCard #selectedNext{color:#ffe398}
 .anglePair{display:flex;width:min(38%,220px);min-width:144px;border-radius:12px;overflow:hidden}

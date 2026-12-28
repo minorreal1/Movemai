@@ -12,7 +12,7 @@ class Court {
  }
  get score(){return this.series.count}
  get finished(){return this.score>=8}
- get target(){return this.step||this.finished?0:(this.hard?challenge:easy)[this.score]}
+ get target(){return this.step||this.finished?0:this.series.side((this.hard?challenge:easy)[this.score])}
 }
 
 export class CourtPractice extends Court {

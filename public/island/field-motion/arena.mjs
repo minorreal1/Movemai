@@ -118,6 +118,28 @@ export function arena(ctx,id,state,pose,camera){
 
  ctx.save();ctx.clearRect(0,0,640,480)
  backdrop(ctx,id,camera)
+ if(wait){
+  // Fit guides leave the mirrored video and tracked joints visible.
+  const full=id==='lift'||id==='runner'||id==='court'||id==='skyline'
+  const edge=id==='orbit'?210:full?164:96, top=id==='orbit'?126:55
+  const hue=state.status==='calibrate'?mint:gold
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   const x=320+dx*(320-edge),y=240+dy*(240-top)
+   line(x,y,x-32*dx,y,hue,5);line(x,y,x,y-30*dy,hue,5)
+  }
+  if(id!=='orbit'){
+   ctx.globalAlpha=.56
+   const y=full?148:185,hip=full?255:377
+   ring(320,y-51,30,milk,4)
+   line(320,y,320,hip,milk,5)
+   line(267,y,373,y,milk,5)
+   for(const side of [-1,1]){
+    line(320+side*53,y,320+side*78,hip-6,milk,5)
+    if(full)line(320,hip,320+side*43,407,milk,5)
+   }
+   ctx.globalAlpha=1
+  }
+ }
  // Two speeds and depths, locked to the tracked round clock.
  const city=id==='skyline'||id==='runner'
  if(!camera&&!city&&id!=='court')for(let i=0;i<27;i++){
@@ -125,7 +147,7 @@ export function arena(ctx,id,state,pose,camera){
   if(id==='bloom'){box(x,y,4*k,2*k,'#fff1dc');box(x+k,y-k,3*k,k,'#ff8fb1')}
   else star(x,y,k*.72,i%2?milk:accent)
  }
- if(city){
+ if(city&&!wait){
   for(let i=0;i<8;i++){
    const p=(((i+t*2)%8)/8)**2,y=222+p*258
    for(const s of [-1,1]){
@@ -227,7 +249,7 @@ export function arena(ctx,id,state,pose,camera){
    for(const s of [-1,1])player(320+s*166,288,5,3,false,d<0?1:0)
   }
  }else if(id==='relay'&&!wait){
-  const seq=angleSequence(state.hard),d=neutral?3:target
+  const seq=angleSequence(state.hard).map(n=>series.side(n)),d=neutral?3:target
   goalX=320+target*170
   for(const side of [-1,0,1]){
    const x=320+side*170,lit=d===side

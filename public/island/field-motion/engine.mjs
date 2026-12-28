@@ -14,7 +14,8 @@ function jointAngle(a,b,c){const u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y];return 
 export class MotionRound {
  constructor(id,{mirror=true,hard=false}={}){this.hard=hard;if(!games.some(g=>g.id===id))throw Error('game');this.id=id;this.mirror=mirror;this.score=0;this.recenter();}
  recenter(){this.baseline=null;this.samples=[];this.lastTime=-Infinity;this.lastPose=null;this.armed=false;this.holdSince=null;this.neutralSince=null;this.lastHit=-Infinity;this.status='calibrate';this.finished=this.score>=8;}
- get target(){if(this.hard&&this.id==='skyline')return rhythm[this.score%8];if(this.hard&&this.id==='relay')return [0,-1,1,-1,0,1,0,-1][this.score%8];return this.id==='orbit'?this.score%2===0?-1:1:this.id==='skyline'?(this.score%2===0?-1:1):this.id==='relay'?sequence[this.score%8]:0;}
+ get target(){const n=this.scheduled();return this.mirrored&&n?-n:n}
+ scheduled(){if(this.hard&&this.id==='skyline')return rhythm[this.score%8];if(this.hard&&this.id==='relay')return [0,-1,1,-1,0,1,0,-1][this.score%8];return this.id==='orbit'?this.score%2===0?-1:1:this.id==='skyline'?(this.score%2===0?-1:1):this.id==='relay'?sequence[this.score%8]:0;}
  view(){return {score:this.score,target:this.target,status:this.status,finished:this.finished,calibration:Math.min(1,this.samples.length/12),armed:this.armed};}
  pause(){this.armed=false;this.holdSince=null;this.neutralSince=null;this.lastPose=null;this.samples=this.baseline?this.samples:[];this.status='tracking';return this.view();}
  stale(now){if(now-this.lastTime>250&&!this.finished)this.pause();return this.view();}
@@ -111,7 +112,7 @@ export class FrameGate {
 const rhythm=[-1,1,1,-1,1,-1,-1,1]
 export class PalmRound {
  constructor(hard=false){this.hard=hard;this.score=0;this.recenter()}
- get target(){return this.hard?rhythm[this.score%8]:this.score%2?1:-1}
+ get target(){const n=this.hard?rhythm[this.score%8]:this.score%2?1:-1;return this.mirrored?-n:n}
  get finished(){return this.score===8}
  recenter(){
   this.origin=null;this.last=-Infinity;this.pause();this.status='calibrate'

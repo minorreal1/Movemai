@@ -1,0 +1,20 @@
+:root{--bg:#17152c;--ink:#fff6df;--muted:#d4cedf;--acid:#ffd465}
+#dashboard{padding:16px 19px calc(18px + env(safe-area-inset-bottom))}
+#dashboard h2{font:800 clamp(23px,4.8vw,32px)/1.4 Thai,system-ui}
+#count,#pilot{font:bold 13px/1.5 Thai,monospace;color:#ffdf98}
+#pilot{position:absolute;top:14px;left:12px;padding:8px;background:#191733;border-radius:9px;pointer-events:none}
+#tools button,button{background:#342d50;border-color:#66607c;border-radius:10px}
+button:not(.primary){color:#fffbec}
+#dashboard .actions{flex-wrap:wrap}
+#dashboard button{margin-top:9px}
+#practice,summary,#handoff{display:flex;align-items:center;color:var(--acid);min-height:44px;cursor:pointer}
+summary:before{content:'▸';margin-right:10px}
+details[open] summary:before{content:'▾'}
+details{border-block:1px solid #484264}
+#lock{width:100%;accent-color:var(--acid)}
+#legend{font-size:14px}
+#warning{border-left:3px solid #ef9861;padding-inline-start:10px}
+#place{color:var(--acid)}
+#info{padding-inline:9px}
+@media(max-width:849px){main{grid-template-rows:clamp(260px,40dvh,480px) auto}#dashboard{padding-top:12px}}
+@media(max-height:539px) and (min-width:640px){main{grid-template-columns:1fr minmax(295px,43%);grid-template-rows:1fr;min-height:0}#dashboard{overflow:auto;max-height:100%}}

@@ -1,0 +1,46 @@
+/* Keep the map primary until a venue or complete list has been requested. */
+:root{--ink:#271f3b}
+body .sheet,body .searchbar,body .dlg,body .chip,body .smallBtn{border:1px solid #453957;box-shadow:0 2px 0 #271f3b33}
+body .sheet{border-radius:18px;background:#fffaf0;display:block}
+body .sheet .sheettoggle{background:#231f3a;color:#fff6df;min-height:44px;border:0}
+body .sheettoggle span{background:#ffd465}
+body .sheet .sheettoggle[aria-expanded=true]{position:sticky;top:0;z-index:1}
+body .chip[aria-pressed=true],body .act.primary{background:#ffd465;color:#17152c}
+body .mapbutton[aria-pressed=true],body .pin,.party-start button:first-child,.club-link{background:#312446;color:#fff6df}
+body .pin{height:44px;width:44px}
+body .pin.active{background:#ffd465;color:#201833;border-color:#201833}
+body .club-link b{color:#ffd465}
+body .act{border-radius:11px;min-width:44px;min-height:44px}
+body .sheetclose{height:44px;width:44px;font-size:25px;color:#352449;background:#f2e8df}
+body .entry{border-radius:12px}
+body .entry small{font-size:13px}
+body .entry strong{font-size:15px}
+body .searchbox input{min-width:0}
+.venue-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 13px;align-items:center;position:relative}
+.venue-preview>div{grid-column:1/-1;min-width:0;padding-right:46px}
+.venue-preview .sheetclose{position:absolute;top:6px;right:9px;line-height:1}
+.venue-preview h2{font:800 18px/1.28 Thai,system-ui;color:#241939;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0}
+.venue-preview small{display:block;font:14px/1.35 Thai,system-ui;color:#67526e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.venue-preview button.act{font:700 15px/1.2 Thai,system-ui;padding:6px}
+body .photo-credit{color:#443354}
+@media(max-width:849px){
+ .stage:has(.sheet.mini #details:not([hidden])) .controls{top:auto;bottom:calc(210px + env(safe-area-inset-bottom))}
+ .stage:has(#details[hidden]) .controls{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+ .maptext{bottom:auto;top:181px}
+}
+@media(max-height:520px) and (min-width:615px){
+ .stage .bottom{left:auto;right:10px;transform:none;width:43vw;max-width:395px}
+ .stage .top{left:10px;transform:none;width:50vw}
+ .stage .controls,.stage:has(.sheet.mini #details:not([hidden])) .controls,.stage:has(#details[hidden]) .controls{left:12px;top:auto;right:auto;bottom:14px;flex-direction:row}
+ body .sheet{max-height:72dvh}
+ .maptext{bottom:78px;top:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .venue-preview{animation:slidein .16s ease-out}
+ body .act,body .pin,body .chip{transition:background .15s,color .15s}
+}
+@media(max-height:520px) and (min-width:615px){
+ body .stage{min-height:320px}
+ .stage .maptext{display:none}
+ .stage .controls,.stage:has(.sheet.mini #details:not([hidden])) .controls,.stage:has(#details[hidden]) .controls{display:flex;flex-direction:column;left:9px;bottom:6px;gap:3px}
+}

@@ -1,7 +1,7 @@
 @font-face{font-family:Track;src:url('/relay/art/track.ttf');font-display:swap}
 @font-face{font-family:Thai;src:url('/relay/art/thai.ttf');font-display:swap}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#f6f8ee;--muted:#b9c9bf;--acid:#d6fc77;--bg:#131b19;--pad:clamp(14px,3vw,30px)}
+:root{color-scheme:dark;--ink:#f6f8ee;--muted:#b9c9bf;--acid:#ffd465;--bg:#17152c;--pad:clamp(14px,3vw,30px)}
 body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.45 Thai,system-ui,sans-serif;display:flex;flex-direction:column}
 button,a{font:inherit;font-weight:650;text-decoration:none;color:inherit;cursor:pointer;touch-action:manipulation}
 button{border:1px solid #8caa943d;border-radius:16px;background:#23312d;padding:8px 13px;min-height:46px;min-width:46px}

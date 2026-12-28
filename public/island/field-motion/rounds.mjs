@@ -10,6 +10,7 @@ export class Series {
   this.id=id;this.hard=hard;this.steady=steady
   this.points=this.streak=this.best=this.count=this.elapsed=this.since=0
  }
+ side(n){return this.mirrored&&Math.abs(n)===1?-n:n}
  freeze(){this.previous=null}
  advance(now){
   if(this.previous!=null){
@@ -44,7 +45,7 @@ export class Series {
  flower(base){
   base??={x:.5,hip:.61,scale:.27}
   const u=this.steady?0:this.since*.001*(this.hard?2.2:1.25)*(1+.12*(this.stage-1))
-  const side=sides[this.count%8],phase=u+this.count*2.4
+  const side=this.side(sides[this.count%8]),phase=u+this.count*2.4
   const r=this.hard?.22:.30
   return {side,x:limit(base.x+side*base.scale*(.73+.17*Math.cos(phase)),.12,.88),
    y:limit(base.hip-base.scale*(.9+.27*Math.sin(phase)),.20,.77),
@@ -131,7 +132,7 @@ export class LiveRound {
 // Practice controls never enter the physical tracking pipeline.
 export class Practice extends TouchRound {
  constructor(id,series){super(id,series.hard);this.series=series}
- get target(){return this.id==='bloom'?this.series.flower().side:super.target}
+ get target(){return this.id==='bloom'?this.series.flower().side:this.id==='lift'?super.target:this.series.side(super.target)}
  hit(input){
   const before=this.score
   if(this.finished)return false

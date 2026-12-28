@@ -226,3 +226,7 @@ Venue photography: Pudt, Khon Kaen Provincial Administrative Organization Stadio
 
 Sunny Park · MoveMAI. Original AI-assisted park, buddy portraits and game icons. Interactive models built with Three.js (see /island/THREE-LICENSE.txt). Nunito by Vernon Adams and contributors, SIL OFL (see /island/LICENSE.txt).
 Move Quest · School vector map and boundary © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/way/825337767 · https://www.openstreetmap.org/copyright · Extract in /relay/campus.mjs under ODbL 1.0. Map reference only.
+
+Khon Kaen University 50th Anniversary Stadium, Pudt (26 May 2018), copyrighted free use, unmodified. https://commons.wikimedia.org/wiki/File:50th_Anniversary_Stadion_of_Khon_Kaen_University.jpg
+
+Sports_Female_02 · Microsoft Rocketbox © 2020 Microsoft MIT. Remapped to the 13 existing demonstration curves. See /relay/warmup-v2/LICENSE-Microsoft-Rocketbox.md

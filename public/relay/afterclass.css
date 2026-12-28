@@ -1,0 +1,14 @@
+/* Shared player controls. The map, game HUD and 3D stage own their geometry. */
+:root{--ac-sky:#17152c;--ac-paper:#fff6df;--ac-ink:#211b42;--ac-band:#ffd465;--ac-focus:#ffb767}
+html{scroll-padding-top:1rem}
+.bellDay{display:flex;align-items:center;gap:10px;font:800 clamp(.79rem,2.1vw,1rem)/1.4 Thai,system-ui;letter-spacing:.015em}
+.bellDay::before{content:"";width:6px;height:15px;flex:none;background:#ee6756;box-shadow:6px 0 var(--ac-band);margin-inline-end:6px}
+body :where(button,select,a[href],summary){touch-action:manipulation;scroll-margin-block:12px}
+body :where(button,a[href],summary,select,input):focus-visible{outline:3px solid var(--ac-focus);outline-offset:3px;box-shadow:0 0 0 3px var(--ac-ink)}
+body>header :is(button,.back,#lang){min-height:44px;border-radius:12px}
+body :where(button,a[href],select,summary){transition:filter .14s,translate .14s}
+body :where(button:not(:disabled),a[href],summary):active{translate:0 2px;filter:brightness(.92)}
+#dailyCare #pairGoals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;margin-block:9px 4px}
+#pairGoals span{border:1px solid #9183ad88;border-radius:9px;padding:6px 9px;font:700 .83rem/1.6 Thai,system-ui;overflow-wrap:anywhere}
+#pairGoals .complete{background:#69cd9c22;border-color:#4d9469}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}

@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {runInNewContext} from 'node:vm'
+import {planner,instant,localStamp,valid} from './public/relay/match-schedule.mjs'
+const places=JSON.parse(readFileSync('public/relay/venues.json'))
+const html=readFileSync('public/relay/match.html','utf8')
+const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
+test('Move Match has a single four-court venue, 7 sourced map additions and correct licensed photo',()=>{
+ const added=places.slice(10)
+ assert.equal(new Set(places.map(v=>v.id)).size,17)
+ assert.equal(places.filter(v=>v.nameTH.includes('สนามบาสสี่สนาม')).length,1)
+ assert.equal(places.find(v=>v.id==='kku-basket4').hoursPublished,null)
+ for(const r of added){
+  assert.ok(r.sources.some(url=>url.startsWith('https://www.openstreetmap.org/way/')))
+  assert.ok(r.lat>16.39&&r.lat<16.50&&r.lon>102.79&&r.lon<102.89)
+  assert.equal(r.liveAvailability,null)
+  assert.equal(r.hoursPublished,null);assert.equal(r.feePublished,null)
+ }
+ assert.equal(added.filter(r=>r.photo).length,1)
+ const photo=added.find(r=>r.id==='kku-stadium').photo
+ assert.equal(photo.author,'Pudt')
+ assert.equal(createHash('sha256').update(readFileSync('public'+photo.src)).digest('hex'),'4038836b1ed96c5ea80c6c36171ed7e31843d493bfe5e5845c0fb18d1b71f37d')
+})
+test('Default panel closed. Venue-first visit can save an isolated party with correct fields',()=>{
+ assert.match(html,/<article id="details" hidden>/)
+ const nodes={},$=id=>nodes[id]??={value:''},saved=new Map()
+ const store=()=>({getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)})
+ const venue=places.find(r=>r.id==='kku-pool')
+ let result,form
+ const schedule=planner(places,store)
+ const scope={$,en:true,tx:(th,en)=>en,escape:String,title:r=>r.nameEN,tag:String,sport:'football',localStamp,valid,schedule,detail(){},sessions:()=>schedule.snapshot(),manage:x=>result=x,instant,warning:()=>'',dialog:s=>form=s}
+ runInNewContext(section('function form(kind','async function share'),scope)
+ scope.form('plan',venue)
+ assert.match(form,/Create practice party/);assert.match(form,/No reservations/)
+ assert.ok(form.includes(venue.nameEN));assert.equal($('draftSport').value,'swimming')
+ $('draftDate').value='2099-05-22';$('draftTime').value='18:02';$('draftCapacity').value='8'
+ $('draft-form').onsubmit({preventDefault(){},submitter:{value:'create-party'}})
+ assert.equal(result.venue,'kku-pool');assert.equal(result.capacity,8);assert.equal(result.party,true)
+ assert.equal(planner(places,store).snapshot()[0].code,result.code)
+})
+test('Search recognizes local names, Thai numeral alias and English phrase',()=>{
+ const scope={places,tag:String,favoritesOnly:false,plansOnly:false,sport:'',sports:{},namesEN:{},address:v=>v.address,$:()=>({value:scope.q})}
+ runInNewContext(section('function filter()','function selected()'),scope)
+ for(const q of ['สนามบาสสี่สนาม','บาส 4 สนาม','4 courts']){
+  scope.q=q
+  assert.equal(scope.filter()[0].id,'kku-basket4')
+ }
+})

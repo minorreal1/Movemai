@@ -2,7 +2,7 @@ import {today,activity} from '../practice.mjs'
 import {trial,balanceLabel,switchControl,PREF,VERSION,STYLE,wearing,CARE_TRACKS,CARE_MAX,carePrice,THEMES,KEY,BUDDIES,ITEMS,DECORS,LEVELS,START_COINS,PRACTICE_REWARD,DAY_CAP,derive,transact,read,equip,choose,reset,buddyProgress,toggleDecor} from './save-slot.mjs';
 import {STARTERS,ACTIONS,tasks,care,progress,available,colorways} from './life.mjs'
 import {estate,names as parts} from './estate.mjs';
-import {profile,storeStyle,options,coats,dayId,portrait,sprite} from './nursery.mjs';
+import {storageKey,profile,storeStyle,options,coats,dayId,portrait,sprite} from './nursery.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
 const buddies=[
  {id:'milo',th:'ไมโล',en:'Milo'},
@@ -129,7 +129,7 @@ function renderEstate(c){
 
  const e=house(c.level);$('estateArt').setAttribute('viewBox',e.box);$('estateArt').innerHTML='<title id="estateTitle">'+esc(name(lvl(c.level)))+'</title>'+e.art;
  $('estateScene').classList.remove('build');requestAnimationFrame(()=>$('estateScene').classList.add('build'));lastLevel=c.level+state.theme}
- text('estateTitle',name(lvl(c.level)));$('estateScene').hidden=view!=='estate';$('stage').hidden=view!=='room';$('estateView').setAttribute('aria-pressed',String(view==='estate'));$('roomView').setAttribute('aria-pressed',String(view==='room'));text('estateView',tr('บ้านและพื้นที่','Property'));text('roomView',tr('ห้องคู่หู','Buddy room'));text('houseScale',String(c.level).padStart(2,'0')+' / '+LEVELS.length);$('estateBuddy').innerHTML=avatar(buddyBy(state.buddy));text('estateLabel',name(lvl(c.level)));
+ text('estateTitle',name(lvl(c.level)));$('estateScene').hidden=view!=='estate';$('stage').hidden=view!=='room';$('estateView').setAttribute('aria-pressed',String(view==='estate'));$('roomView').setAttribute('aria-pressed',String(view==='room'));text('estateView',tr('บ้านและพื้นที่','Property'));text('roomView',tr('ห้องคู่หู','MoveMate room'));text('houseScale',String(c.level).padStart(2,'0')+' / '+LEVELS.length);$('estateBuddy').innerHTML=avatar(buddyBy(state.buddy));text('estateLabel',name(lvl(c.level)));
  text('planLabel',tr('ดูแผนขยายบ้านทั้ง 60 ระดับ','See all 60 home levels'));
  $('closeBuddy').ariaLabel=tr('ปิด','Close');
  for (const el of [$('petbox'), $('estateBuddy')])el.ariaLabel=tr('เล่นกับ ','Play with ')+name(buddyBy(state.buddy));
@@ -267,12 +267,18 @@ function showStep(){
  $('legacy').hidden=$('roster').hidden=step!==0;$('design').hidden=step===0
  $('closeBuddy').ariaLabel=tr('ปิด','Close')
  text('previous',step?tr('ย้อนกลับ','Back'):tr('ข้าม','Skip'))
- text('continue',step===2?tr('เข้าบ้านด้วยกัน','Enter Buddy HQ'):tr('ถัดไป','Next'))
+ text('continue',step===2?tr('เข้าบ้านด้วยกัน','Enter MoveMate'):tr('ถัดไป','Next'))
  if(step===0){
   const card=b=>'<button data-buddy="'+b.id+'" aria-pressed="'+(b.id===chosen)+'"><div class="mini">'+(STARTERS.includes(b.id)?photo(b.id):avatar(b))+'</div>'+esc(name(b))+'</button>'
   $('roster').innerHTML=STARTERS.map(id=>card(buddyBy(id))).join('')
   text('legacyTitle',tr('คลังเพื่อนรุ่นเดิม · 2D','Classic collection · 2D'))
-  $('legacyList').innerHTML=buddies.filter(b=>!STARTERS.includes(b.id)).map(card).join('')
+  const classic=buddies.filter(({id})=>{
+   if(STARTERS.includes(id))return false
+   if(state.buddy===id||chosen===id||state.events.some(e=>e.buddy===id))return true
+   try{return !!localStorage.getItem(storageKey(id))}catch{return false}
+  })
+  $('legacy').hidden=!classic.length
+  $('legacyList').innerHTML=classic.map(card).join('')
   $('legacy').open=!STARTERS.includes(chosen)
   const buttons=$('buddyDialog').querySelectorAll('[data-buddy]')
   for(const btn of buttons)btn.onclick=()=>{
@@ -392,6 +398,14 @@ function dailyCare(){
  for(const key of ['estateBuddy','petbox'])$(key).style.scale=String(g.scale)
  text('age',label(ages[g.stage])+' · '+label(options.mood[s.mood]))
  const today=dayId(),done=ACTIONS.filter(a=>s[a]===today).length
+ $('pairGoals').replaceChildren(...[0,2].map(start=>{
+  const remaining=ACTIONS.slice(start,start+2).filter(a=>s[a]!==today)
+  const tag=document.createElement('span')
+  const title=start?tr('เล่นและพัก','Play & rest'):tr('กินและดูแล','Food & care')
+  tag.classList.toggle('complete',!remaining.length)
+  tag.textContent=title+' · '+(2-remaining.length)+'/2 '+(remaining.length?'→ '+label(tasks(id)[ACTIONS.indexOf(remaining[0])]):'✓ +1')
+  return tag
+ }))
  text('bond',tr('วันนี้ ','Today ')+done+'/4')
  text('custom',tr('แต่งลุค','Style'))
  $('growing').value=Math.min(8,g.steps)

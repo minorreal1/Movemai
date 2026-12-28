@@ -9,7 +9,7 @@ export function backdrop(ctx,game,camera){
  const id=['skyline','runner'].includes(game)?'city':game
  ctx.save()
  ctx.imageSmoothingEnabled=false
- if(camera)ctx.globalAlpha=.33
+ if(camera)ctx.globalAlpha=.20
  if(id!==previous&&globalThis.document?.createElement){
   const tile=document.createElement('canvas')
   tile.width=320;tile.height=240
@@ -19,7 +19,7 @@ export function backdrop(ctx,game,camera){
  if(cached&&previous===id)ctx.drawImage(cached,0,0,640,480)
  else{ctx.scale(2,2);paint(ctx,id)}
  ctx.restore()
- if(camera){ctx.fillStyle='#0a0e3540';ctx.fillRect(0,0,640,480)}
+ if(camera){ctx.fillStyle='#0a0e3526';ctx.fillRect(0,0,640,480)}
 }
 function paint(ctx,id){
  let seed=80

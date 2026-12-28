@@ -11,7 +11,7 @@ class Runner {
  }
  get score(){return this.series.count}
  get finished(){return this.score>=8}
- get target(){return this.finished||this.step?0:(this.hard?challenge:course)[this.score]}
+ get target(){return this.finished||this.step?0:this.series.side((this.hard?challenge:course)[this.score])}
  get armed(){return !this.finished&&!this.step&&['ready','hold'].includes(this.status)}
  view(){
   const {target,score,status,finished,armed,lane,drop,lift,hold}=this

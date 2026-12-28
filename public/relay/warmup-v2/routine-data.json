@@ -262,9 +262,9 @@
         "side-step"
       ],
       "source": {
-        "url": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
-        "label": "NHS • General movement preparation",
-        "scope": "No sport-specific source verified here; adapted mobility for table tennis."
+        "label": "Table Tennis England · Activity context",
+        "url": "https://www.tabletennisengland.co.uk/content/uploads/2021/10/SFC_Table_Tennis_Brochure_May21.pdf",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       },
       "note": null
     },
@@ -317,9 +317,9 @@
       "icon": "cycling",
       "note": null,
       "source": {
-        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
-        "label": "American Heart Association · General warm-up principles",
-        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+        "label": "British Cycling · Warm-ups and cool-downs",
+        "url": "https://www.britishcycling.org.uk/knowledge/article/izn20140115-Intermediate-Warming-Up-and-Cooling-Down-0",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       }
     },
     {
@@ -335,9 +335,9 @@
       "icon": "dance",
       "note": null,
       "source": {
-        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
-        "label": "American Heart Association · General warm-up principles",
-        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+        "label": "Ausdance · Safe dance preparation",
+        "url": "https://ausdance.org.au/articles/details/warm-up-and-cool-down-rules-for-safe-dance",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       }
     },
     {
@@ -353,9 +353,9 @@
       "icon": "boxing",
       "note": null,
       "source": {
-        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
-        "label": "American Heart Association · General warm-up principles",
-        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+        "label": "England Boxing · Coaching handbook",
+        "url": "https://www.englandboxing.org/wp-content/uploads/2022/03/EB_Boxing-Coaching-Handbook-Part-1_v8-002.pdf",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       }
     },
     {
@@ -371,9 +371,9 @@
       "icon": "baseball",
       "note": null,
       "source": {
-        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
-        "label": "American Heart Association · General warm-up principles",
-        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+        "label": "USA Baseball · Warm up, stretch and cool down",
+        "url": "https://usabdevelops.com/page/1363/drills/3226/warm-up-stretch-and-cool-down",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       }
     },
     {
@@ -389,9 +389,9 @@
       "icon": "pickleball",
       "note": null,
       "source": {
-        "url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
-        "label": "American Heart Association · General warm-up principles",
-        "scope": "General guidance only. The three extra steps are MoveMAI practice variations for teacher review, not official sport protocols."
+        "label": "Cleveland Clinic · Pickleball activity",
+        "url": "https://health.clevelandclinic.org/is-pickleball-good-exercise",
+        "scope": "Background only. MoveMAI sequence and timing require PE review."
       }
     }
   ],

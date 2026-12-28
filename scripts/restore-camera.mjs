@@ -1,4 +1,4 @@
-// Restore externally provided camera dependencies from an authorized, extracted v4.4 archive.
+// Restore externally provided camera dependencies from an authorized, extracted v4.4 archive (same three files as v4.6).
 import {readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'

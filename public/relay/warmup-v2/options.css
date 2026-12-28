@@ -2,7 +2,7 @@
 #setGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #tuning label{min-width:0;display:grid;gap:5px}
 #tuning label span{font-size:14px;color:#deefdd}
-#tuning select{width:100%;min-width:0;background:#11211c;border:1px solid #718773;color:#d6fc77;font:inherit;font-size:16px;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
+#tuning select{width:100%;min-width:0;background:#11211c;border:1px solid #718773;color:#ffd465;font:inherit;font-size:16px;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
 #tuning p{font:14px/1.5 Thai,system-ui;margin:10px 0 0}
 #focusArea{display:inline-block;padding:4px 11px;color:#1b4d44;background:#d8f4de;border-radius:8px;font-size:14px;margin-top:8px}
 #breakBar{padding:10px;background:#e3f4ff;color:#15365b;border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -24,3 +24,9 @@
 #breakClock{flex-basis:100%;text-align:center;font-size:22px}
 #breakBar button{min-height:44px;padding:4px 10px}
 @media(max-width:520px){#resumeCard{padding:12px}#remainingSummary{font-size:13px;margin-top:6px}}
+
+.progress{grid-template-columns:repeat(var(--steps,8),1fr)}
+#setGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#changeCoach{font:inherit;font-size:15px;color:#fff6df;min-height:44px;border:1px solid #706688;background:#2a2349;border-radius:12px;padding:6px}
+.stageFloor{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){#setGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#setGrid label{grid-column:auto}.stageFloor>*{flex:auto}}

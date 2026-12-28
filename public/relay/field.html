@@ -1,0 +1,28 @@
+<!doctype html>
+<html class="campus" lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Move Quest · MoveMAI</title>
+<link rel="stylesheet" href="/relay/quest.css"><script type="module" src="/relay/field.mjs"></script>
+<script src="/island/theme.js"></script><link rel="stylesheet" href="/island/day.css"><link rel="stylesheet" href="/relay/shared.css"><link rel="stylesheet" href="/relay/field.css"><link rel="stylesheet" href="/relay/afterclass.css"></head>
+<body>
+<header><a id="home" href="/">Move<span>MAI</span></a><h1>Move Quest</h1><button id="lang">EN</button><button id="info">?</button></header>
+<main>
+<section id="stage">
+<div id="map" tabindex="0"><div id="tiles"></div><canvas id="trail" aria-hidden="true"></canvas></div>
+<span id="pilot">SMD · FIELD TEST</span><div id="tools"><button id="plus">+</button><button id="minus">−</button><button id="follow">◎</button></div>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
+</section>
+<section id="dashboard">
+<div id="count"></div><h2 id="place"></h2>
+<strong id="signal" role="status"></strong><p id="detail"></p><progress id="lock" max="100" value="0" hidden></progress>
+<div class="actions"><button id="gpsStart" class="primary"></button><button id="stop" hidden></button><button id="mark" hidden></button></div>
+<div class="actions"><button id="begin" hidden></button><button id="arrive" class="primary" hidden></button><button id="another" class="primary" hidden></button></div>
+<a id="handoff" target="_blank" rel="noopener noreferrer" hidden></a>
+<p id="warning"></p>
+<p id="legend"></p>
+<details><summary id="listTitle"></summary><ol id="places"></ol><p id="unmapped"></p></details>
+<a id="practice" href="/relay/quest.html"></a></section></main>
+<dialog aria-labelledby="title" id="dialog"><h2 id="title"></h2><p id="details"></p><div class="actions"><button class="primary" id="agree"></button><button id="cancel"></button></div></dialog>
+<script type="module" src="/relay/scorebar.mjs"></script></body></html>

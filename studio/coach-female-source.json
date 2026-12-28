@@ -1,0 +1,23 @@
+{
+  "source": "Microsoft Rocketbox Sports_Female_02",
+  "license": "../public/relay/warmup-v2/LICENSE-Microsoft-Rocketbox.md",
+  "build": "From a temporary working folder containing these four files, run blender -b -P /path/to/studio/coach-female.py",
+  "inputs": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Professions/Sports_Female_02/Export/Sports_Female_02.fbx",
+      "sha256": "b96d9952e6e5d232ddd12e0ec844e371623d9922d03c73814299fd4dbc0a9710"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Professions/Sports_Female_02/Textures/f013_body_color.tga",
+      "sha256": "d1d1dc4329a9cde21dc3692cc5865f7875f29acf70bf242dbe8c949e9be512c9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Professions/Sports_Female_02/Textures/f013_head_color.tga",
+      "sha256": "192d496753a7e6de81aea9fa804b140d64e5d8276e296ea39978632d7aa0dd3e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Professions/Sports_Female_02/Textures/f013_opacity_color.tga",
+      "sha256": "c193db582c2fd9fd7bb4a402c87adaa7cfaa3ebd74d586cba785faa0ea350bd2"
+    }
+  ]
+}

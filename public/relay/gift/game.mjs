@@ -80,7 +80,7 @@ function finish(){
  $('#help').textContent=goal(en)
  const link=document.createElement('a')
  link.href='/relay/buddy-room/index.html?lang='+lang+'#upgrade'
- link.textContent=t('Visit Buddy HQ','ไปที่ Buddy HQ')
+ link.textContent=t('Visit MoveMate','ไปที่ MoveMate')
  link.className='upgrade'
  actions.append(link)
  status((kind==='camera'?t('Camera round','รอบกล้อง'):t('Touch play','เล่นแบบสัมผัส'))+' · '+t('Best streak ','รับติดกันสูงสุด ')+game.best+' · '+payout)

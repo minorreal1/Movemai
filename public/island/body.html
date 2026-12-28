@@ -20,7 +20,7 @@ canvas,video{position:absolute;inset:0;width:100%;height:100%}video{object-fit:c
 [hidden]{display:none!important}
 @media(max-width:630px){.grid{grid-template-columns:1fr 1fr;gap:12px}.tile{border-radius:23px;padding:11px 2px}.tile span{font-size:13px}.tile img{height:clamp(82px,13vh,133px)}main{padding:10px}#room{padding:12px;margin-top:12px}.tile i{font-size:11px;padding:3px 6px;left:5px;top:4px}header b{font-size:16px}#stage{aspect-ratio:1/1.04;max-height:46svh}.hud h2{font-size:20px}.actions{gap:8px}button,a{padding:9px 11px;font-size:15px}.hud{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main><header><a href="/#play" id="back">← Move Play</a><b>MoveMAI</b><a id="lang">TH</a></header>
+</style><link rel="stylesheet" href="/relay/afterclass.css"></head><body><main><header><a href="/#play" id="back">← Move Play</a><b>MoveMAI</b><a id="lang">TH</a></header>
 <section id="gallery"><h1>Motion Club</h1><p id="subtitle"></p><div class="grid"></div></section>
 <section id="room" hidden><div class="hud"><button id="menu">←</button><h2></h2><strong id="count"></strong></div>
 <div id="stage"><video playsinline muted hidden></video><canvas></canvas></div>

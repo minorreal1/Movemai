@@ -1,11 +1,7 @@
-# MoveMAI · After Class 4.4 source snapshot
+# MoveMAI 4.6 / After Class
 
-This isolated source branch mirrors the preview release b37fc26. It does not include accounts, runtime databases, local saves, site identity, or past review notes. See V44-REVIEW.md and public/review.html for checks. Auto-deploy from this branch is disabled.
+Integrated private preview source at d6e96a9. Public source backup only. Branch deployment is disabled. No user records, deployment identity, field observations, live location, or historical reviews are bundled.
 
-The private site's public/island/pose.task binary is intentionally omitted from public distribution pending confirmation of the exact redistribution terms. For an authorized local restore, take that single file from the owner's 4.4 archive and verify SHA-256 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a. Touch games do not require camera models.
+Run `node scripts/restore-camera.mjs /path/to/authorized/extracted/MoveMAI-v4.4` before building for camera use. This validates the exact, unchanged camera model and two large WASM runtimes from the private backup. The pose binary is withheld pending redistribution clearance. Install the locked dependencies, run `npm run build`, then `node --test *check.mjs`. Typefaces, Three.js, Microsoft Rocketbox, MediaPipe, OpenStreetMap and venue photos have notices under public and studio.
 
-The hand and face model sources and Apache-2.0 manifests are in public/relay/arcade/vendor. The Rocketbox, Three.js and typeface notices accompany their assets. See public/relay/credits.txt for attribution including OSM and venue photography.
-
-Never trust incoming identity headers on a self-hosted copy. The authenticated schedule requires a trusted hosting proxy with D1 and is not a public group service. Keep GPS and live participation off.
-
-The connector could not transfer two unmodified MediaPipe WASM libraries. To restore the original dependencies, run `node scripts/restore-camera.mjs /path/to/MoveMAI-v4.4` from the repository root with a local, authorized copy of the extracted archive. It checks the model and WASM digests before writing. No downloads, keys or network permissions required. The exact SDK version is registered in the vendor manifest.
+The field page is an owner test. There are no pre-approved stops, certified routes or GPS rewards. A check in a single browser session cannot establish school approval. Only use with staff. Keep the trial private. Cross-account matching and venue reservations are disabled. The schedule API requires trusted Sites identity and D1. Never expose it with client-supplied identity headers.

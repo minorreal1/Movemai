@@ -1,12 +1,12 @@
 #dailyCare,#buddyDialog{background:#152420;color:#f4fbf7;border-radius:17px;padding:14px}
 #dailyCare{margin-top:7px}
 #dailyCare>div,.wizardNav,#choices fieldset>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
-#dailyCare #bond{font-size:14px;color:#d6fc77}
+#dailyCare #bond{font-size:14px;color:#ffd465}
 #dailyCare .tend{margin-top:9px;flex-wrap:wrap}
 #dailyCare button,#buddyDialog button{border-radius:11px;background:#273d36;color:#fff;border:1px solid #456557;font-size:15px;padding:7px 10px}
 #dailyCare button{flex:1}
-#dailyCare #custom,#buddyDialog #continue,#buddyDialog button[aria-pressed=true]{background:#d6fc77;color:#182623;border-color:#c0e77e;box-shadow:0 3px #809d48}
-#dailyCare button[aria-pressed=true]{color:#d6fc77;border-color:#abc97f}
+#dailyCare #custom,#buddyDialog #continue,#buddyDialog button[aria-pressed=true]{background:#ffd465;color:#182623;border-color:#c0e77e;box-shadow:0 3px #809d48}
+#dailyCare button[aria-pressed=true]{color:#ffd465;border-color:#abc97f}
 #dailyCare p,#buddyDialog p{margin:8px 0 0;color:#c7dacf;font-size:14px}
 #buddyDialog{padding:clamp(14px,3vw,26px);max-width:660px;border:1px solid #70967e}
 #buddyDialog h2{font-size:clamp(18px,5vw,26px);color:#f5ffed}
