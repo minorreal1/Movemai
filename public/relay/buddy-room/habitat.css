@@ -75,3 +75,18 @@
 .anglePair i{position:relative;display:block;width:50%;aspect-ratio:1;overflow:hidden;background:#b9d8e3}
 .anglePair i img{position:absolute;inset:0 auto 0 0;height:100%;width:500%;max-width:none;transform:translateX(var(--frame))}
 @media(max-width:465px){#careCard{justify-content:center;text-align:center}.anglePair{width:min(100%,226px)}}
+/* Portrait reactions use transform, leaving the saved growth scale intact. */
+#estateScene .buddyFx{left:auto;right:16%;top:auto;bottom:31%}
+#stage .buddyFx{left:68%;top:22%}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) #petArt img{transform-origin:50% 94%;animation:mateLook 4.8s ease-in-out 2}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response]{animation:mateNod .45s ease-in-out 2}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=play]{animation:mateHop .52s ease-in-out 2}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=bath]{animation:mateShake .34s ease-in-out 3}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=rest]{animation:mateRest 1.12s ease-in-out}
+ @keyframes mateLook{60%,100%{transform:none}74%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+ @keyframes mateNod{50%{transform:scale(1.035,.94) rotate(-3deg)}}
+ @keyframes mateHop{24%{transform:scale(1.04,.96)}55%{transform:translateY(-5%) rotate(3deg)}}
+ @keyframes mateShake{30%{transform:rotate(-4deg)}72%{transform:rotate(4deg)}}
+ @keyframes mateRest{36%,71%{transform:scale(1.04,.90) rotate(4deg)}}
+}

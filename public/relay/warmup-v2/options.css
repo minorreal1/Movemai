@@ -30,3 +30,7 @@
 #changeCoach{font:inherit;font-size:15px;color:#fff6df;min-height:44px;border:1px solid #706688;background:#2a2349;border-radius:12px;padding:6px}
 .stageFloor{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:700px){#setGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#setGrid label{grid-column:auto}.stageFloor>*{flex:auto}}
+
+#arena #formNote{margin:5px 0 7px;border-left:4px solid #309568;padding:3px 0 3px 10px;font-size:15px;line-height:1.45}
+#arena #status{font-size:14px;line-height:1.4}
+#arena #rate[data-review="true"]{background:#ffd465;color:#241939}

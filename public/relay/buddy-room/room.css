@@ -60,7 +60,7 @@ button[aria-pressed=true]:is(.houseTabs button,.shopTabs button){background:var(
 .stage:not([data-level="1"]) .upgrade-two,.stage:is([data-level="3"],[data-level="4"]) .upgrade-three,.stage[data-level="4"] .upgrade-four{display:block}
 .stage[data-level="3"] .left-wall{fill:#cfedb6}.stage[data-level="4"] .left-wall{fill:#dfd8fc}
 .stage[data-level="3"] .right-wall{fill:#a0d1ae}.stage[data-level="4"] .right-wall{fill:#cea8ea}
-.petbox{height:57%;bottom:11%;left:50%;translate:-50% 0}
+.petbox{height:77%;bottom:8%;left:50%;translate:-50% 0}
 #petArt,#gearArt{position:absolute;inset:0}
 .gear{position:absolute;left:50%;translate:-50% -50%;width:50%;height:auto;filter:drop-shadow(0 2px 2px #58361d47)}
 .gear.head{top:12%;rotate:-5deg}

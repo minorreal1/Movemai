@@ -1,3 +1,4 @@
+import {framingFor,missingPair,trackFrame,badge} from './framing.mjs'
 import {gameStage} from './stage.mjs'
 import {beginRound,finishRound,offer,receipt,goal} from '../../relay/practice.mjs'
 const rewards=document.documentElement.dataset.practice==='on'
@@ -120,13 +121,22 @@ const framing={
  orbit:t('Show one open palm in the center. Keep your fingers in frame.','วางฝ่ามือข้างเดียวตรงกลาง ให้เห็นครบทุกนิ้ว'),
  bloom:t('Face the camera, hands down. Leave reaching room on each side.','หันเข้ากล้อง ลดมือ เว้นที่ทั้งสองข้างให้เอื้อมได้'),
  relay:t('Show shoulders, hands and hips. Start with both arms down.','ให้เห็นไหล่ มือ และสะโพก เริ่มจากลดแขนสองข้าง'),
- court:t('Stand centered with hands down. Keep both feet visible.','ยืนกลางภาพ ลดมือ ให้เห็นเท้าทั้งสองข้าง'),
+ court:t('Center your hips and shoulders. Lower hands beside your hips.','ให้ไหล่และสะโพกอยู่กลางภาพ ลดมือไว้ข้างสะโพก'),
  skyline:t('Center your shoulders and hips. Make space on both sides.','ยืนให้ไหล่กับสะโพกอยู่กลางภาพ เว้นที่ทั้งสองข้าง')
 }
 function tutorial(){
- const title=document.createElement('b')
- title.textContent=id==='orbit'?t('PALM • SEATED OR STANDING','ฝ่ามือ · นั่งหรือยืน'):['relay','bloom'].includes(id)?t('UPPER BODY • SEATED OR STANDING','ช่วงบน · นั่งหรือยืน'):t('FULL BODY • STAND CENTER','เต็มตัว · ยืนกลางภาพ')
- lesson.replaceChildren(title,framing[id]??t('Stand still with shoulders, knees and ankles visible.','ยืนนิ่งให้เห็นไหล่ เข่า และข้อเท้าทั้งสองข้าง'))
+ const title=document.createElement('b'),icon=document.createElement('canvas')
+ const frame=framingFor(id,hard)
+ icon.width=icon.height=32
+ icon.setAttribute('aria-hidden','true')
+ badge(icon.getContext('2d'),frame)
+ title.textContent=frame==='palm'?t('PALM • SEATED OR STANDING','ฝ่ามือ · นั่งหรือยืน'):
+  frame==='full'?t('FULL BODY • STAND CENTER','เต็มตัว · ยืนกลางภาพ'):
+  ['relay','bloom'].includes(id)?t('UPPER BODY • SEATED OR STANDING','ช่วงบน · นั่งหรือยืน'):t('UPPER BODY • STAND CENTER','ช่วงบน · ยืนกลางภาพ')
+ const guidance=frame==='full'&&['court','skyline'].includes(id)?
+  t('Lower hands. Keep both ankles visible.','ลดมือ ให้เห็นข้อเท้าทั้งสองข้าง'):
+  framing[id]??t('Stand still with shoulders, knees and ankles visible.','ยืนนิ่งให้เห็นไหล่ เข่า และข้อเท้าทั้งสองข้าง')
+ lesson.replaceChildren(icon,title,' '+guidance)
  lesson.hidden=false
 }
 const strip=document.createElement('div')
@@ -224,7 +234,14 @@ games.slice(0,6).forEach((g,i)=>{
  $('#games').append(b)
 })
 const label={rise:t('Stand up comfortably to finish the rep.','กลับมายืนสบาย ๆ เพื่อจบท่า'),retry:t('Wait for the mint ring.','รอวงสีเขียวแล้วลองใหม่'),calibrate:t('Stand or sit steady; lower hands.','อยู่นิ่ง ลดมือให้สบาย'),tracking:t('Tracking paused. Bring landmarks into frame.','พักการตรวจจับ ขยับให้เห็นตัวชัด'),posture:t('Reset to a comfortable upright stance.','กลับท่าสบายก่อนเริ่มใหม่'),distance:t('Recenter after changing distance.','ตั้งท่าใหม่เมื่อเปลี่ยนระยะ'),neutral:t('Return to the starting position.','กลับสู่ท่าเริ่ม'),ready:t('Follow the target.','ทำตามจุดที่สว่าง'),hold:t('Hold briefly…','ค้างสักครู่…'),complete:t('Round completed','จบรอบแล้ว')};
-function show(s){
+const lostHint={
+ shoulders:t('Face the camera with both shoulders in view.','หันเข้ากล้อง ให้เห็นไหล่ทั้งสองข้าง'),
+ hips:t('Include both hips in the frame.','จัดภาพให้เห็นสะโพกทั้งสองข้าง'),
+ wrists:t('Lower both hands beside your hips so the camera can see your wrists.','ลดมือข้างสะโพก ให้เห็นข้อมือทั้งสองข้าง'),
+ knees:t('Keep both knees in view.','ให้กล้องเห็นเข่าทั้งสองข้าง'),
+ ankles:t('Adjust the camera to include both ankles.','ปรับมุมกล้องให้เห็นข้อเท้าทั้งสองข้าง')
+}
+function show(s,slow=false){
  progress(s.score)
  const aligning=s.status==='calibrate',lost=s.status==='tracking'
  const blocked=lost||['posture','distance'].includes(s.status)
@@ -246,6 +263,8 @@ function show(s){
   else if(id==='skyline')hint=hard?t('Stand still with both feet visible.','ยืนนิ่งให้เห็นเท้าทั้งสองข้าง'):t('Keep shoulders and hips still in view.','อยู่นิ่งให้เห็นไหล่และสะโพก')
   else hint=t('Show shoulders, wrists and hips. Lower both hands.','ให้เห็นไหล่ ข้อมือ และสะโพก ลดมือทั้งสองข้าง')
  }
+ if(aligning&&s.calibration>0)hint=t('Hold still until the bar fills.','อยู่นิ่งจนแถบเต็ม')
+ if(lost)hint=slow?t('Frame delayed. Wait for the camera.','ภาพจากกล้องช้า รอภาพใหม่สักครู่'):lostHint[missingPair(id,hard,pose)]??hint
  if(blocked)hint=t('Tracking paused · ','หยุดนับชั่วคราว · ')+hint
  if($('#status').textContent!==hint)$('#status').textContent=hint
  if(s.status==='calibrate')$('#progress').style.width=s.calibration*100+'%'
@@ -281,13 +300,13 @@ function finish(){
   $('#actions button').focus({preventScroll:true})
   return
  }
- if(rewards)action(t('Upgrade home','อัปบ้าน'),()=>location.assign('/relay/buddy-room/index.html?lang='+(th?'th':'en')+'#upgrade'),true)
- action(t('Play again','เล่นอีกครั้ง'),reset,!rewards)
- if(rewards)action(m==='practice'?t('Replay touch','เล่นแบบแตะต่อ'):t('Replay with camera','เปิดกล้องเล่นต่อ'),event=>{
+ action(m==='practice'?t('Replay touch','เล่นแบบแตะต่อ'):t('Replay with camera','เปิดกล้องเล่นต่อ'),event=>{
   $('#summary').hidden=true;lastScore=0;progress(0)
   if(m==='practice')startPractice(event)
   else camera(event)
- })
+ },true)
+ action(rewards?t('Change mode','เปลี่ยนโหมด'):t('Play again','เล่นอีกครั้ง'),reset)
+ if(rewards)action(t('Upgrade home','อัปบ้าน'),()=>location.assign('/relay/buddy-room/index.html?lang='+(th?'th':'en')+'#upgrade'))
  if(!hard)action(t('Challenge','ท้าทาย'),()=>{hard=true;reset()})
  action(t('Next game','เกมถัดไป'),()=>choose(games[id==='skyline'?1:(games.findIndex(g=>g.id===id)+1)%6]))
  $('#actions button').focus({preventScroll:true})
@@ -352,7 +371,7 @@ function startPractice(resume=false){
  if(resume!==true){if(rewards)ticket=beginRound('touch');series=new Series(id,hard,reduced.matches||root.contains('calm'));practice=id==='court'?new CourtPractice(series):id==='runner'?new RunnerPractice(series):new Practice(id,series);rotateCourse()}
  $('#label').textContent=t('TOUCH','ฝึกแตะ')
  metrics.hidden=true
- $('#hint').textContent=instructions[id]+t(' Tap the playfield or use arrow keys. No camera.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง')+' · '+offer(!th)
+ $('#hint').textContent=instructions[id]+t(' Tap the playfield or use arrow keys. No camera. Practice credit only.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง · คะแนนฝึกเท่านั้น')+' · '+offer(!th)
  $('#actions').replaceChildren()
  for(const n of id==='runner'?[-1,-2,0,2,1]:['relay','skyline','court'].includes(id)?[-1,0,1]:[-1,1]){
   action(controlName(n),()=>hit(n))
@@ -456,17 +475,15 @@ async function camera(resume=false){
    else if(m.type==='error'){reject(Error());if(mode==='camera')fail()}
    else if(m.type==='result'&&mode==='camera'&&gate.release(m.time)){
     lastFrame=performance.now()
-    pose=lastFrame-m.time>250?null:m.pose
-    const result=pose?round.input(pose,m.time):round.pause()
-    const usable=!['tracking','distance','posture'].includes(result.status)
+    const slow=lastFrame-m.time>250
+    pose=slow?null:m.pose
+    const result=trackFrame(round,pose,m.time,lastFrame,lastVisible)
+    const usable=!['tracking','distance','posture'].includes(result.status)&&
+     (result.status!=='calibrate'||result.calibration>0)
     stats.record(m.time,lastFrame,usable)
     if(lastFrame-lastStats>=600){report(lastFrame);lastStats=lastFrame}
     if(usable)lastVisible=lastFrame
-    else if(lastFrame-lastVisible>1900&&(round.baseline||round.origin)){
-     // Reacquire scale and neutral stance after prolonged loss. Keep earned hits.
-     round.recenter()
-    }
-    show(result)
+    show(result,slow)
     if(mode==='camera')draw()
    }
   }
@@ -490,8 +507,14 @@ async function camera(resume=false){
   watchdog=setInterval(()=>{
    if(epoch!==token)return
    const age=performance.now()-lastFrame
-   if(age>3000||performance.now()-lastVisible>14000){pause();return}
-   if(age>250&&round.status!=='tracking'){pose=null;show(round.pause());draw()}
+   if(age>3000||performance.now()-lastVisible>14000){
+    pause()
+    $('#status').textContent=age>3000?
+     t('Camera stopped sending frames. Resume to reconnect.','กล้องหยุดส่งภาพ กดเล่นต่อเพื่อเชื่อมใหม่'):
+     t('Tracking lost. Camera off. Return to the frame and press Resume.','จับท่าไม่ได้ จึงปิดกล้องแล้ว กลับเข้ากรอบแล้วกดเล่นต่อ')
+    return
+   }
+   if(age>250&&round.status!=='tracking'){pose=null;show(round.pause(),true);draw()}
   },100)
   function schedule(){
    if(video.requestVideoFrameCallback)videoCallback=video.requestVideoFrameCallback(loop)

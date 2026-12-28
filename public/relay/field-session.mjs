@@ -50,20 +50,29 @@ export function edgeDistance(p){
 export const nearest=(p,list)=>[...list].reduce((a,b)=>!a||distance(p,b)<distance(p,a)?b:a,null)
 export class Survey {
  constructor(){this.checked=new Set();this.completed=0;this.target=null;this.arrived=false;this.clear('off')}
- clear(reason){this.fix=this.near=this.range=this.since=null;this.samples=0;this.ready=false;return this.quality=reason}
+ clear(reason){this.preview=this.fix=this.near=this.range=this.since=null;this.samples=0;this.ready=false;return this.quality=reason}
+ locate(p){return this.target||nearest(p,anchors)}
+ canDwell(){return true}
  update(position,now=Date.now()){
-  const p=position?.coords&&sample(position,now)
-  if(!p||p.a>10||p.time>now+1000||now-p.time>8000)return this.clear('weak')
-  if(!inside(p))return this.clear('outside')
-  if(edgeDistance(p)<=p.a)return this.clear('edge')
+  const {latitude:lat,longitude:lon,accuracy:a0,speed}=position?.coords||{},time=position?.timestamp
+  if(![lat,lon,a0,time].every(Number.isFinite)||a0<=0||time>now+1000||now-time>8000)return this.clear('weak')
+  const marker={lat,lon,a:a0,time}
+  if(!inside(marker))return this.clear('outside')
+  const p=sample(position,now)
+  if(!p||p.a>10||edgeDistance(p)<=p.a){
+   this.clear(p&&p.a<=10?'edge':'weak')
+   if(a0<=75&&(speed==null||Number.isFinite(speed)&&speed>=0&&speed<=3.5))this.preview=marker
+   return this.quality
+  }
+  this.preview=null
   if(this.fix){
    const dt=(p.time-this.fix.time)/1000
    if(dt<=0)return this.quality
    if(dt>8)this.clear('stale')
    else if(distance(this.fix,p)>3.5*dt+this.fix.a+p.a)return this.clear('jump')
   }
-  const a=this.target||nearest(p,anchors),r=distance(p,a)
-  const stopped=position.coords.speed==null||Number.isFinite(position.coords.speed)&&position.coords.speed>=0&&position.coords.speed<1
+  const a=this.locate(p),r=distance(p,a)
+  const stopped=this.canDwell(p)&&(speed==null||Number.isFinite(speed)&&speed>=0&&speed<1)
   if(!stopped||a!==this.near||r+p.a>18){this.since=null;this.samples=0}
   if(stopped&&r+p.a<=18){this.since??=p.time;this.samples++}
   this.fix=p;this.near=a;this.range=r

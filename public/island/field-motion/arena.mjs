@@ -1,3 +1,4 @@
+import {framingFor} from './framing.mjs'
 import {backdrop} from './scenery.mjs'
 import {angleSequence} from './rounds.mjs'
 
@@ -120,7 +121,7 @@ export function arena(ctx,id,state,pose,camera){
  backdrop(ctx,id,camera)
  if(wait){
   // Fit guides leave the mirrored video and tracked joints visible.
-  const full=id==='lift'||id==='runner'||id==='court'||id==='skyline'
+  const full=framingFor(id,state.hard)==='full'
   const edge=id==='orbit'?210:full?164:96, top=id==='orbit'?126:55
   const hue=state.status==='calibrate'?mint:gold
   for(const dx of [-1,1])for(const dy of [-1,1]){
@@ -134,7 +135,7 @@ export function arena(ctx,id,state,pose,camera){
    line(320,y,320,hip,milk,5)
    line(267,y,373,y,milk,5)
    for(const side of [-1,1]){
-    line(320+side*53,y,320+side*78,hip-6,milk,5)
+    line(320+side*53,y,320+side*65,hip-6,milk,5)
     if(full)line(320,hip,320+side*43,407,milk,5)
    }
    ctx.globalAlpha=1
@@ -229,7 +230,7 @@ export function arena(ctx,id,state,pose,camera){
   }
   box(px-49,409,98,9,'#15122ac2')
   player(px,414+(runner&&!wait?Math.round(4*Math.sin(9*t)):0)-60*(state.lift||0),4,3,true,state.drop||0,false)
- }else if(id==='lift'){
+ }else if(id==='lift'&&!wait){
   for(let i=0;i<8;i++){
    const x=89+i*66,y=405
    const growth=i<score?1:i===score?(target===1?.81:live?limit((state.drop||0)/.16):.14):0
@@ -279,7 +280,7 @@ export function arena(ctx,id,state,pose,camera){
  if(!prior||prior.score!==score)locations.set(series,{score,x:goalX,y:goalY,fromX:prior?.x??goalX,fromY:prior?.y??goalY})
  else{prior.x=goalX;prior.y=goalY}
  const fx=locations.get(series)
- if(!state.finished&&time>=0&&time<530&&series.feedback){
+ if(!wait&&!state.finished&&time>=0&&time<530&&series.feedback){
   const p=still?.42:time/530,miss=series.feedback==='retry'
   const x=miss?goalX:fx.fromX,y=miss?goalY:fx.fromY
   for(let i=0;i<12;i++){
@@ -306,7 +307,13 @@ export function arena(ctx,id,state,pose,camera){
  if(live&&state.status==='hold'){
   box(215,417,210,18,ink);box(219,421,202*limit(state.hold||0),10,mint)
  }
- for(let i=0;i<8;i++){
+ if(wait){
+  const fill=state.status==='calibrate'?Math.round(state.view().calibration*12):0
+  for(let i=0;i<12;i++){
+   box(164+i*26,444,26,16,ink)
+   box(166+i*26,447,22,10,i<fill?mint:'#535471')
+  }
+ }else for(let i=0;i<8;i++){
   const x=162+i*40
   box(x-2,445,39,15,ink);box(x+1,448,33,9,i<score?accent:'#535471')
  }

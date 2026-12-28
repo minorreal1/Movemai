@@ -44,3 +44,13 @@ body .photo-credit{color:#443354}
  .stage .maptext{display:none}
  .stage .controls,.stage:has(.sheet.mini #details:not([hidden])) .controls,.stage:has(#details[hidden]) .controls{display:flex;flex-direction:column;left:9px;bottom:6px;gap:3px}
 }
+/* The local overview and optional raster layer share the same pins and credit. */
+body .mapbutton{background:#ffd465;color:#251e39;border:1px solid #38294a;border-radius:13px;box-shadow:0 2px 0 #38294a;font-size:13px}
+body .mapbadge,body .maptext{color:#392747;background:#fffaf0;border:1px solid #54456638}
+body .maptext{font-size:12px}
+body .venue-preview h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+body .venue-preview button.act{border:1px solid #453957;border-radius:12px}
+body .venue-preview #view-venue{background:#fffaf0;color:#362746}
+body .venue-preview #visit{background:#ffd465;color:#201833}
+body .foot .attribution{text-decoration:underline;text-underline-offset:2px;color:#372448}
+@media(max-width:360px){body .venue-preview button.act{font-size:13px}}

@@ -68,7 +68,7 @@ function restUI(){
 function pauseBreak(){
  if(!restHandle)return
  breakMs=Math.max(0,restEnd-performance.now())
- clearInterval(restHandle);restHandle=0;restUI()
+ clearInterval(restHandle);restHandle=0;restUI();if(!breakMs)timerUI()
 }
 function beginBreak(ms=Number($('rest').value)*1000){
  endBreak()
@@ -101,6 +101,25 @@ for(const id of ['pace','duration','rest'])$(id).onchange=()=>{renderLobby();per
 
 function sport(){return D.sports.find(s=>s.id===selected)}
 function exercise(){return program(sport())[index]}
+// Smaller-range variations of the existing cues, subject to the same PE review.
+const easier={
+ march:['ย่ำเท้าต่ำ ๆ ปล่อยแขนสบาย','Take low steps and let your arms relax.'],
+ 'heel-dig':['แตะส้นใกล้ตัว งอเข่าไว้นิดเดียว','Tap your heel closer with a soft knee.'],
+ knee:['ยกเท้าพ้นพื้นเล็กน้อย สลับช้า ๆ','Lift each foot just clear of the floor.'],
+ 'shoulder-roll':['ผ่อนแขนข้างตัว หมุนไหล่เป็นวงเล็ก ๆ','Relax your arms and make tiny shoulder circles.'],
+ squat:['ย่อแค่เล็กน้อย ส้นเท้าติดพื้น','Bend just a little with both heels down.'],
+ 'side-step':['แตะเท้าออกด้านข้างใกล้ ๆ แล้วกลับ','Tap just to the side and return.'],
+ 'heel-raise':['จับที่ยึดมั่นคง เขย่งขึ้นนิดเดียว','Hold a fixed support and barely lift both heels.'],
+ 'arm-circle':['งอศอก ลดแขนลงแล้วหมุนวงเล็ก','Keep arms low and elbows bent for tiny circles.'],
+ 'torso-turn':['หมุนตัวนิดเดียว กลับมาตรงก่อนเปลี่ยนข้าง','Turn slightly, returning to centre each time.'],
+ 'heel-flick':['งอเข่านิดเดียว วางเท้าก่อนสลับ','Barely lift one heel behind you. Set it down before switching.'],
+ 'weight-shift':['วางเท้าทั้งสองราบ ถ่ายน้ำหนักเพียงเล็กน้อย','Keep both feet flat and shift just a little.'],
+ 'forward-step':['แตะเท้าใกล้ ๆ ด้านหน้าแล้วกลับ','Tap just ahead and return without a deep bend.'],
+ 'shoulder-rotate':['เก็บศอกใกล้ลำตัว หมุนแขนออกเล็กน้อย','Keep elbows near your sides and turn out slightly.']
+}
+function formTip(id){
+ return tr('แบบเบา • ','Easier • ')+tr(...easier[id])+tr(' ข้ามได้ หยุดเมื่อเจ็บหรือเวียนหัว',' Skip if needed. Stop for pain or dizziness.')
+}
 let viewer=null,viewerEpoch=0,viewerLoading=false,viewMode=false,rate=1,frame=0;
 const clipEl=$('knownClip');
 const coachKey='mm-prompt-coach'
@@ -147,7 +166,7 @@ function studioLabels(){
  text('orbit',viewerLoading?tr('กำลังเปิด 3D','Loading 3D'):viewMode?tr('กลับวิดีโอ','Video view'):tr('หมุน 3D','Rotate 3D'));
  $('orbit').setAttribute('aria-pressed',String(viewMode));$('orbit').disabled=viewerLoading;
  $('scrub').setAttribute('aria-label',tr('ตำแหน่งในคลิป','Demo frame'));
- $('rate').setAttribute('aria-label',tr('ความเร็วตัวอย่าง','Demo playback speed'));text('rate',rate+'×');
+ $('rate').setAttribute('aria-label',tr('ความเร็วตัวอย่าง ','Demo playback speed ')+rate+'×');text('rate',rate+'×');$('rate').dataset.review=String(rate===2);
  for(const b of $('views').querySelectorAll('button'))b.textContent=({'0':tr('หน้า','Front'),'40':tr('เฉียง','Oblique'),'90':tr('ข้าง','Side')})[b.dataset.angle];
 }
 const videoLabel=()=>female?tr('วิดีโอ · โค้ชหญิง','Video · Female coach'):tr('วิดีโอ · โค้ชชาย','Video · Male coach')
@@ -173,7 +192,7 @@ async function openViewer(){
  }catch(e){if(token===viewerEpoch)fallback3D(tr('อุปกรณ์นี้เปิด 3D ไม่ได้ กำลังแสดงคลิปโค้ชที่เลือก','3D unavailable on this device. Showing your chosen coach on video.'))}
 }
 $('orbit').onclick=openViewer;
-$('rate').onclick=()=>{rate=rate===1?.5:rate===.5?2:1;clipEl.playbackRate=rate;studioLabels();checkpoint(true)};
+$('rate').onclick=()=>{rate=rate===1?.5:rate===.5?2:1;clipEl.playbackRate=rate;studioLabels();timerUI();checkpoint(true)};
 $('scrub').oninput=()=>{if(Number.isFinite(clipEl.duration)&&clipEl.duration>0){clipEl.currentTime=clipEl.duration*Number($('scrub').value)/1000;sync()}};
 for(const b of $('views').querySelectorAll('button'))b.onclick=()=>viewer?.setView(Number(b.dataset.angle));
 clipEl.addEventListener('timeupdate',sync);clipEl.addEventListener('seeked',sync);
@@ -201,13 +220,19 @@ function timerUI(){
  text('stepsDone',completed.size+'/'+left.length+' '+tr('ท่าครบเวลา','timers complete'))
  text('activeLeft',tr('ขยับอีก ','Active time left ')+fmt(Math.ceil(left.reduce((a,b)=>a+b,0)/1000)))
  let sec=Math.ceil(remaining/1000);text('time',fmt(sec));text('start',phase==='running'?tr('พักก่อน','Pause'):phase==='paused'?tr('นับต่อ','Resume'):phase==='done'?tr('จบท่านี้แล้ว','Step complete'):tr('เริ่มนับเวลา','Start timer'));$('start').disabled=false;
-if(phase==='done')text('start',completed.size===left.length?tr('จบการวอร์ม','Finish warm-up'):tr('ท่าถัดไป','Next step'));
+if(breakMs)text('start',tr('ดูช่วงพัก','Rest controls'))
+else if(phase==='done')text('start',completed.size===left.length?tr('จบการวอร์ม','Finish warm-up'):tr('ท่าถัดไป','Next step'));
 $('time').parentNode.style.setProperty('--angle',((1-remaining/(exercise().seconds*1000))*360)+'deg');
+if(breakMs)return text('status',tr('พักให้ครบหรือกดจบช่วงพักก่อนเปลี่ยนท่า','Wait for the rest to finish or choose End rest to change steps.'))
+if(rate===2&&phase!=='done')return text('status',tr('2× ไว้ดูท่าเท่านั้น กดเล่นคลิปเองแล้วฝึกตามจังหวะที่สบาย เวลานับปกติ','2× is for review only. Play the demo manually. Move at your own pace. The timer runs normally.'))
 text('status',phase==='done'?tr('ครบเวลาแล้ว • ทำครบ '+completed.size+' จาก '+left.length+' ท่า',completed.size+' of '+left.length+' timers completed. Take a break if you like.'):tr('พักหรือข้ามได้ทุกเมื่อ • ไม่ต้องฝืนตามเวลา','Pause or skip whenever you need. Do not race the timer.'))}
 function tick(){if(phase!=='running')return;remaining=Math.max(0,end-performance.now());if(!remaining){cancel();phase='done';completed.add(index);renderProgress();pauseMotion();beginBreak()}timerUI();checkpoint()}
 function setStep(i){
  if(index===i)return
- pause();endBreak();index=Math.max(0,Math.min(left.length-1,i));restoreStep();checkpoint(true)
+ // Navigating must not silently skip a planned rest, even at a tick boundary.
+ if(!breakMs)pause()
+ if(breakMs){$('restToggle').focus();return}
+ index=Math.max(0,Math.min(left.length-1,i));restoreStep();checkpoint(true)
 }
 function restoreStep(){
  remaining=left[index]
@@ -224,7 +249,7 @@ function changeMedia(id,at=0){
  text('mediaLabel',tr('กำลังโหลดคลิป','LOADING MOTION'));text('motionPending',tr('กำลังเตรียมตัวอย่างนักกีฬา','Loading athlete motion'));text('motionFallbackText',tr('กดดูการเคลื่อนไหว หรืออ่านวิธีทำ','Tap Play demo, or read the cue.'));clip.hidden=reuse;fallback.hidden=true;$('motionToggle').disabled=false;clip.load();clip.playbackRate=rate;
 }
 function renderProgress(){const p=program(sport());$('progress').style.setProperty('--steps',String(p.length));$('progress').replaceChildren(...p.map((m,i)=>{const b=document.createElement('button');b.className=i===index?'now':completed.has(i)?'done':'';b.setAttribute('aria-label',(i+1)+' · '+label(m)+(completed.has(i)?tr(' ครบเวลา',' complete'):''));b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>setStep(i);return b;}));$('steps').replaceChildren(...p.map((m,i)=>{const b=document.createElement('button');b.dataset.complete=String(completed.has(i));b.textContent=(completed.has(i)?'✓ ':'')+(i+1)+' • '+label(m)+' · '+fmt(m.seconds);b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>setStep(i);return b;}))}
-function renderStep(){const s=sport(),m=exercise();$('arena').style.setProperty('--tone',s.color);$('sportIcon').innerHTML=icon(s.icon);text('sportTitle',label(s));$('prev').ariaLabel=tr('ก่อนหน้า','Previous');$('next').ariaLabel=tr('ถัดไป','Next');text('progressText',String(index+1).padStart(2,'0')+'/'+String(left.length).padStart(2,'0'));text('group',index===0?tr('เริ่มเบา ๆ','WARM-UP'):index<left.length-2?tr('ขยับข้อต่อและกล้ามเนื้อ','MOBILITY & ACTIVATION'):tr('เตรียมลงสนาม','SPORT PREP'));text('stepTitle',label(m));text('stepAlt',alt(m));text('cue',en?m.cueEN:m.cueTH);text('focusArea',tr('ขยับ','Focus')+' · '+tr(...region(m.id)));text('formNote',tr('มือใหม่ทำช้าลง ลดช่วงเคลื่อนไหว หรือข้ามท่าได้ หยุดเมื่อเจ็บหรือเวียนหัว','Start slowly, use a smaller range or skip. Stop for pain or dizziness.'));text('timerLabel',tr('นาที:วินาที','min:sec'));text('choose',tr('เลือกกีฬา','Choose sport'));text('routineLabel',tr('ท่าทั้ง '+left.length,'All '+left.length+' steps'));text('restart',tr('เริ่มท่านี้ใหม่','Reset this step'));text('detailsLabel',tr('ความปลอดภัย / แหล่งอ้างอิง','Safety & evidence'));$('prev').disabled=index===0;$('next').disabled=index===left.length-1;
+function renderStep(){const s=sport(),m=exercise();$('arena').style.setProperty('--tone',s.color);$('sportIcon').innerHTML=icon(s.icon);text('sportTitle',label(s));$('prev').ariaLabel=tr('ก่อนหน้า','Previous');$('next').ariaLabel=tr('ถัดไป','Next');text('progressText',String(index+1).padStart(2,'0')+'/'+String(left.length).padStart(2,'0'));text('group',index===0?tr('เริ่มเบา ๆ','WARM-UP'):index<left.length-2?tr('ขยับข้อต่อและกล้ามเนื้อ','MOBILITY & ACTIVATION'):tr('เตรียมลงสนาม','SPORT PREP'));text('stepTitle',label(m));text('stepAlt',alt(m));text('cue',en?m.cueEN:m.cueTH);text('focusArea',tr('ขยับ','Focus')+' · '+tr(...region(m.id)));text('formNote',formTip(m.id));text('timerLabel',tr('นาที:วินาที','min:sec'));text('choose',tr('เลือกกีฬา','Choose sport'));text('routineLabel',tr('ท่าทั้ง '+left.length,'All '+left.length+' steps'));text('restart',tr('เริ่มท่านี้ใหม่','Reset this step'));text('detailsLabel',tr('ความปลอดภัย / แหล่งอ้างอิง','Safety & evidence'));$('prev').disabled=index===0;$('next').disabled=index===left.length-1;
  text('safety',tr('ชุดท่านี้ใช้ฝึกเบื้องต้น ไม่ใช่โปรแกรมแข่งขัน หยุดหากเจ็บ เวียนศีรษะ หรือไม่สบาย แจ้งผู้ดูแล และไม่ฝืนเคลื่อนไหว'+(s.id==='swimming'?' วอร์มบนบกที่แห้ง ไม่ลื่น ห่างขอบสระ และไม่ลงน้ำโดยไม่มีครู/เจ้าหน้าที่ดูแล':s.id==='golf'?' ทำมือเปล่า ไม่ใช้ไม้หรือลูก':''),
  'These introductory routines do not cover a full competition warm-up. Stop for pain, dizziness or feeling unwell. Tell a supervisor and never force the movement.'+(s.id==='swimming'?' Stay on dry, stable ground away from pool edges; supervised swimming only.':s.id==='golf'?' Empty hands only; no golf club or ball.':'')));
  $('generalSource').href=D.general.url;$('generalSource').textContent=D.general.label;$('sportSource').href=s.source.url;$('sportSource').textContent=s.source.label;text('sourceScope',tr('MoveMAI ปรับท่า ลำดับและเวลาสำหรับฝึกเบื้องต้น รอครูพละตรวจ โปรแกรมนี้ไม่ได้รับการรับรองจากแหล่งอ้างอิง','MoveMAI adapted the sequence and timing for beginners. Pending PE review. Sources offer background, not endorsement.'));
@@ -265,11 +290,11 @@ function renderLobby(){
  }))
 }
 function locale(){document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('lang',en?'ไทย':'EN');text('backHome',tr('หน้าหลัก','Home'));text('foot',tr('ไม่ใช้กล้อง · เก็บเวลาที่เหลือในแท็บนี้เท่านั้น','No camera needed · Timer progress stays in this tab.'));if(selected){pause();renderStep();restUI()}else renderLobby()}
-$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));locale()};$('return').onclick=()=>lobby();$('prev').onclick=()=>setStep(index-1);$('next').onclick=()=>setStep(index+1);$('restart').onclick=reset;$('start').onclick=()=>{if(phase==='running'){pause();return}if(phase==='done'){
+$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));locale()};$('return').onclick=()=>lobby();$('prev').onclick=()=>setStep(index-1);$('next').onclick=()=>setStep(index+1);$('restart').onclick=reset;$('start').onclick=()=>{if(breakMs){$('restToggle').focus();return}if(phase==='running'){pause();return}if(phase==='done'){
  if(completed.size===left.length){lobby(true);text('pitch',tr('ครบเวลา '+left.length+' ท่าแล้ว · +0 M','All '+left.length+' timers complete · +0 M'));return}
  for(let i=1;i<=left.length;i++){const next=(index+i)%left.length;if(!completed.has(next)){setStep(next);return}}
 }
-if(!$('motionToggle').disabled&&$('knownClip').paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('motionToggle').click();
+if(rate!==2&&!$('motionToggle').disabled&&$('knownClip').paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('motionToggle').click();
 phase='running';end=performance.now()+remaining;handle=setInterval(tick,150);timerUI();checkpoint(true)};
 $('motionToggle').onclick=()=>{const clip=$('knownClip');if(clip.paused){const epoch=generation;clip.play().then(()=>{if(epoch===generation&&!clip.paused)motionButton(true)}).catch(()=>{if(epoch!==generation||!selected||phase==='paused')return;motionButton(false);text('mediaLabel',tr('ลองกดเล่นอีกครั้ง','Tap to retry playback'))})}else{clip.pause();motionButton(false)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&selected)pause()});window.addEventListener('pagehide',()=>{if(selected)pause();disposeViewer()});

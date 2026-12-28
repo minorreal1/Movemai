@@ -1,5 +1,8 @@
-import {Survey,anchors,sites} from './field-session.mjs'
-const s=new Survey()
+import {extraSites} from './review-names.mjs'
+import {Trail,anchors,sites,sections} from './pilot.mjs'
+import {instruction} from './walk-network.mjs'
+import {compass} from './north.mjs'
+const s=new Trail()
 let follow=true,autoFrame=true
 import {readLang,useLang} from './match-language.mjs'
 import {googlePlace} from './map-links.mjs'
@@ -13,29 +16,46 @@ const t=(th,eng)=>en?eng:th
 const map=$('map'),tiles=$('tiles'),canvas=$('trail'),ctx=canvas.getContext('2d')
 
 const zone=features.find(([k])=>k==='zone')[2]
-const midpoint=pts=>{
- const [x,y]=[0,1].map(i=>pts.map(p=>p[i]))
+function bounds(pts,max=19){
+ const xy=pts.map(p=>project(p,max))
+ const [x,y]=[0,1].map(k=>xy.map(pt=>pt[k]))
  const mid=a=>(Math.min(...a)+Math.max(...a))/2
- return {lon:mid(x),lat:mid(y)}
+ const span=a=>Math.max(...a)-Math.min(...a)
+ const ratio=Math.max(1,span(x)/Math.max(1,map.clientWidth-(pts===area?84:118)),span(y)/Math.max(1,map.clientHeight-(pts===area?96:115)))
+ // Keep the route left of the zoom stack, including its endpoint halos.
+ const dz=Math.log2(ratio),rightPad=pts===area?20:17
+ return {center:unproject(mid(x)+rightPad*2**dz,mid(y),max),z:Math.max(14,max-dz)}
 }
-const home=midpoint(zone)
-const fit=()=>Math.max(15,Math.min(18,Math.floor(Math.log2(Math.min(map.clientWidth,map.clientHeight)/.00335))))
-let center=home,z=fit(),online=false,drag=null
-
+const area=zone.map(([lon,lat])=>({lon,lat}))
+const fit=()=>bounds(area,18).z
+let center=bounds(area,18).center,z=fit(),online=false,drag=null,focused=false,inspect=null
 function frame(){
- center=s.fix||home
+ center=s.fix||s.preview||bounds(area,18).center
  if(!autoFrame)return
- z=s.fix?18:fit()
- if(!s.target||!s.fix)return
- // Keep both markers visible on narrow screens. Never infer a path between them.
- const a=project(s.fix,z),b=project(s.target,z)
- center=unproject((a[0]+b[0])/2,(a[1]+b[1])/2,z)
- const ratio=Math.max(Math.abs(a[0]-b[0])/Math.max(1,map.clientWidth-118),Math.abs(a[1]-b[1])/Math.max(1,map.clientHeight-116))
- if(ratio>1)z=Math.max(14,z-Math.ceil(Math.log2(ratio)))
+ z=s.fix?19:s.preview?17:fit()
+ const path=s.route||inspect||s.example
+ if(path&&!focused)({center,z}=bounds([...(s.fix?[s.fix]:[]),...path.points]))
 }
 function recenter(){
- follow=autoFrame=true;frame();draw()
+ follow=autoFrame=true;focused=false;inspect=null;frame();draw()
 }
+let bearing=null,mode='off'
+function bearingLabel(){
+ const messages={
+  off:['',''],waiting:['วางมือถือราบ กำลังหาทิศ…','Hold the phone flat. Finding north…'],
+  lost:['ไม่พบสัญญาณทิศ วางมือถือราบแล้วลองอีกครั้ง','Heading lost. Keep the phone flat and retry.'],
+  denied:['ไม่ได้รับสิทธิ์เข็มทิศ แผนที่หันเหนือขึ้นบน','Compass permission denied. North stays up.'],
+  missing:['อุปกรณ์นี้ไม่มีเข็มทิศที่รองรับ เหนืออยู่ด้านบน','Compass unsupported. North is up.'],
+  on:['ด้านบนมือถือชี้ประมาณ ','Phone facing about ']
+ }
+ txt('compass',mode==='on'||mode==='waiting'?t('ปิดเข็มทิศ','Compass off'):t('เปิดเข็มทิศ','Compass on'))
+ $('bearing').hidden=mode==='off'
+ txt('bearing',t(...messages[mode])+(bearing===null?'':(Math.round(bearing)%360)+'° · '+t('ถือแนวราบ','keep flat')))
+ $('cone').hidden=bearing===null||!s.fix
+ if(bearing!==null)$('cone').style.transform='rotate('+bearing+'deg)'
+}
+const direction=compass(window,(status,angle)=>{bearing=angle;mode=status;bearingLabel()})
+$('compass').onclick=()=>mode==='on'||mode==='waiting'?direction.stop():direction.start()
 function draw(){
  const w=map.clientWidth,h=map.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
  const [cx,cy]=project(center,z),n=2**z,left=Math.round(cx-w/2),top=Math.round(cy-h/2)
@@ -59,19 +79,53 @@ function draw(){
   ctx.stroke()
  }
 
+ const path=s.route||inspect||s.example
+ if(path){
+  const live=!!s.route
+  ctx.beginPath()
+  for(const p of path.points)ctx.lineTo(...point(p))
+  ctx.strokeStyle='#122443';ctx.lineWidth=live?12:9;ctx.stroke()
+  ctx.setLineDash(live?[]:[6,7])
+  ctx.strokeStyle=live?'#5ccaff':'#ffce65';ctx.lineWidth=live?7:5;ctx.stroke()
+  ctx.setLineDash([])
+  if(live&&!s.arrived)for(let i=1;i<path.points.length;i++){
+   const [x,y]=point(path.points[i-1]),[x2,y2]=point(path.points[i])
+   const length=Math.hypot(x2-x,y2-y)
+   if(length<40)continue
+   ctx.save();ctx.translate((x+x2)/2,(y+y2)/2);ctx.rotate(Math.atan2(y2-y,x2-x))
+   ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(1,0);ctx.lineTo(-4,4)
+   ctx.strokeStyle='#122443';ctx.lineWidth=2;ctx.stroke();ctx.restore()
+  }
+ }
  const ring=(p,r,bg,edge)=>{
   ctx.beginPath();ctx.arc(...point(p),r,0,Math.PI*2)
   ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke()
  }
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 13px system-ui'
- for(const a of anchors){
-  if(a===s.target)ring(a,17,'#ffdf7840','#ffd465')
-  ring(a,11,s.checked.has(a)?'#8bfeb6':'#fff4db','#19162c')
-  ctx.fillStyle='#181530';ctx.fillText((s.checked.has(a)?'✓':'')+a.n,...point(a))
+ const selected=a=>a===s.target||a===path?.stop||a===inspect?.start
+ for(const a of [...anchors].sort((a,b)=>Number(selected(a))-Number(selected(b)))){
+  const active=selected(a),[x,y]=point(a)
+  if(active)ring(a,17,'#ffdf7840','#ffd465')
+  const compact=!active&&(path||z<16.7)
+  ring(a,compact?5:11,s.checked.has(a)?'#8bfeb6':active?'#ffdc73':'#fff4db','#19162c')
+  if(compact)continue
+  ctx.fillStyle='#181530';ctx.fillText(a.n,x,y)
+  if(active&&y>86){
+   ctx.font='bold 14px Thai,system-ui';ctx.lineWidth=4;ctx.strokeStyle='#172039'
+   const label=a[en?'en':'th'],tx=Math.max(64,Math.min(w-83,x))
+   ctx.strokeText(label,tx,y-31);ctx.fillStyle='#fff7d4';ctx.fillText(label,tx,y-31)
+  }
  }
- if(s.fix){
-  ring(s.fix,s.fix.a*2**z/(156543*Math.cos(s.fix.lat*Math.PI/180)),'#48bdff50','#68cdff')
-  ring(s.fix,6,'#017fe4','#fff')
+ const unit=156543*Math.cos(center.lat*Math.PI/180)/2**z
+ const length=[100,50,25,10,5].find(n=>n/unit<74)||5
+ $('scale').style.width=Math.round(length/unit)+'px';txt('scale',metres(length))
+ const marker=s.fix||s.preview
+ $('cone').hidden=!s.fix||bearing===null
+ if(marker){
+  const [mx,my]=point(marker)
+  $('cone').style.left=mx+'px';$('cone').style.top=my+'px'
+  ring(marker,marker.a*2**z/(156543*Math.cos(marker.lat*Math.PI/180)),s.fix?'#48bdff50':'#ffd46535',s.fix?'#68cdff':'#ffd465')
+  ring(marker,7,s.fix?'#017fe4':'#da7a00','#fff')
  }
 }
 function shift(dx,dy){
@@ -81,9 +135,10 @@ function shift(dx,dy){
  if(!online){center.lat=Math.min(16.4821,Math.max(16.4782,center.lat));center.lon=Math.min(102.8323,Math.max(102.8286,center.lon))}
  draw()
 }
-function zoom(d){autoFrame=false;z=Math.min(19,Math.max(online?12:fit(),z+d));draw()}
+function zoom(d){autoFrame=false;follow=false;z=Math.min(19,Math.max(fit(),z+d));draw()}
 $('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1)
-$('follow').onclick=recenter
+$('follow').onclick=()=>{follow=autoFrame=true;focused=true;inspect=null;paint()}
+$('overview').onclick=()=>{recenter();paint()}
 map.onkeydown=e=>{
  const delta={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key]
  if(delta)shift(...delta)
@@ -94,9 +149,9 @@ map.onkeydown=e=>{
 map.onpointerdown=e=>{if(e.isPrimary&&e.button===0){map.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}}
 map.onpointermove=e=>{
  if(!drag||!e.isPrimary)return
- tiles.style.transform=canvas.style.transform='translate('+(e.clientX-drag[0])+'px,'+(e.clientY-drag[1])+'px)'
+ $('cone').hidden=true;tiles.style.transform=canvas.style.transform='translate('+(e.clientX-drag[0])+'px,'+(e.clientY-drag[1])+'px)'
 }
-function release(){drag=null;tiles.style.transform=canvas.style.transform=''}
+function release(){drag=null;$('cone').hidden=!s.fix||bearing===null;tiles.style.transform=canvas.style.transform=''}
 map.onpointerup=e=>{
  if(!drag||!e.isPrimary)return
  const dx=drag[0]-e.clientX,dy=drag[1]-e.clientY
@@ -120,6 +175,8 @@ $('cancel').onclick=()=>$('dialog').close()
 
 let watch=null,epoch=0,timer,accuracy=null
 const states={
+ insecure:['ให้เปิดลิงก์ HTTPS โดยตรงใน Chrome หรือ Safari','Open the HTTPS link directly in Chrome or Safari.'],
+ blocked:['หน้านี้ถูกจำกัดสิทธิ์ GPS เปิดลิงก์ใน Chrome หรือ Safari โดยตรง','Location blocked in this view. Open directly in Chrome or Safari.'],
  off:['GPS ปิดอยู่ · แผนที่ในเครื่อง','GPS off · Local map'],
  waiting:['กำลังหาตำแหน่ง…','Waiting for a fix…'],
  paused:['หยุด GPS เมื่อซ่อนหน้าแล้ว','GPS stopped when you left the page.'],
@@ -131,45 +188,101 @@ const states={
  stale:['ข้อมูลไม่อัปเดต ลองหยุดแล้วเปิดใหม่','Fix expired. Try restarting GPS.'],
  unavailable:['อ่านตำแหน่งไม่ได้ ตรวจสิทธิ์เบราว์เซอร์และการตั้งค่า GPS','GPS unavailable. Check browser permissions and precise location settings.']
 }
-const safety=()=>t('ตรวจจุดกับครูก่อนใช้ ไม่เดินตามเส้นจำลอง หยุดเดินก่อนดูจอ ไม่มีรางวัล ไม่มีเส้นทางหรือเวลาเดินที่โรงเรียนรับรอง','Check each spot with staff. Stop before looking at the screen. No coins, approved routes or validated walking times.')
+const safety=()=>t('หยุดก่อนดูจอ ตรวจทุกช่วงกับครู ไม่มีเหรียญหรือการรับรองจากโรงเรียน','Stop to look. Check the path with staff. No rewards or school certification.')
+const name=a=>a.n+' · '+a[en?'en':'th']
+const metres=n=>Math.round(n)+t(' ม.',' m')
+function directions(path){
+ const {heading,turn,metres:amount}=instruction(path.points)
+ if(heading===null||path.length<4)return t('หยุดในจุดปลอดภัยเพื่อเช็ก GPS','Stop safely for the GPS check.')
+ const face=en?['N','NE','E','SE','S','SW','W','NW']:['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ']
+ const action=turn?(turn<0?t(' แล้วเลี้ยวซ้าย',' then turn left'):t(' แล้วเลี้ยวขวา',' then turn right')):''
+ return t('ไปทางทิศ','Head ')+face[Math.round(heading/45)%8]+' '+metres(amount)+action
+}
+function review(leg){
+ if(s.approved.has(leg)){s.remove(leg);recenter();labels();return}
+ if(!s.canReview(leg)||!s.fix)return
+ modal(name(leg.start)+' ↔ '+name(leg.stop),t('ยืนยันเฉพาะเมื่อเดินตรวจครบทั้งช่วงกับครูแล้ว ตรงกับแนวเส้นบนแผนที่ เดินได้ทั้งสองทิศ ไม่มีถนนตัด ทางต่างระดับ ประตูปิดหรือจุดเสี่ยง และอนุญาตให้ใช้วันนี้ หากไม่แน่ใจให้ยกเลิก','Only after walking the mapped path with staff in both directions. Confirm permission today, safe stops, no crossings, level changes, gates or hazards. Cancel if unsure.'),t('ตรวจครบกับครูแล้ว','Walked with staff'),()=>{s.approve(leg);recenter();labels();if(s.route)$('map').scrollIntoView?.({block:'center'})})
+}
+$('sample').onclick=()=>{
+ if(s.target||watch!==null)return
+ inspect=sections[sections.indexOf(inspect)+1]||null
+ focused=false;follow=autoFrame=true;paint()
+ $('map').scrollIntoView?.({block:'center'})
+}
+const controls=sections.map(leg=>{
+ const view=document.createElement('button'),check=document.createElement('button')
+ view.onclick=()=>{
+  if(s.target)return
+  inspect=leg;focused=false;follow=autoFrame=true;paint()
+  $('map').scrollIntoView?.({block:'center'})
+ }
+ check.onclick=()=>review(leg)
+ return {leg,view,check}
+})
+$('paths').replaceChildren(...controls.flatMap(c=>[c.view,c.check]))
 function paint(){
- const {fix,range,near,arrived,target,quality,checked,ready,samples,since}=s
- const live=watch!==null,name=a=>a.n+' · '+a[en?'en':'th'],m=t(' ม.',' m')
- txt('count',t('เจ้าของทดสอบ · ตรวจแล้ว ','Owner test · Checked ')+checked.size+'/'+anchors.length+' · 0 M')
- const distinct=checked.size>=2
- txt('guide',arrived?t('3 / 3 · ถึงแล้ว ยืนพักก่อนสุ่มต่อ','3 / 3 · Rest, then draw another stop'):
-  target?t('2 / 3 · ตามทางที่ครูตรวจแล้วเท่านั้น หยุดก่อนยืนยัน','2 / 3 · Use only a staff-checked path. Stop to confirm.'):
-  distinct?t('1 / 3 · พร้อมเริ่มที่จุดใกล้สุด','1 / 3 · Start with the nearest checked spot'):
-  checked.size?t('1 / 3 · ตรวจอีกจุดกับครูเพื่อปลดล็อกการสุ่ม','1 / 3 · Survey a second spot with staff to enable random stops'):
-  t('1 / 3 · หยุดที่ทางเท้ากับครู ตรวจ 2 จุดในแท็บเดียวกัน','1 / 3 · With staff, check two footpaths in this tab. Stop first.'))
- txt('place',target?(arrived?t('ถึงแล้ว · ','Arrived · '):t('เป้าทดสอบ · ','Test stop · '))+name(target):t('สำรวจทางเท้า','Footpath survey'))
- txt('signal',(fix?(target?t('ยืนยันแล้ว ','Confirmed ')+s.completed:t('ใกล้สุด ','Nearest ')+name(near)):t(...states[quality]))+(live&&Number.isFinite(accuracy)?' · GPS ±'+Math.ceil(accuracy)+m:''))
- const held=since===null?0:Math.max(0,Math.floor((fix.time-since)/1000))
- const dwell=since===null||ready?'':' · '+Math.min(samples,3)+'/3 GPS · '+Math.min(held,6)+'/6 '+t('วิ','s')
- txt('detail',fix?(t('ระยะตรง ','Air distance ')+Math.ceil(range)+m+dwell+' · '+(arrived?t('ยืนยันแล้ว','Confirmed'):ready?t('ตำแหน่งนิ่งพร้อมยืนยัน','Ready to confirm'):t('หยุดนิ่งในวง 18 ม. รวมความคลาดเคลื่อน GPS ไม่เกิน ±10 ม. ต้องได้ 3 ครั้งใน 6 วินาทีขึ้นไป','Stand still inside 18 m including uncertainty, accuracy ≤10 m, 3 fixes over at least 6 s.'))):t('ขอสิทธิ์เมื่อกดเปิด ใช้พิกัดในหน้านี้เท่านั้น ไม่บันทึกหรืออัปโหลด หยุดเมื่อสลับแอป','Location starts on request, stays on this page and stops when hidden. No location log or upload.'))
- $('lock').hidden=!fix
+ const {fix,near,arrived,target,quality,checked,ready,samples,since,route,example}=s
+ const live=watch!==null
+ if(target)inspect=null
+ const pending=inspect||example
+ txt('count',t('ทดสอบส่วนตัว · ตรวจทางแล้ว ','Private test · Checked ')+s.approved.size+'/'+sections.length+' · '+t('ถึงแล้ว ','Visits ')+s.completed)
+ txt('pilot',route?'SMD · GPS':pending?t('แนวสำรวจ · ห้ามเดินตาม','Survey only · Do not follow'):'SMD · FIELD TEST')
+ txt('overview',t('ดูภาพรวม','Overview'))
+ $('sample').hidden=live||!!target
+ txt('sample',!inspect?t('ดูแนวทางเท้า','View footways'):inspect===sections.at(-1)?t('ปิดตัวอย่าง','Close preview'):t('ดูช่วงถัดไป','Next section'))
+ $('follow').disabled=!s.fix&&!s.preview
+ txt('place',target?(arrived?'✓ ':'')+name(target):inspect?inspect.start[en?'en':'th']+' ↔ '+inspect.stop[en?'en':'th']:example?t('ใกล้สุดบนแนวสำรวจ','Closest on survey path')+' · '+example.stop[en?'en':'th']:fix?t('ยังไม่มีทางจากจุดนี้','No mapped route here'):t('สาธิตมอดินแดง','Satit Modindang'))
+ const gps=Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+t(' ม.',' m'):'GPS'
+ txt('signal',fix?gps+' · '+(route?t('ตรงแนวทางเท้า','On path'):example?t('แนวสำรวจ ','Survey ')+name(example.stop):t('หมุดอ้างอิง ','Reference ')+name(near)):(live&&Number.isFinite(accuracy)?gps+' · ':'')+t(...states[quality]))
+ txt('guide',arrived?t('ยืนยันแล้ว เลือกสุ่มเมื่อพร้อม','Confirmed. Draw again when ready.'):
+  route?t('เหลือ ','Remaining ')+metres(route.length)+' · '+t('ประมาณ ','about ')+(route.length<4?0:Math.ceil(route.length/72))+t(' นาที',' min')+' · '+directions(route):
+  target?t('พักการนำทาง รอ GPS ที่ตรงกับทางที่ตรวจแล้ว','Guidance paused. Waiting for a match on a checked path.'):
+  pending?metres(pending.length)+t(' ตามแนวทางเท้า OSM · ยังไม่ผ่านการตรวจ',' along OSM footways · awaiting review'):
+  fix?t('ดูตำแหน่งได้ แต่ยังเชื่อมต่อทางเท้าที่ตรวจแล้วไม่ได้','Position shown. No match on a checked footway yet.'):
+  live?t('ยังไม่มีตำแหน่งที่ใช้จับคู่ทางเท้าได้','Waiting for a usable location.'):
+  t('เปิด GPS เพื่อหาจุดแรกตามระยะเดิน แล้วไปถึงก่อนสุ่มจุดถัดไป','Use GPS to find the shortest walk. Confirm arrival before drawing the next stop.'))
+ const active=!!route&&!arrived
+ $('leg').hidden=!active||s.initial<1
+ $('leg').ariaLabel=t('ความคืบหน้าตามระยะทาง','Walking progress')
+ $('leg').value=Math.max(0,100*(1-(route?.length||0)/Math.max(1,s.initial||1)))
+ txt('detail',s.preview?t('วงสีส้มคือตำแหน่งโดยประมาณ เปิดตำแหน่งที่แม่นยำและรอในที่โล่งปลอดภัย','Amber means approximate only. Enable precise location and wait in a safe open space.'):
+  arrived&&s.choices().length?t('สุ่มได้หนึ่งครั้งจากจุดที่มีทางต่อในรอบนี้','Draw once from connected stops in this session.'):
+  active?(ready?t('ตำแหน่งนิ่งแล้ว กดยืนยันเมื่อถึงจริง','Stable fix. Confirm only if you have arrived.'):t('หยุดภายใน 18 ม. รวมค่าคลาดเคลื่อน รอ 3 ครั้งอย่างน้อย 6 วินาที','Stand still within 18 m including uncertainty for 3 fixes over ≥6 s.')):
+  arrived&&!s.choices().length?t('รอ GPS บนเส้นเดิม หรือตรวจทางเชื่อมเพิ่มกับครู','Wait for GPS on this path or check another section with staff.'):
+  live?t('ต้องแม่นยำ ±10 ม. หรือดีกว่า แนวเส้นประยังใช้นำทางไม่ได้','Accuracy must be ±10 m or better. Dashed lines are for survey only.'):
+  t('พิกัดอยู่บนเครื่อง ไม่เก็บประวัติ หยุดเมื่อสลับแอป','Location stays on this page. No log. Stops when hidden.'))
+ $('lock').hidden=!fix||arrived||!s.since&&!active
  $('lock').value=since===null?0:100*Math.min(1,(fix.time-since)/6000,samples/3)
  $('lock').ariaLabel=t('ความนิ่งของตำแหน่ง','Position stability')
- $('gpsStart').hidden=live;$('stop').hidden=!live
- txt('gpsStart',t('เปิด GPS ทดสอบ','Start GPS test'));txt('stop',t('หยุด GPS','Stop GPS'))
+ $('gpsStart').hidden=live;$('stop').hidden=!live;$('compass').hidden=!live
+ txt('gpsStart',quality==='off'?t('เปิด GPS ทดสอบ','Start GPS test'):t('ขอตำแหน่งอีกครั้ง','Retry GPS'));txt('stop',t('หยุด GPS','Stop GPS'))
+ bearingLabel()
  $('mark').hidden=!live||!!target||checked.has(near)
  $('mark').disabled=!ready
- txt('mark',t('ตรวจจุดที่ยืนอยู่','Check this spot'))
- $('begin').hidden=!live||!checked.size
+ txt('mark',t('ตรวจจุดที่ยืนอยู่','Check this spot')+(near?' · '+near.n:''))
+ $('begin').hidden=!live||!s.approved.size
  $('begin').disabled=!fix&&!target
- txt('begin',target?t('กลับไปสำรวจ','Survey more'):t('เริ่มที่จุดใกล้สุด','Nearest first'))
- $('arrive').hidden=!live||!target||arrived;$('arrive').disabled=!ready
+ txt('begin',s.reviewing?t('เริ่มที่จุดใกล้สุด','Nearest first'):t('หยุดภารกิจเพื่อตรวจทาง','Stop to survey'))
+ $('arrive').hidden=!live||!target||arrived;$('arrive').disabled=!ready||!route
  txt('arrive',t('ยืนยันว่าถึงแล้ว','Confirm arrival'))
- $('another').hidden=!live||!arrived;$('another').disabled=!s.choices().length
- txt('another',t('สุ่มจุดถัดไป','Random next'))
+ $('another').hidden=!live||!!target&&!arrived;$('another').disabled=!s.choices().length
+ txt('another',(arrived?'':'▣ ')+t('สุ่มจุดถัดไป','Random next'))
  $('unsafe').hidden=!target
  txt('unsafe',t('จุดนี้ใช้ไม่ได้ · ถอนจุด','Unsafe or inaccessible · Remove stop'))
- $('handoff').hidden=!target||arrived||!fix
+ $('handoff').hidden=!target||arrived||!fix||!!route
  if(!$('handoff').hidden)$('handoff').href=googlePlace(target,'walk')
  else $('handoff').removeAttribute('href')
- txt('handoff',t('ตรวจทางเดินด้วย Google Maps ↗','Check walk in Google Maps ↗'))
- txt('warning',arrived&&!s.choices().length?t('ต้องมีจุดตรวจแล้วอีกจุดที่ห่างออกไป กลับไปสำรวจเพื่อเพิ่มจุด','Check another distinct spot in survey mode to continue.'):safety()+(target?t(' เปิด Maps จะส่งเฉพาะจุดหมาย',' Maps receives only the destination.'):''))
- txt('legend',t('ส้ม = เขตโรงเรียน · ฟ้า = คุณ · ตัวเลข = จุดรอตรวจ · ✓ = ตรวจในรอบนี้ รีโหลดแล้วล้าง','Orange border = campus · Blue dot = you · Numbers need review · ✓ checked until reload.'))
+ txt('handoff',t('ตรวจทางใน Google Maps ↗ ส่งเฉพาะจุดหมาย','Open Google Maps ↗ Destination only'))
+ txt('warning',safety())
+ txt('staff',t('ตรวจจุดและเส้นทางกับครู','Check stops & paths with staff')+' · '+checked.size+'/'+anchors.length)
+ txt('rules',t('ยืนนิ่งตรงหมุดที่ตรวจแล้วกับครูทั้งสองปลายทาง รอ GPS คลาดเคลื่อน ≤10 ม. อย่างน้อย 6 วินาที กดยืนยันทีละหมุด แล้วตรวจทางทั้งช่วงก่อนเปิดนำทาง ปิดหน้านี้เพื่อล้างผล','At each endpoint checked with staff, stand still for at least 6 s with accuracy ≤10 m and mark it. Check the full section before enabling guidance. Closing the page clears checks.'))
+ for(const {leg,view,check} of controls){
+  const pair=leg.start[en?'en':'th']+' ↔ '+leg.stop[en?'en':'th']
+  view.hidden=!!target;view.textContent=t('ดูแนว · ','Inspect · ')+pair+' · '+metres(leg.length)
+  check.disabled=!s.approved.has(leg)&&(!s.canReview(leg)||!fix)
+  check.textContent=s.approved.has(leg)?t('ถอนทาง · ','Revoke · ')+pair:s.canReview(leg)?t('ตรวจทาง · ','Check · ')+pair:t('รอตรวจหมุด ','Check stops ')+leg.start.n+' + '+leg.stop.n
+ }
+ txt('legend',t('ฟ้า = คุณ · ส้ม = โดยประมาณ · ✓ = ตรวจในรอบนี้ เส้นประใช้สำรวจเท่านั้น','Blue = you · Amber = approximate · ✓ checked this session. Dashed lines are survey only.'))
  if(follow)frame()
  draw()
 }
@@ -178,11 +291,11 @@ function labels(){
  $('home').href='/?lang='+(en?'en':'th');$('practice').href='/relay/quest.html?lang='+(en?'en':'th')
  txt('lang',t('EN','ไทย'))
  for(const [id,th,eng] of [['plus','ขยาย','Zoom in'],['minus','ย่อ','Zoom out'],['follow','กลับมาตรงฉัน','Recenter'],['map','แผนที่โรงเรียน ใช้ลูกศรเลื่อน','Pan campus with arrows'],['info','วิธีสำรวจ','Survey instructions']])$(id).ariaLabel=t(th,eng)
- txt('listTitle',t('จุดสำรวจและสถานที่รอตรวจ','Survey references & pending places')+' · '+sites.length)
+ txt('listTitle',t('หมุดสำรวจ ','Survey pins ')+anchors.length+t(' · รายชื่ออ้างอิง ',' · References ')+(sites.length+extraSites.length))
  txt('practice',t('ฝึกเส้นทางบนจอโดยไม่ใช้ GPS →','Screen practice without GPS →'))
  $('places').replaceChildren(...anchors.map(a=>{
   const li=document.createElement('li')
-  li.textContent=a[en?'en':'th']+(s.checked.has(a)?' ✓':'')
+  li.value=a.n;li.textContent=a[en?'en':'th']+(s.checked.has(a)?' ✓':'')
   if(s.checked.has(a)){
    const remove=document.createElement('button')
    remove.textContent=t('ถอนจุด','Remove')
@@ -192,55 +305,71 @@ function labels(){
   }
   return li
  }))
+ txt('indoor',t('ในอาคาร · ไม่มีหมุดหรือเส้นทาง · ','Indoor references only · ')+extraSites.map(a=>a[en?'en':'th']).join(', '))
  txt('unmapped',t('ยังไม่ปักหมุด · ','Unpinned · ')+sites.filter(a=>!a.node).map(a=>a[en?'en':'th']).join(', '))
  paint()
 }
 function stop(reason){
- ++epoch
+ direction.stop();++epoch
  if(watch!==null)navigator.geolocation.clearWatch(watch)
  watch=null;accuracy=null;clearInterval(timer);release()
  s.clear(reason);recenter();paint()
  if($('dialog').open)$('dialog').close()
 }
 function start(){
- if(!window.isSecureContext||!navigator.geolocation)return stop('unavailable')
- const token=++epoch
- s.clear('waiting')
+ if(watch!==null||document.hidden)return
+ if(!window.isSecureContext)return stop('insecure')
+ const policy=document.permissionsPolicy||document.featurePolicy
+ if(policy?.allowsFeature?.('geolocation')===false)return stop('blocked')
+ if(!navigator.geolocation)return stop('unavailable')
+ const token=++epoch;let lastFix=0,lastSeen=-Infinity
+ inspect=null;s.clear('waiting')
  function found(pos){
   if(token!==epoch||document.hidden)return
-  const first=!s.fix
+  // An old one-shot callback must not displace a newer watch sample.
+  const shown=s.fix||s.preview
+  if(pos.timestamp<=lastSeen&&Date.now()-lastSeen<=8000)return
+  if(Number.isFinite(pos.timestamp)&&pos.timestamp<=Date.now()+1000)lastSeen=pos.timestamp
+  if(!shown)inspect=null
+  const first=!shown;lastFix=Date.now()
   accuracy=pos.coords.accuracy;s.update(pos)
-  if(!s.fix||first&&follow){follow=true;autoFrame=true}
+  if(first||!(s.fix||s.preview)){follow=true;autoFrame=true}
   paint()
  }
  try{
-  watch=navigator.geolocation.watchPosition(found,e=>{
-   if(token===epoch)stop(e.code===1?'denied':e.code===3?'stale':'unavailable')
+  const id=navigator.geolocation.watchPosition(found,e=>{
+   if(token!==epoch)return
+   if(e.code===1)return stop('denied')
+   s.clear(e.code===3?'stale':'unavailable');accuracy=null;recenter();paint()
   },{maximumAge:0,enableHighAccuracy:true,timeout:20000})
-  let pending=false,last=Date.now()
+  if(token!==epoch){navigator.geolocation.clearWatch(id);return}
+  watch=id
+  let pending=false,last=Date.now();lastFix=last
   timer=setInterval(()=>{
    if(token!==epoch||document.hidden)return
+   if(!s.fix&&!s.preview&&Date.now()-lastFix>=25000&&s.quality==='waiting'){s.clear('stale');paint()}
+   if(s.preview&&Date.now()-s.preview.time>8000){s.clear('stale');accuracy=null;recenter();paint()}
    if(s.fix&&!s.fresh(Date.now())){accuracy=null;recenter();paint()}
    // Some devices only emit watch updates when moving.
-   if(!pending&&Date.now()-last>=3500&&(!s.fix||Date.now()-s.fix.time>=3000)){
+   if(navigator.geolocation.getCurrentPosition&&!pending&&Date.now()-last>=3500&&(!s.fix||Date.now()-s.fix.time>=3000)){
     last=Date.now();pending=true
-    navigator.geolocation.getCurrentPosition(p=>{pending=false;found(p)},e=>{
+    try{navigator.geolocation.getCurrentPosition(p=>{pending=false;found(p)},e=>{
      pending=false
      if(token===epoch&&e.code===1)stop('denied')
-    },{maximumAge:0,enableHighAccuracy:true,timeout:6000})
+    },{maximumAge:0,enableHighAccuracy:true,timeout:6000})}catch{pending=false}
    }
   },1000)
   paint()
  }catch{stop('unavailable')}
 }
-$('info').onclick=()=>modal('Move Quest',t('1. เฉพาะเจ้าของ ให้ครูตรวจทางเท้าหน้างาน\n2. หยุดในจุดที่ได้รับอนุญาต เปิด GPS และตรวจอย่างน้อยสองจุด\n3. เริ่มจากจุดใกล้สุด ยืนยันเมื่อถึงก่อนสุ่มต่อ\n4. หยุด GPS เมื่อจบ ปิดหน้าเพื่อล้างจุดที่ตรวจ','1. Check the footway with school staff.\n2. Stop at permitted spots and check at least two by GPS.\n3. Start at the nearest. Confirm arrival before a random next stop.\n4. Stop GPS, then close this page to clear the checklist.'),t('ปิด','Close'))
+$('info').onclick=()=>modal('Move Quest',t('1. เฉพาะเจ้าของ ให้ครูตรวจทางเท้าหน้างาน\n2. เปิด GPS ตรวจสองปลายทางและยืนยันทางทั้งช่วงกับครู\n3. เริ่มจากจุดใกล้สุด ยืนยันเมื่อถึงก่อนสุ่มต่อ\n4. หยุด GPS เมื่อจบ ปิดหน้าเพื่อล้างจุดที่ตรวจ','1. Check the footway with school staff.\n2. Use GPS to check both stops and confirm the whole path with staff.\n3. Start at the nearest. Confirm arrival before a random next stop.\n4. Stop GPS, then close this page to clear the checklist.'),t('ปิด','Close'))
 $('gpsStart').onclick=()=>modal(t('เปิด GPS ตอนนี้ไหม','Start GPS?'),safety()+t(' ตำแหน่งอยู่ในหน้านี้เท่านั้น หยุดได้ทุกเมื่อ',' Precise location stays here. Stop any time.'),t('ขอตำแหน่ง','Request location'),start)
 $('mark').onclick=()=>{
  const a=s.near
  if(!a||!s.ready)return
  modal(a[en?'en':'th'],t('ยืนยันเฉพาะเมื่อคุณและครูตรวจหน้างานแล้วว่าตรงกับสถานที่ เป็นทางเท้าที่เข้าถึงได้ หยุดยืนได้อย่างปลอดภัย และได้รับอนุญาต','Only confirm if you and staff verified the landmark, pedestrian access, permission and safe stopping space here in person.'),t('ตรวจร่วมกับครูแล้ว','Checked with staff'),()=>{s.verify(a);labels()})
 }
-$('begin').onclick=()=>{if(s.target)s.survey();else s.start();recenter();paint()}
+$('begin').onclick=()=>{if(s.reviewing)s.start();else s.survey();recenter();paint()}
 function withdraw(a){
  if(!a||!s.checked.has(a))return
  modal(a[en?'en':'th'],t('หยุดเดินและกลับไปจุดปลอดภัยกับครู ถอนจุดนี้ออกจากรายชื่อที่ใช้สุ่มในรอบนี้ได้ทันที','Stop and return to safety with staff. Remove this spot from this session’s checked list.'),t('ถอนจุดนี้','Remove stop'),()=>{
@@ -249,7 +378,7 @@ function withdraw(a){
 }
 $('unsafe').onclick=()=>withdraw(s.target)
 $('arrive').onclick=()=>{s.confirm();paint()}
-$('another').onclick=()=>{s.next();recenter();paint()}
+$('another').onclick=()=>{if(s.next())$('map').scrollIntoView?.({block:'center'});recenter();paint()}
 $('stop').onclick=()=>stop('off')
 $('lang').onclick=()=>{en=!en;labels()}
 addEventListener('pagehide',()=>stop('paused'))

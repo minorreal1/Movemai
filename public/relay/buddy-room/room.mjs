@@ -59,7 +59,7 @@ function save(next){
  render();return true;
 }
 loadWallet();
-function say(th,eng){text('toast',tr(th,eng));$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
+function say(th,eng=th){text('toast',tr(th,eng));$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
 let toastTimer=0;
 function avatar(b){
  return portrait(b.id,profile(b.id));
@@ -166,6 +166,7 @@ function renderCare(c){
  });
 }
 function render(){
+ for(const pet of [$('petbox'),$('estateBuddy')])delete pet.dataset.response
  const c=current(),r=lvl(c.level),next=lvl(c.level+1),b=buddyBy(state.buddy),it=itemBy(state.equipped);
  document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('home',tr('หน้าหลัก','Home'));text('lang',en?'ไทย':'EN');text('balance',issue?tr('ดูไม่ได้','N/A'):balanceLabel(c.balance));text('demoLabel',trial?tr('ทดสอบ','TEST'):tr('ฝึกซ้อม','Practice'));switchControl(tr,$('slotLabel'),$('slotSwitch'));text('roomLvl',tr('บ้าน Lv. ','Home Lv. ')+String(c.level).padStart(2,'0'));text('roomName',name(r));text('yourBuddy',tr('คู่หูของคุณ','Your companion'));text('buddyName',name(b));text('switchBuddy',tr('เลือกคู่หู','Pick buddy'));$('stage').dataset.level=String(Math.min(c.level,4));$('petbox').dataset.buddy=b.id;$('petbox').dataset.type='illustration';$('petArt').innerHTML=avatar(b);$('gearArt').innerHTML=wearing(state).map(i=>gear(itemBy(i),true)).join('');text('buddyStyle',tr('คู่หูมีชีวิต','Animated buddy'));text('equippedLabel',it?wearing(state).map(i=>name(itemBy(i))).join(' · '):tr('ตัวเริ่มต้น','Starter outfit'));renderEstate(c);
  const bp=buddyProgress(state);$('buddyGrowth').innerHTML='<div><strong>'+esc(name(b))+'</strong><b>LV. '+bp.level+'</b></div><progress aria-label="Buddy XP" value="'+bp.progress+'" max="30"></progress><small>'+tr('รอบที่ได้รางวัลให้ +10 XP','Rewarded rounds give +10 XP')+' · '+bp.progress+'/30 XP</small>';
@@ -224,8 +225,18 @@ $('upgrade').onclick=()=>{
    }
  },preview,need<=0)
 };
+// The portrait and clothes move together. No timers or transforms on the 3D canvas.
+let responseTimer
+function respond(pet,action){
+ if(pet.hidden)return
+ clearTimeout(responseTimer)
+ pet.dataset.response=action
+ responseTimer=setTimeout(()=>delete pet.dataset.response,1200)
+}
 for(const pet of [$('estateBuddy'),$('petbox')])pet.onclick=()=>{
- if(pet.querySelector('.hearts'))return; viewer?.greet('play');
+ if(pet.querySelector('.hearts'))return
+ respond(pet,'greet')
+ say(...reactions[profile(state.buddy).mood])
  const hearts=document.createElement('span');
  hearts.className='hearts'; hearts.ariaHidden='true';hearts.textContent=['✦','♥','☁'][profile(state.buddy).mood];
  pet.append(hearts);setTimeout(()=>hearts.remove(),1050);
@@ -374,9 +385,16 @@ async function refreshModel(style,stage){
  const fallback=()=>{
   if(ticket!==revision)return
   finishFitting();viewer=null;ready=false
-  display(false,tr('3D ไม่พร้อม ใช้ภาพคู่หูได้ครบทุกกิจกรรม','3D unavailable. All care actions still work.'))
-  if(!style.coat&&!style.iris&&!style.gaze&&!style.charm&&!wearing(state).length)$('petArt').innerHTML=photo(id)
-  else $('petArt').innerHTML=avatar(buddyBy(id))
+  display(false,tr('3D ไม่พร้อม · แตะภาพเพื่อลูบหัว ดูแลได้ครบทุกกิจกรรม','3D unavailable · Tap to pet. All care actions still work.'))
+  if(!style.coat&&!style.iris&&!style.gaze&&!style.charm&&!wearing(state).length){
+   const art=$('petArt')
+   if(art.querySelector('img'))return
+   art.innerHTML=photo(id)
+   const image=art.querySelector('img')
+   image.onerror=()=>{
+    if(art.contains(image))art.innerHTML=avatar(buddyBy(id))
+   }
+  }else $('petArt').innerHTML=avatar(buddyBy(id))
  }
  const show=()=>{if(ticket===revision){ready=true;display(true,tr('แตะเพื่อลูบหัว · ลากหรือกดลูกศรเพื่อหมุน','Tap to pet · drag or use arrows to turn'))}}
  if(!starter||!inRoom||mode==='art'){
@@ -440,9 +458,14 @@ for(const action of ACTIONS)$(action).onclick=()=>{
  const fx=document.createElement('span')
  fx.className='buddyFx';fx.ariaHidden='true'
  fx.textContent=({feed:'♥',bath:'✧',play:'★',rest:'z Z'})[action]
- $(view==='estate'?'estateScene':'stage').append(fx);setTimeout(()=>fx.remove(),1600)
- const task=tasks(state.buddy)[ACTIONS.indexOf(action)]
- say(task[0]+' สำเร็จ'+(earned?' · เติบโต +1':''),task[1]+' complete'+(earned?' · Growth +1':''))
+ const scene=$(view==='estate'?'estateScene':'stage')
+ scene.querySelector('.buddyFx')?.remove()
+ scene.append(fx);setTimeout(()=>fx.remove(),1600)
+ respond($(view==='estate'?'estateBuddy':'petbox'),action)
+ const list=tasks(state.buddy),i=ACTIONS.indexOf(action),other=i%2?i-1:i+1
+ const paired=next[ACTIONS[other]]===next[action]
+ const note=earned?tr('เติบโต +1','Growth +1'):paired?tr('ครบคู่แล้ว','Pair complete'):tr('ต่อไป ','Next ')+label(list[other])
+ say(label(list[i])+' ✓ · '+note)
 }
 
 render()
