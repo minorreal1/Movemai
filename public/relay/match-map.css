@@ -54,3 +54,10 @@ body .venue-preview #view-venue{background:#fffaf0;color:#362746}
 body .venue-preview #visit{background:#ffd465;color:#201833}
 body .foot .attribution{text-decoration:underline;text-underline-offset:2px;color:#372448}
 @media(max-width:360px){body .venue-preview button.act{font-size:13px}}
+#together>[data-session=new-party]{width:100%;margin-bottom:10px}
+#dlg .seat-plan{margin:12px 0;padding:12px;border-radius:15px;background:#292549;color:#fff6df;text-align:center}
+#dlg .seat-plan b{color:#ffd465}
+#dlg .seat-plan small{display:block;color:#e6def4;font-size:14px}
+#dlg .seat-row{display:grid;grid-template-columns:46px 1fr 46px;gap:6px;align-items:center;margin-block:8px}
+#dlg .seat-row .act{background:#ffd465;color:#211b42;border:0;font:bold 24px/1 system-ui}
+#dlg .seat-row .act:disabled{background:#4a4266;color:#c5bbd7;cursor:default}

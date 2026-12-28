@@ -33,7 +33,6 @@ export class Trail extends Survey{
   this.example=this.target?null:graph.from(hit,all)[0]??null
   return this.target||nearest(p,anchors)
  }
- resetDwell(){this.ready=false;this.since=null;this.samples=0}
  canDwell(p){
   if(this.target)return !!this.route&&this.route.length+p.a<=18
   // When two nearby landmarks are plausible the owner must wait for a better fix.

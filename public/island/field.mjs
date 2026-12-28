@@ -50,7 +50,7 @@ function render(){
  root.lang=lang;$('lang').ariaLabel=t('เปลี่ยนเป็นภาษาอังกฤษ','Switch to Thai');root.classList.toggle('calm',get('mm-calm')==='yes');put(L,lang)
  const s=state(),p=buddyProgress(s);
  for(const el of document.querySelectorAll('[data-th]'))el.textContent=el.dataset[lang];
- for(const el of document.querySelectorAll('[data-route]')){const u=new URL(el.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);el.href=u.pathname+u.search;}
+ for(const el of document.querySelectorAll('[data-route]')){const u=new URL(el.getAttribute('href'),location.origin);u.searchParams.set('lang',lang);el.href=u.pathname+u.search+u.hash;}
  $('avatar').src=$('pet').src=buddyArt(id);$('petname').textContent=name(id);$('lv').textContent='Lv. '+p.level;$('xp').value=p.progress; $('buddyLevel').textContent=name(id)+' · Lv. '+p.level; $('buddyXp').textContent=p.progress+' / '+p.max+' XP'
  refreshMission()
  const caption=$('wallet').querySelector('small')

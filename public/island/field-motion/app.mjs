@@ -1,3 +1,5 @@
+import {meter} from '../../relay/day/journal.mjs'
+const journalClock=typeof meter==='function'?meter('camera'):null
 import {framingFor,missingPair,trackFrame,badge} from './framing.mjs'
 import {gameStage} from './stage.mjs'
 import {beginRound,finishRound,offer,receipt,goal} from '../../relay/practice.mjs'
@@ -22,6 +24,7 @@ const $=s=>document.querySelector(s),th=language!=='en',t=(e,h)=>th?h:e;document
  location.search='?lang='+t('th','en')
 };
 if(rewards)$('#summary strong').textContent=t('ROUND CLEAR','ผ่านแล้ว!')
+if($('#journalBack'))$('#journalBack').href='/relay/day/index.html?lang='+t('en','th')+'#journal'
 $('#intro').textContent=t('6 games · 8 moves · Camera or touch practice','6 เกม รอบละ 8 ท่า เล่นด้วยกล้องหรือฝึกแตะ')+' · '+offer(!th);
 $('#privacy').textContent=t('Clear space, move comfortably, stop if pain or dizziness occurs. Camera frames stay on this device. No microphone, uploads or recordings. Practice only.','เว้นพื้นที่ให้โล่ง ขยับเท่าที่สบาย หยุดเมื่อปวดหรือเวียนหัว ภาพกล้องอยู่ในเครื่อง ไม่ใช้ไมค์ ไม่ส่งหรือบันทึกวิดีโอ เป็นการฝึกเท่านั้น');
 $("#home").href="/?lang="+t("en","th"); $("#legacy").textContent=t("Classic arcade practice (previous games)","เกมฝึกเล่นแบบเดิม"); $("#legacy").href="/relay/arcade/index.html?lang="+t("en","th");
@@ -180,7 +183,7 @@ function report(now){
  metrics.hidden=false
  metrics.textContent=(id==='orbit'?'HAND 21':'POSE 33')+' · '+hz+' Hz · p95 '+p95+' ms · '+t('busy skips ','ข้าม ')+skipped+' · '+t('stale ','ช้า ')+stale
 }
-function stop(){stage.leave();lesson.hidden=true;delete $('#label').dataset.phase;cancelAnimationFrame(animation);difficulty.hidden=true;++epoch;mode='off';clearInterval(watchdog);if(videoCallback!=null)video.cancelVideoFrameCallback?.(videoCallback);videoCallback=null;canvas.style.pointerEvents='none';cancelAnimationFrame(raf);worker?.terminate();worker=null;stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;video.hidden=true;pose=null;ctx.clearRect(0,0,640,480);}
+function stop(){journalClock?.stop();stage.leave();lesson.hidden=true;delete $('#label').dataset.phase;cancelAnimationFrame(animation);difficulty.hidden=true;++epoch;mode='off';clearInterval(watchdog);if(videoCallback!=null)video.cancelVideoFrameCallback?.(videoCallback);videoCallback=null;canvas.style.pointerEvents='none';cancelAnimationFrame(raf);worker?.terminate();worker=null;stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;video.hidden=true;pose=null;ctx.clearRect(0,0,640,480);}
 function action(label,cb,primary=false){let b=document.createElement('button');b.textContent=label;b.onclick=cb;if(primary)b.className='primary';$('#actions').append(b);}
 const sets=setProgress(()=>sessionStorage)
 let following=false
@@ -480,6 +483,7 @@ async function camera(resume=false){
     const result=trackFrame(round,pose,m.time,lastFrame,lastVisible)
     const usable=!['tracking','distance','posture'].includes(result.status)&&
      (result.status!=='calibrate'||result.calibration>0)
+    journalClock?.frame(m.time,usable&&!slow&&result.status!=='calibrate')
     stats.record(m.time,lastFrame,usable)
     if(lastFrame-lastStats>=600){report(lastFrame);lastStats=lastFrame}
     if(usable)lastVisible=lastFrame
@@ -502,7 +506,7 @@ async function camera(resume=false){
   source.getVideoTracks().forEach(x=>x.onended=()=>{if(epoch===token)fail()})
   $('#actions').replaceChildren()
   action(t('Pause','พัก'),pause)
-  action(t('Recenter','ตั้งท่าใหม่'),()=>{round.recenter();pose=null;show(round.view());draw()})
+  action(t('Recenter','ตั้งท่าใหม่'),()=>{journalClock?.stop();round.recenter();pose=null;show(round.view());draw()})
   end();show(round.view())
   watchdog=setInterval(()=>{
    if(epoch!==token)return

@@ -50,7 +50,8 @@ export function edgeDistance(p){
 export const nearest=(p,list)=>[...list].reduce((a,b)=>!a||distance(p,b)<distance(p,a)?b:a,null)
 export class Survey {
  constructor(){this.checked=new Set();this.completed=0;this.target=null;this.arrived=false;this.clear('off')}
- clear(reason){this.preview=this.fix=this.near=this.range=this.since=null;this.samples=0;this.ready=false;return this.quality=reason}
+ resetDwell(){this.dwellOrigin=this.since=null;this.samples=0;this.ready=false}
+ clear(reason){this.preview=this.fix=this.near=this.range=null;this.resetDwell();return this.quality=reason}
  locate(p){return this.target||nearest(p,anchors)}
  canDwell(){return true}
  update(position,now=Date.now()){
@@ -73,8 +74,13 @@ export class Survey {
   }
   const a=this.locate(p),r=distance(p,a)
   const stopped=this.canDwell(p)&&(speed==null||Number.isFinite(speed)&&speed>=0&&speed<1)
-  if(!stopped||a!==this.near||r+p.a>18){this.since=null;this.samples=0}
-  if(stopped&&r+p.a<=18){this.since??=p.time;this.samples++}
+  // Some browsers omit speed or report zero while walking. Compare with
+  // the first fix, so small consecutive steps cannot accumulate into a visit.
+  // Require overlapping uncertainty circles and under 6 m drift in a dwell.
+  const origin=this.dwellOrigin
+  const drift=origin?distance(origin,p):0
+  if(!stopped||a!==this.near||r+p.a>18||drift>=6||(origin&&drift>origin.a+p.a))this.resetDwell()
+  if(stopped&&r+p.a<=18){this.dwellOrigin??=p;this.since??=p.time;this.samples++}
   this.fix=p;this.near=a;this.range=r
   this.ready=this.samples>=3&&p.time-this.since>=6000
   return this.quality='ok'

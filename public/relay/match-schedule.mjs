@@ -14,6 +14,8 @@ function code(rows){
   do {invite=crypto.randomUUID().slice(0,8).toUpperCase()} while(rows.some(x=>x.code===invite))
   return invite
 }
+// Local headcount counts the host once. A code rehearsal occupies a separate seat.
+const occupied=x=>1+Number(x.joined===true)+(x.guests??0)
 export function clean(rows,venues){
   const result=[]
   if(!Array.isArray(rows)) return result
@@ -24,7 +26,8 @@ export function clean(rows,venues){
     const item={venue,sport,date,time,capacity,party,id}
     if(party)Object.assign(item,{
       code:typeof x.code==='string'&&/^[A-F0-9]{8}$/.test(x.code)&&!result.some(r=>r.code===x.code)?x.code:code(result),
-      joined:x.joined===true,locked:x.locked===true
+      joined:x.joined===true,locked:x.locked===true,
+      guests:Number.isInteger(x.guests)&&x.guests>=0&&occupied(x)<=capacity?x.guests:0
     })
     result.push(item)
   }
@@ -73,6 +76,7 @@ export function planner(venues,getStore=()=>localStorage){
       if(!target||target.locked){misses.push(now);return 'invalid'}
       misses=[]
       if(target.joined)return 'joined'
+      if(occupied(target)>=target.capacity)return 'full'
       target.joined=true
     }else if(action==='save'){
       if(!valid(input,venues))return 'invalid'
@@ -82,12 +86,20 @@ export function planner(venues,getStore=()=>localStorage){
       if(item){
         if(item.venue!==input.venue||item.party!==input.party)return 'invalid'
         const {sport,date,time,capacity}=input
+        if(item.party&&capacity<occupied(item))return 'occupied'
         Object.assign(item,{sport,date,time,capacity})
-      }else list.push({...input,id:crypto.randomUUID(),joined:false,locked:false,code:code(list)})
+      }else list.push({...input,id:crypto.randomUUID(),joined:false,locked:false,guests:0,code:code(list)})
     }else if(!item)return 'expired'
     else if(action==='delete')list.splice(list.indexOf(item),1)
     else if(!item.party)return 'invalid'
-    else if(action==='leave')item.joined=false
+    else if(action==='add-seat'){
+      if(item.locked)return 'closed'
+      if(occupied(item)>=item.capacity)return 'full'
+      item.guests++
+    }else if(action==='drop-seat'){
+      if(!item.guests)return 'empty'
+      item.guests--
+    }else if(action==='leave')item.joined=false
     else if(action==='rotate')item.code=code(list)
     else if(action==='lock')item.locked=!item.locked
     else return 'invalid'
@@ -96,5 +108,5 @@ export function planner(venues,getStore=()=>localStorage){
     if(!save()){rows=old;return 'stale'}
     return 'ok'
   }
-  return {snapshot,act,get temporary(){return temporary},get stale(){return stale}}
+  return {snapshot,act,occupied,get temporary(){return temporary},get stale(){return stale}}
 }

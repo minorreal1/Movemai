@@ -168,7 +168,7 @@ function partyBar(rows){
 }
 function createAtVenue(){
  const rows=filter()
- if(!rows.length)return
+ if(!rows.length)return showAgenda(tx('กลับแผนที่เพื่อล้างตัวกรองสนาม','Return to the map to clear venue filters.'))
  const openVenue=r=>{pick(r.id);form('party',r)}
  if(rows.length===1)return openVenue(rows[0])
  dialog('<h2 id="dialog-title">'+tx('เลือกสนามสำหรับปาร์ตี้','Choose a party venue')+'</h2><p>'+tx('เฉพาะสนามที่ตรงกับตัวกรอง · ทดลองในเครื่อง','Filtered venues · Local practice')+'</p><div id="venue-choices">'+rows.map(r=>'<button type="button" class="entry" data-place="'+escape(r.id)+'"><span><strong>'+escape(title(r))+'</strong><small>'+escape(r.sports.map(tag).join(' · '))+'</small></span><span aria-hidden="true">›</span></button>').join('')+'</div><button class="act" id="cancel">'+tx('ยกเลิก','Cancel')+'</button>')
@@ -243,11 +243,29 @@ function problem(key){
     stale:warning(),joined:tx('เข้าร่วมด้วยรหัสนี้แล้ว','Already joined with this code.'),
     duplicate:tx('มีนัดนี้แล้ว ลองเปลี่ยนเวลา','Already scheduled. Choose another time.'),
     limit:tx('ตารางเต็ม กรุณาลบรายการก่อนเพิ่ม','Schedule full. Remove a session first.'),
+    full:tx('กลุ่มเต็มแล้ว','Group full.'),
+    occupied:tx('ลดจำนวนคนในกลุ่มก่อนปรับขนาดนัด','Remove planned players before reducing capacity.'),
+    closed:tx('กลุ่มนี้ปิดรับแล้ว','Entry is closed.'),
+    empty:tx('ไม่มีเพื่อนในแผนให้ลดแล้ว','No more planned friends to remove.'),
     expired:tx('นัดนี้หมดเวลาแล้ว','This session has expired.')
   })[key]
 }
 function actionButton(action,label,id='',primary=false) {
   return '<button type="button" class="act'+(primary?' primary':'')+'" data-session="'+action+'" data-row="'+escape(id)+'">'+label+'</button>'
+}
+function headcount(x){
+  const total=schedule.occupied(x),left=x.capacity-total
+  return total+'/'+x.capacity+' · '+(x.locked?tx('ปิดรับ','Closed'):left?tx('เหลือ '+left+' ที่',left+' open'):tx('เต็มแล้ว','Full'))
+}
+function seatControls(x){
+  const full=schedule.occupied(x)>=x.capacity
+  const step=(key,label,sign,disabled)=>'<button type="button" class="act" data-session="'+key+'" data-row="'+escape(x.id)+'" aria-label="'+label+'" '+(disabled?'disabled':'')+'>'+sign+'</button>'
+  return '<section class="seat-plan" aria-label="Move Together"><b>Move Together</b><div class="seat-row">'+
+    step('drop-seat',tx('ลดเพื่อนหนึ่งคน','Remove one planned friend'),'−',!x.guests)+
+    '<strong role="status" aria-atomic="true">'+headcount(x)+'</strong>'+
+    step('add-seat',tx('เพิ่มเพื่อนหนึ่งคน','Add one planned friend'),'+',x.locked||full)+'</div>'+
+    '<span>'+tx('คุณ 1 · เพื่อนในแผน ','You 1 · Planned friends ')+x.guests+(x.joined?tx(' · ผู้ร่วมทดลอง 1',' · Practice guest 1'):'')+'</span>'+
+    '<small>'+tx('นับเฉพาะจำนวน ไม่เก็บชื่อ ไม่ส่งคำเชิญ','Counts only. No names or invites.')+'</small></section>'
 }
 function showAgenda(message=''){
   const rows=sessions()
@@ -257,15 +275,16 @@ function showAgenda(message=''){
     const overlaps=rows.some(y=>x.id!==y.id&&Math.abs(instant(x)-instant(y))<3600000)
     return section+'<div class="slot"><time>'+x.time+'</time><div><strong>'+escape(tag(x.sport))+'</strong> · '+(x.party?tx('ปาร์ตี้ทดลอง','Practice party'):tx('แผนส่วนตัว','Private plan'))+
       '<div>'+escape(title(r))+'</div>'+(overlaps?'<small class="conflict">'+tx('เวลาซ้อนกัน','Overlapping time')+'</small>':'')+
-      (x.party?'<div class="local-status">'+(x.locked?tx('ปิดรับ','Closed'):tx('ใช้รหัสเท่านั้น','Code only'))+' · '+(x.joined?tx('เข้าร่วมแล้ว','Guest joined'):tx('ยังไม่มีผู้ร่วม','No guest'))+'</div>':'')+
+      (x.party?'<div class="local-status">'+headcount(x)+(x.joined?tx(' · รวมผู้ร่วมทดลอง 1',' · Includes 1 practice guest'):'')+'</div>':'')+
       '<div class="actgrid">'+actionButton('venue',tx('ดูสนาม','Venue'),x.id)+actionButton('calendar',tx('ปฏิทิน .ics','Calendar .ics'),x.id)+
       actionButton('manage',x.party?tx('จัดการกลุ่ม','Host controls'):tx('แก้เวลา','Edit plan'),x.id,true)+
       (x.party&&x.joined?actionButton('leave',tx('ออกจากกลุ่ม','Leave'),x.id):'')+'</div></div></div>'
   }).join('')
-  dialog('<div class="agenda"><h2 id="dialog-title">'+tx('ตารางในเครื่อง','Local schedule')+'</h2><p>'+tx('นัดครั้งละ 1 ชั่วโมง · เวลาไทย · เก็บเฉพาะเครื่องนี้ ไม่ได้จองสนาม','1 hour each · Thailand time · Local only. No booking.')+'</p><p class="conflict">'+warning()+'</p>'+
+  dialog('<section class="agenda" id="together"><h2 id="dialog-title">Move Together</h2><strong>'+tx('ตารางในเครื่อง','Local schedule')+'</strong><p>'+tx('เลือกสนามและนับคนในกลุ่มโดยไม่เก็บชื่อ นัดละ 1 ชั่วโมงตามเวลาไทย ไม่ส่งคำเชิญหรือจองสนาม','Choose a venue and plan a group without names. One hour per session, Thailand time. No invitations or bookings.')+'</p><p class="conflict">'+warning()+'</p>'+
+    actionButton('new-party',tx('เลือกสนามเพื่อตั้งกลุ่ม','Choose a venue for a group'),'',true)+
     '<form id="guest"><label for="inv">'+tx('ใส่รหัสทดลอง 8 ตัวจากเบราว์เซอร์นี้เท่านั้น รหัส 12 ตัวใช้ตรวจในตารางส่วนตัว','Use an 8-character practice code from this browser. Check 12-character codes in the private schedule.')+'</label><div class="invite-line"><input id="inv" maxlength="8" autocomplete="off" autocapitalize="characters" required placeholder="8 '+tx('ตัวอักษร','characters')+'"><button class="act primary" type="submit">'+tx('เข้าร่วม','Join')+'</button></div></form><p role="status" id="schedule-state">'+escape(message)+'</p>'+
     (list||'<p>'+tx('เลือกสนามบนแผนที่แล้วสร้างนัดแรก','Pick a venue on the map to add your first session.')+'</p>')+
-    '<button class="act close-schedule" id="cancel">'+tx('กลับแผนที่','Back to map')+'</button></div>')
+    '<button class="act close-schedule" id="cancel">'+tx('กลับแผนที่','Back to map')+'</button></section>')
   $('guest').onsubmit=e=>{
     e.preventDefault()
     const result=schedule.act('join',null,$('inv').value)
@@ -277,11 +296,11 @@ function manage(x){
   const r=places.find(p=>p.id===x.venue)
   if(!x.party)return form('plan',r,x)
   dialog('<h2 id="dialog-title">'+tx('จัดการกลุ่มทดลอง','Practice host controls')+'</h2><strong>'+escape(title(r))+'</strong><p>'+escape(tag(x.sport))+' · '+x.date+' '+x.time+' · '+tx('เวลาไทย','ICT')+'</p>'+
-  '<div class="code-panel"><small>'+tx('รหัสทดลองเฉพาะเครื่องนี้','Practice code on this device')+'</small><strong>'+x.code+'</strong>'+tx('รหัสหมดอายุเมื่อถึงเวลานัด จำลองผู้จัดกับผู้เข้าร่วม 1 คน ไม่มีการส่งคำเชิญจริง','Expires at start time. Simulate one host and one guest. Nothing is sent.')+'</div>'+
-  '<p>'+tx('วางแผนไว้','Planned capacity')+' '+x.capacity+' · '+(x.joined?tx('ผู้ร่วมทดลอง 1 คน','1 practice guest'):tx('ยังไม่มีผู้ร่วมทดลอง','No practice guest'))+'</p>'+
+  seatControls(x)+'<div class="code-panel"><small>'+tx('รหัสทดลองเฉพาะเครื่องนี้','Practice code on this device')+'</small><strong>'+x.code+'</strong>'+tx('รหัสหมดอายุเมื่อถึงเวลานัด จำลองผู้จัดกับผู้เข้าร่วม 1 คน ไม่มีการส่งคำเชิญจริง','Expires at start time. Simulate one host and one guest. Nothing is sent.')+'</div>'+
   '<p role="status" id="schedule-state">'+warning()+'</p><div class="actgrid">'+
   actionButton('calendar',tx('ปฏิทิน .ics','Calendar .ics'),x.id)+
-  (!x.locked&&!x.joined?actionButton('try-guest',tx('ลองเป็นผู้ร่วม','Try as guest'),x.id):'')+
+  (!x.locked&&!x.joined&&schedule.occupied(x)<x.capacity?actionButton('try-guest',tx('ลองเป็นผู้ร่วม','Try as guest'),x.id):'')+
+  (x.joined?actionButton('leave',tx('นำผู้ร่วมทดลองออก','Remove practice guest'),x.id):'')+
   actionButton('lock',x.locked?tx('เปิดรับด้วยรหัส','Reopen by code'):tx('ปิดรับ','Close entry'),x.id)+actionButton('rotate',tx('สุ่มรหัสใหม่','New code'),x.id)+
   actionButton('edit',tx('แก้ไขนัด','Edit session'),x.id)+actionButton('delete',tx('ยกเลิกนัด','Cancel session'),x.id)+
   actionButton('agenda',tx('ตารางในเครื่อง','Local schedule'),x.id,true)+'<button class="act" id="cancel">'+tx('ปิด','Close')+'</button></div>')
@@ -289,7 +308,7 @@ function manage(x){
 function demoMarkup(r){
   const rows=sessions().filter(x=>x.venue===r.id)
   return '<p class="conflict">'+warning()+'</p>'+rows.map(x=>'<div class="demo-card"><strong>'+escape(tag(x.sport))+' · '+x.date+' '+x.time+'</strong><p>'+
-   (x.party?tx('ปาร์ตี้ทดลอง','Practice party'):tx('แผนส่วนตัว','Private plan'))+' · '+x.capacity+' '+tx('คน','planned')+
+   (x.party?headcount(x):tx('แผนส่วนตัว','Private plan')+' · '+x.capacity+' '+tx('คน','planned'))+
    (x.joined?' · '+tx('เข้าร่วมทดลองแล้ว','Guest joined'):'')+'</p><div class="actgrid">'+
    actionButton('manage',x.party?tx('จัดการกลุ่ม','Host controls'):tx('แก้แผนเล่น','Edit game plan'),x.id,true)+actionButton('calendar',tx('ปฏิทิน .ics','Calendar .ics'),x.id)+
    (x.joined?actionButton('leave',tx('ออกจากกลุ่ม','Leave'),x.id):'')+'</div></div>').join('')
@@ -321,11 +340,21 @@ document.addEventListener('click',e=>{
   const result=schedule.act(action,id)
   detail()
   if(result!=='ok')return showAgenda(problem(result))
-  if(['lock','rotate'].includes(action))return manage(sessions().find(s=>s.id===id))
+  if(['lock','rotate','add-seat','drop-seat'].includes(action)){
+    const updated=sessions().find(s=>s.id===id)
+    if(!updated)return showAgenda(problem('expired'))
+    manage(updated)
+    if(action.endsWith('-seat')){
+      const control=$('dlg-content').querySelector('[data-session="'+action+'"]:enabled')||$('dlg-content').querySelector('.seat-row button:enabled')
+      control?.focus()
+      D('schedule-state',[warning(),headcount(updated)].filter(Boolean).join(' · '))
+    }
+    return
+  }
   showAgenda(action==='leave'?tx('ออกจากกลุ่มแล้ว','Guest left.'):tx('ลบนัดแล้ว','Session removed.'))
 })
 
-function form(kind,r,own=null){const party=kind==='party',localDay=localStamp(Date.now()).slice(0,10),date=own?.date||localStamp(Date.now()+3600000).slice(0,10);dialog('<h2 id="dialog-title">'+(own?tx('แก้ไขนัด','Edit session'):kind==='party'?tx('สร้างปาร์ตี้ทดลอง','Create a practice party'):tx('วางแผนการเล่น','Plan your game'))+'</h2><p>'+escape(title(r))+'</p><p class="notice">'+(party?tx('ทดลองในเบราว์เซอร์นี้เท่านั้น ไม่มีผู้ร่วมจริง ไม่จองสนาม และไม่ซิงก์กับตารางส่วนตัว','Practice in this browser only. No real guests, bookings or private schedule sync.'):tx('เก็บแผนส่วนตัวหรือสร้างปาร์ตี้ทดลองบนเครื่องนี้เท่านั้น ไม่จองสนาม ไม่เชิญคนอื่น','Save a private plan or create a practice party on this device only. No reservations or invitations.'))+'</p><form id="draft-form"><label>'+tx('กีฬา','Sport')+'<select id="draftSport">'+r.sports.map(s=>'<option value="'+escape(s)+'">'+escape(tag(s))+'</option>').join('')+'</select></label><label>'+tx('วันที่ (เวลาไทย)','Date (Thailand time)')+'<input type="date" id="draftDate" required min="'+escape(localDay)+'" value="'+escape(date)+'"></label><label>'+tx('เวลา','Time')+'<input type="time" id="draftTime" required value="'+escape(own?.time||localStamp(Date.now()+3600000).slice(11))+'"></label><label>'+tx('จำนวนผู้เล่นที่วางแผน','Planned player count')+'<input type="number" id="draftCapacity" min="2" max="20" required value="'+(own?.capacity||4)+'"></label><p id="draft-err" role="alert" class="notice"></p><div class="actgrid">'+(!party&&!own?'<button class="act primary" type="submit" value="create-party">'+tx('สร้างปาร์ตี้ทดลอง','Create practice party')+'</button>':'')+'<button class="act '+(party||own?'primary':'')+'" type="submit">'+(own?tx('บันทึก','Save changes'):party?tx('สร้างรายการทดลอง','Create practice party'):tx('เก็บแผนส่วนตัว','Save private plan'))+'</button><button class="act" type="button" id="cancel">'+tx('ยกเลิก','Cancel')+'</button></div>'+(own?'<button type="button" class="act" id="discard">'+tx('ลบนัด','Delete session')+'</button>':'')+'</form>');$('draftSport').value=own?.sport||(r.sports.includes(sport)?sport:r.sports[0]);$('draft-form').onsubmit=e=>{e.preventDefault();const x={venue:r.id,sport:$('draftSport').value,date:$('draftDate').value,time:$('draftTime').value,capacity:Number($('draftCapacity').value)};if(!valid(x,[r])){D('draft-err',tx('เลือกกีฬา เวลาในอนาคต และจำนวน 2–20 คน','Choose a sport, future time and 2–20 players.'));return}const createGroup=party||(!own&&e.submitter?.value==='create-party');const result=schedule.act('save',own?.id,{...x,party:createGroup})
+function form(kind,r,own=null){const party=kind==='party',localDay=localStamp(Date.now()).slice(0,10),date=own?.date||localStamp(Date.now()+3600000).slice(0,10);dialog('<h2 id="dialog-title">'+(own?tx('แก้ไขนัด','Edit session'):kind==='party'?tx('สร้างปาร์ตี้ทดลอง','Create a practice party'):tx('วางแผนการเล่น','Plan your game'))+'</h2><p>'+escape(title(r))+'</p><p class="notice">'+(party?tx('ทดลองในเบราว์เซอร์นี้เท่านั้น ไม่มีผู้ร่วมจริง ไม่จองสนาม และไม่ซิงก์กับตารางส่วนตัว','Practice in this browser only. No real guests, bookings or private schedule sync.'):tx('เก็บแผนส่วนตัวหรือสร้างปาร์ตี้ทดลองบนเครื่องนี้เท่านั้น ไม่จองสนาม ไม่เชิญคนอื่น','Save a private plan or create a practice party on this device only. No reservations or invitations.'))+'</p><form id="draft-form"><label>'+tx('กีฬา','Sport')+'<select id="draftSport">'+r.sports.map(s=>'<option value="'+escape(s)+'">'+escape(tag(s))+'</option>').join('')+'</select></label><label>'+tx('วันที่ (เวลาไทย)','Date (Thailand time)')+'<input type="date" id="draftDate" required min="'+escape(localDay)+'" value="'+escape(date)+'"></label><label>'+tx('เวลา','Time')+'<input type="time" id="draftTime" required value="'+escape(own?.time||localStamp(Date.now()+3600000).slice(11))+'"></label><label>'+tx('จำนวนผู้เล่นรวมคุณ','Players including you')+'<input type="number" id="draftCapacity" min="2" max="20" required value="'+(own?.capacity||4)+'"></label><p id="draft-err" role="alert" class="notice"></p><div class="actgrid">'+(!party&&!own?'<button class="act primary" type="submit" value="create-party">'+tx('สร้างปาร์ตี้ทดลอง','Create practice party')+'</button>':'')+'<button class="act '+(party||own?'primary':'')+'" type="submit">'+(own?tx('บันทึก','Save changes'):party?tx('สร้างรายการทดลอง','Create practice party'):tx('เก็บแผนส่วนตัว','Save private plan'))+'</button><button class="act" type="button" id="cancel">'+tx('ยกเลิก','Cancel')+'</button></div>'+(own?'<button type="button" class="act" id="discard">'+tx('ลบนัด','Delete session')+'</button>':'')+'</form>');$('draftSport').value=own?.sport||(r.sports.includes(sport)?sport:r.sports[0]);$('draft-form').onsubmit=e=>{e.preventDefault();const x={venue:r.id,sport:$('draftSport').value,date:$('draftDate').value,time:$('draftTime').value,capacity:Number($('draftCapacity').value)};if(!valid(x,[r])){D('draft-err',tx('เลือกกีฬา เวลาในอนาคต และจำนวน 2–20 คน','Choose a sport, future time and 2–20 players.'));return}const createGroup=party||(!own&&e.submitter?.value==='create-party');const result=schedule.act('save',own?.id,{...x,party:createGroup})
 if(result!=='ok'){D('draft-err',problem(result));return}
 detail()
 if(createGroup)manage(sessions().find(y=>y.venue===r.id&&y.sport===x.sport&&y.party&&instant(x)===instant(y)))
@@ -336,4 +365,4 @@ const key=schedule.act('delete',own.id)
 detail();showAgenda(problem(key)||tx('ลบนัดแล้ว','Session removed.'))
 }}
 async function share(r){const url=publicVenueLink(r);dialog('<h2 id="dialog-title">'+tx('แชร์สนามสาธารณะ','Share public venue')+'</h2><p>'+tx('แชร์เฉพาะลิงก์สนาม ไม่มีเวลาแผนเล่น ข้อมูลติดต่อ หรือตำแหน่งของคุณ','This shares only the venue link, not a game date, contact information or your location.')+'</p><label>'+tx('ลิงก์สนาม','Venue link')+'<input id="share-url" type="url" readonly value="'+escape(url)+'"></label><div class="actgrid"><button id="copy-link" class="act primary">'+tx('คัดลอกลิงก์','Copy link')+'</button><button id="cancel" class="act">'+tx('ปิด','Close')+'</button></div><p id="share-status" role="status"></p>');$('copy-link').onclick=async()=>{try{await navigator.clipboard.writeText(url);D('share-status',tx('คัดลอกแล้ว','Copied'))}catch{$('share-url').select();D('share-status',tx('แตะค้างเพื่อคัดลอกลิงก์','Select and copy the link manually'))}}}
-$('map-toggle').onclick=()=>{if(mapEnabled){mapEnabled=false;drawMap()}else showMapConsent()};$('search').oninput=applyFilter;$('clear').onclick=()=>{$('search').value='';applyFilter();$('search').focus()};$('lang').onclick=()=>{en=!en;labels();drawMap();detail()};$('resetMap').onclick=reset;$('zoomIn').onclick=()=>{if(z<16){z++;drawMap()}};$('zoomOut').onclick=()=>{if(z>12){z--;drawMap()}};window.addEventListener('resize',()=>{drawMap()});window.addEventListener('pagehide',()=>{mapEnabled=false;mapFailed=false;layer.clear();});window.addEventListener('pageshow',()=>{labels();drawMap();detail()});labels();fetch('/relay/venues.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>{if(!Array.isArray(v)||!v.length)throw Error();places=v;schedule=planner(places);labels();reset();detail();if(requestedVenue&&places.some(r=>r.id===requestedVenue))pick(requestedVenue)}).catch(()=>{D('count',tx('โหลดรายชื่อสนามไม่ได้','Could not load venues'));unavailableList=true;toggleSheet(true);detail()});</script><script type="module" src="/relay/scorebar.mjs"></script></body></html>
+$('map-toggle').onclick=()=>{if(mapEnabled){mapEnabled=false;drawMap()}else showMapConsent()};$('search').oninput=applyFilter;$('clear').onclick=()=>{$('search').value='';applyFilter();$('search').focus()};$('lang').onclick=()=>{en=!en;labels();drawMap();detail()};$('resetMap').onclick=reset;$('zoomIn').onclick=()=>{if(z<16){z++;drawMap()}};$('zoomOut').onclick=()=>{if(z>12){z--;drawMap()}};window.addEventListener('resize',()=>{drawMap()});window.addEventListener('pagehide',()=>{mapEnabled=false;mapFailed=false;layer.clear();});window.addEventListener('pageshow',()=>{labels();drawMap();detail()});labels();fetch('/relay/venues.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>{if(!Array.isArray(v)||!v.length)throw Error();places=v;schedule=planner(places);labels();reset();detail();if(requestedVenue&&places.some(r=>r.id===requestedVenue))pick(requestedVenue);if(location.hash==='#together')showAgenda()}).catch(()=>{D('count',tx('โหลดรายชื่อสนามไม่ได้','Could not load venues'));unavailableList=true;toggleSheet(true);detail()});</script><script type="module" src="/relay/scorebar.mjs"></script></body></html>

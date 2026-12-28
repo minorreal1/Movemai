@@ -1,0 +1,55 @@
+<!doctype html><html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer"><title>Daily Move · MoveMAI</title>
+<link rel="stylesheet" href="/relay/afterclass.css"><link rel="stylesheet" href="/relay/day/day.css"><script src="/island/theme.js"></script><script type="module" src="/relay/day/day.mjs"></script></head>
+<body>
+<header><a id="home" href="/">‹ MoveMAI</a><a id="jump" href="#journal">Move Journal ↓</a><button id="language">EN</button></header>
+<main>
+<section class="hero"><div>
+<p id="stamp"></p><h1>Daily <em>Move</em></h1>
+<p id="lead"></p></div>
+<svg viewBox="0 0 108 90" role="presentation" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#fe965d" d="M16 79h72v5H16zM8 84h87v3H8z"/>
+<path fill="#312646" d="M52 1h18v4h3v8h-7v5h11v4h6v-6h6v3h4v5h4v5h-6v5h-3v8h4v20h-4v8h-6v6h-8v5H45v-5h-9v-6h-5v-8h-4V42h4v-9h5v-7h9v-5h10v-8h-7V5h4z"/>
+<path fill="#fd7468" d="M52 5h17v5H52zM86 21h4v4h3v3h-5v-3h-2z"/>
+<path fill="#febf47" d="M58 13h5v8h-5zM46 24h25v4h8v6h5v10h4v15h-4v8h-6v6h-7v4H47v-4h-9v-6h-4v-8h-4V44h4V34h5v-6h7z"/>
+<path fill="#fff8d4" d="M48 29h22v4h7v6h4v8h3v10h-4v8h-6v4h-6v3H49v-3h-6v-5h-5V54h-3v-8h3v-8h5v-5h5z"/>
+<path fill="#2b2144" d="M57 31h4v5h-4zM57 65h4v5h-4zM39 48h4v4h-4zM75 48h4v4h-4zM55 46h8v8h-8zM42 40h4v3h5v3h5v4h-7v-3h-5v-3h-2z"/>
+<path fill="#e45642" d="M61 45h4v-4h4v-5h4v7h-4v4h-4v4h-4z"/>
+<path fill="#fff5d5" d="M3 28h23v3H3zM11 35h13v3H11zM11 55h10v3H11zM38 7h4v12h-4zM34 11h12v4H34zM98 56h3v11h-3zM94 60h11v3H94z"/>
+</svg>
+</section>
+<div class="columns">
+<section class="plan"><h2 id="choose"></h2>
+<div id="options" role="group" aria-labelledby="choose"><button data-time="240">04:00</button><button data-time="465">07:45</button><button data-time="600">10:00</button></div>
+<p id="restNote"></p>
+<label class="check"><input id="ready" type="checkbox"><span id="safe"></span></label>
+<div id="suggestion" role="status"></div>
+<div id="actions" hidden>
+<a id="warm" class="gold"><strong>Prompt Move</strong><span id="warmTime"></span></a>
+<a id="play"><strong>Move Play</strong><span id="camera"></span></a>
+<p id="limit"></p></div>
+<a id="mate"><strong>MoveMate</strong><span id="chill"></span></a>
+<a id="together"><strong>Move Together</strong><span id="schedule"></span></a>
+</section>
+<section id="journal" tabindex="-1"><h2>Move Journal</h2>
+<p id="description"></p>
+<button id="enable" class="gold"></button><p id="status" role="status"></p>
+<div id="log" hidden>
+<div class="total"><b id="elapsed"></b><span id="goal"></span></div><progress id="bar" max="100" value="0"></progress>
+<div id="totals"></div><div class="weeks"><h3 id="week"></h3><strong id="weekTime"></strong></div>
+<ol id="days"></ol><p id="legend"></p>
+<details><summary id="earlier"></summary><div id="older"></div></details>
+</div>
+<p id="distance"></p><button id="erase" hidden></button>
+</section>
+</div>
+<details id="school"><summary>Teacher Pilot <span id="demoLabel"></span></summary>
+<p id="demoIntro"></p><button id="prepare"></button>
+<div id="example" hidden><h3 id="exampleTitle"></h3><p id="exampleHint"></p><table><thead id="fields"></thead><tbody id="rows"></tbody></table>
+<button id="export"></button></div>
+</details>
+<footer><a href="/privacy.html" id="privacy"></a><a href="#home">↑</a></footer></main>
+<dialog id="dialog" aria-labelledby="question"><p id="question"></p><button id="cancel"></button><button id="confirm"></button></dialog>
+</body></html>
