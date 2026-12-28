@@ -1,3 +1,5 @@
+import {icon} from './pixels.mjs'
+import {sunset} from './sunset.mjs'
 import {today,activity} from '../practice.mjs'
 import {trial,balanceLabel,switchControl,PREF,VERSION,STYLE,wearing,CARE_TRACKS,CARE_MAX,carePrice,THEMES,KEY,BUDDIES,ITEMS,DECORS,LEVELS,START_COINS,PRACTICE_REWARD,DAY_CAP,derive,transact,read,equip,choose,reset,buddyProgress,toggleDecor} from './save-slot.mjs';
 import {STARTERS,ACTIONS,tasks,care,progress,available,colorways} from './life.mjs'
@@ -61,25 +63,11 @@ function save(next){
 loadWallet();
 function say(th,eng=th){text('toast',tr(th,eng));$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
 let toastTimer=0;
-function avatar(b){
- return portrait(b.id,profile(b.id));
+function avatar(b,items=wearing(state,b.id),s=profile(b.id)){
+ const stats=current(),g=progress(s,stats.experience[b.id],stats.care[b.id])
+ return portrait(b.id,{...s,variant:available(s.variant,g.stage)?s.variant:0},items)
 }
-function gear(it,wear=false){if(!it)return '';let a={
- bandana:'<path fill="#d94357" d="M4 22Q52 35 100 22L57 73Z"/><path fill="none" stroke="#ffdcab" d="M19 31L57 62L86 32"/>',
- round:'<path d="M10 39H94" stroke-width="5"/><g stroke="#1f958c" stroke-width="6" fill="#cef8ff" fill-opacity=".35"><circle cx="28" cy="40" r="19"/><circle cx="76" cy="40" r="19"/></g>',
- beanie:'<path d="M16 60Q12 14 52 15T88 60Z" fill="#9958b8"/><circle cx="52" cy="13" r="10" fill="#fff2c3"/><rect x="10" y="50" width="84" height="17" rx="7" fill="#e2b0f3"/>',
- blossom:'<g fill="#ffafcb"><circle cx="52" cy="22" r="15"/><circle cx="33" cy="37" r="15"/><circle cx="71" cy="37" r="15"/><circle cx="42" cy="57" r="15"/><circle cx="62" cy="57" r="15"/></g><circle cx="52" cy="40" r="12" fill="#ffda66"/>',
- ribbon:'<path d="M52 35L33 70L49 61L55 73L60 40Z" fill="#8366ae"/><path d="M52 38Q2 -2 16 60L52 42L89 60Q101 1 52 38Z" fill="#b998f4"/><circle cx="52" cy="41" r="9" fill="#fff2b0"/>',
- beret:'<path d="M13 62Q0 20 47 16Q103 10 93 56Z" fill="#ed6174"/><path d="M18 61L87 55L85 69L20 74Z" fill="#a23650"/><path d="M51 15L46 6"/><circle cx="76" cy="38" r="8" fill="#fff2c4"/>',
- shades:'<path d="M4 32H100" stroke-width="7"/><circle cx="26" cy="40" r="20" fill="#68c3cc"/><circle cx="78" cy="40" r="20" fill="#68c3cc"/><g fill="none" stroke="#ffdd4e" stroke-width="5"><circle cx="26" cy="40" r="17"/><circle cx="78" cy="40" r="17"/></g><path d="M18 38L26 31M71 38L79 31" stroke="#fffadc"/>',
- sailor:'<path d="M4 20L18 9L52 32L86 9L100 20L74 56L52 44L30 56Z" fill="#3370b5"/><path d="M14 18L52 43L90 18" fill="none" stroke="white"/><path d="M42 40H62L57 50L65 75L52 70L40 75L46 50Z" fill="#f85865"/>',
- sprout:'<path d="M52 46V23C45 0 17 6 13 7Q20 34 52 26Q82 41 88 10Q64 4 52 25" fill="#81df8d"/><path d="M9 63Q15 32 52 33Q89 32 95 63Z" fill="#ffce66"/><rect x="5" y="60" width="94" height="12" rx="6" fill="#75b866"/>',
- clock:'<g fill="#e0a372"><circle cx="26" cy="17" r="13"/><circle cx="78" cy="17" r="13"/><circle cx="52" cy="42" r="36"/></g><circle cx="52" cy="42" r="27" fill="#fff9db"/><path d="M52 21V42L67 49" fill="none"/>',
- fish:'<rect x="7" y="12" width="90" height="57" rx="7" fill="#93daff"/><path d="M10 28Q24 20 54 28T95 28" stroke="white" fill="none"/><path d="M22 35L34 42Q53 26 74 42Q64 63 34 51L22 56Z" fill="#ff985b"/><circle cx="60" cy="43" r="2"/><rect x="3" y="65" width="98" height="12" rx="4" fill="#517ca8"/>',
- cake:'<rect x="13" y="31" width="78" height="39" rx="7" fill="#fbb4bb"/><path d="M13 48V33Q53 13 91 33V48Q79 60 65 47Q49 61 34 47Q25 58 13 48Z" fill="#fefae8"/><path d="M38 16Q53 4 66 16Q62 35 52 35Q40 34 38 16" fill="#ff6267"/><path d="M42 8L52 14L62 8" stroke="#278556" fill="none"/><rect x="5" y="68" width="94" height="8" rx="4" fill="#ffe3bc"/>',
- scarf:'<path d="M7 24q37 21 76-2l8 12-25 10-17 34-22-17-2-19-22-9Z" fill="#ff765c"/><path d="m44 45 5 14 12-10" fill="#fff5cb" stroke="none"/>',cap:'<path d="M13 44Q12 12 51 10q34 0 39 34Z" fill="#74baf2"/><path d="M12 44q38-10 76 0 18-3 27 5-31 12-59 0-33 5-44-5Z" fill="#355f9c"/><path d="M52 14v24" fill="none"/>',medal:'<path d="m13 13 39 31 39-31-12-5-27 20L25 8Z" fill="#72b6df"/><circle cx="52" cy="57" r="19" fill="#ffce63"/><path d="m52 43 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#fff4b0"/>',visor:'<path d="M9 26q19-6 39 5h9q20-11 39-5L88 51Q63 60 56 37h-7Q42 60 17 51Z" fill="#433b70"/><path d="m19 31 17 5m30 0 15-5" stroke="#cbbaf5" fill="none"/>',bow:'<path d="M51 35Q6-1 5 35 5 70 51 43 98 70 98 35 97-1 51 35Z" fill="#ffd46a"/><rect x="44" y="28" width="16" height="23" rx="5" fill="#ff9f50"/>',crown:'<path d="m6 24 28 16 17-27 18 27 29-16-10 49H17Z" fill="#ffc458"/><path d="m16 67 73 0" stroke="#d88c3c"/><circle cx="51" cy="47" r="5" fill="#ff7970"/>' ,lamp:'<path d="M16 45Q51 -5 87 45Z" fill="#ff9a64"/><path d="M46 45h12v29H46Z" fill="#f7e5bb"/><circle cx="32" cy="31" r="5" fill="#fff2b6"/><circle cx="61" cy="24" r="6" fill="#fff2b6"/>',plant:'<path d="M47 48Q13 15 35 9 55 17 51 49 54 15 76 8Q89 28 57 49" fill="#79b77a"/><path d="M30 47h43l-7 30H37Z" fill="#dc8d5c"/>',pillow:'<path d="m52 7 13 24 28 3-20 20 6 24-27-12-27 12 6-24-20-20 28-3Z" fill="#f7d27c"/>'}[it.id];
- return '<svg viewBox="0 0 104 82" class="'+(wear?'gear '+it.slot:'')+'" aria-hidden="true"><g stroke="#31554f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">'+a+'</g></svg>';
-}
+const gear=it=>icon(it.id)
 let pending=null,view='room',shop='outfits',lastLevel=0;
 function showMission(){
  const remaining=Math.max(0,DAY_CAP-(current().counts[day()]||0));
@@ -101,12 +89,11 @@ pending=()=>{if(fresh(before,buddy))action()};text('confirmText',msg);text('conf
 function themes(){
  const t=THEMES.find(v=>v.id===state.theme)||THEMES[0];
  $('themes').hidden=view!=='room';$('themes').ariaLabel=tr('ธีมห้อง','Room themes')
- const [left,right,floor1,floor2,top,bottom]=t.colors;
- $('stage').dataset.theme=t.id;
- $('stage').style.background='linear-gradient('+top+','+bottom+')'
- $('stage').style.setProperty('--roomLight',left);$('stage').style.setProperty('--roomDark',right)
- for(const [id,c1,c2] of [['wall',left,right],['floor',floor1,floor2],['glass',top,bottom]]){
-   const stops=$(id).querySelectorAll('stop');stops[0].setAttribute('stop-color',c1);stops[1].setAttribute('stop-color',c2)
+ $('stage').dataset.theme=t.id
+ const key=t.id+$('stage').dataset.level
+ if($('sunset').dataset.key!==key){
+  $('sunset').innerHTML=sunset(t,Number($('stage').dataset.level))
+  $('sunset').dataset.key=key
  }
  $('themes').replaceChildren(...THEMES.map(v=>{
    const b=document.createElement('button');b.dataset.theme=v.id;b.setAttribute('aria-pressed',String(t.id===v.id));b.textContent=name(v)
@@ -122,28 +109,19 @@ $('enlarge').onclick=()=>{
  $('townArt').innerHTML=Array.from($('estateArt').children).slice(1).map(el=>el.outerHTML).join('');scale(1);$('town').showModal()
 }
 $('smaller').onclick=()=>scale(zoom-.5);$('bigger').onclick=()=>scale(zoom+.5);$('closeTown').onclick=()=>$('town').close()
-const house=level=>estate(level,en?'en':'th',({sunny:'#56bfad',lagoon:'#378ebd',peach:'#f8999f',forest:'#87ac58',sky:'#a589ea'})[state.theme])
+const house=level=>estate(level,en?'en':'th',({sunny:'#ef8042',lagoon:'#378ebd',peach:'#f8999f',forest:'#87ac58',sky:'#a589ea'})[state.theme])
 function renderEstate(c){
  themes();$('enlarge').ariaLabel=tr('ขยายแผนผัง','Enlarge property');$('closeTown').ariaLabel=tr('ปิด','Close');$('smaller').ariaLabel=tr('ย่อ','Zoom out');$('bigger').ariaLabel=tr('ขยาย','Zoom in');
  if(lastLevel!==c.level+state.theme){
 
  const e=house(c.level);$('estateArt').setAttribute('viewBox',e.box);$('estateArt').innerHTML='<title id="estateTitle">'+esc(name(lvl(c.level)))+'</title>'+e.art;
  $('estateScene').classList.remove('build');requestAnimationFrame(()=>$('estateScene').classList.add('build'));lastLevel=c.level+state.theme}
- text('estateTitle',name(lvl(c.level)));$('estateScene').hidden=view!=='estate';$('stage').hidden=view!=='room';$('estateView').setAttribute('aria-pressed',String(view==='estate'));$('roomView').setAttribute('aria-pressed',String(view==='room'));text('estateView',tr('บ้านและพื้นที่','Property'));text('roomView',tr('ห้องคู่หู','MoveMate room'));text('houseScale',String(c.level).padStart(2,'0')+' / '+LEVELS.length);$('estateBuddy').innerHTML=avatar(buddyBy(state.buddy));text('estateLabel',name(lvl(c.level)));
+ text('estateTitle',name(lvl(c.level)));$('estateScene').hidden=view!=='estate';$('stage').hidden=view!=='room';$('estateView').setAttribute('aria-pressed',String(view==='estate'));$('roomView').setAttribute('aria-pressed',String(view==='room'));text('estateView',tr('บ้านและพื้นที่','Property'));text('roomView',tr('ห้องคู่หู','MoveMate room'));text('houseScale',String(c.level).padStart(2,'0')+' / '+LEVELS.length);text('estateLabel',name(lvl(c.level)));
  text('planLabel',tr('ดูแผนขยายบ้านทั้ง 60 ระดับ','See all 60 home levels'));
  $('closeBuddy').ariaLabel=tr('ปิด','Close');
  for (const el of [$('petbox'), $('estateBuddy')])el.ariaLabel=tr('เล่นกับ ','Play with ')+name(buddyBy(state.buddy));
 }
-function careArt(track,level){
- const tier=Math.ceil(level/2), edge='#30575a',stroke=' stroke="'+edge+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
- const dish='<path d="M9 40 Q19 62 68 62 Q117 62 127 40Z" fill="#eea26d"'+stroke+'/><ellipse cx="68" cy="39" rx="59" ry="15" fill="#fce3a9"'+stroke+'/>';
- const food=Array.from({length:Math.min(8,level+2)},(_,i)=>'<ellipse cx="'+(40+(i%4)*18)+'" cy="'+(34+Math.floor(i/4)*10)+'" rx="8" ry="6" fill="'+['#946041','#d58b4b','#79ab69','#e6b34b'][i%4]+'"/>').join('');
- const bed='<rect x="8" y="31" width="120" height="37" rx="14" fill="#88b9dc"'+stroke+'/><rect x="15" y="25" width="35" height="27" rx="8" fill="#cce7f1"'+stroke+'/><path d="M55 25h55q13 0 13 13v20H55Z" fill="#637fae"'+stroke+'/>';
- const play='<circle cx="40" cy="42" r="21" fill="#eebc5e"'+stroke+'/><path d="M24 27q21 9 30 31M19 46q23-12 42-4" fill="none"'+stroke+'/>';
- const extra=track==='nutrition'?'<rect x="99" y="13" width="23" height="24" rx="5" fill="#a3dbc1"'+stroke+'/><path d="M104 13V7h13v6" fill="none"'+stroke+'/>':track==='rest'?'<path d="M7 26Q15 0 68 8Q120 8 129 26" fill="none" stroke="#83a4c4" stroke-width="6"/>':'<path d="M70 61V30Q95 4 119 30V61" fill="none" stroke="#76c1a0" stroke-width="12"/>';
- const accent=tier>=3?'<path d="M10 70H126" stroke="#f2d27a" stroke-width="5" stroke-linecap="round"/>':'';
- return '<svg viewBox="0 0 136 78" aria-hidden="true">'+(track==='nutrition'?dish+food:track==='rest'?bed:play)+(tier>=2?extra:'')+accent+(tier>=4?'<path d="M65 4l4 6 7 1-5 5 1 7-7-3-6 3 1-7-5-5 7-1Z" fill="#ffdb6c"'+stroke+'/>':'')+'</svg>';
-}
+const careArt=icon
 function renderCare(c){
  const b=state.buddy, progress=c.care[b];
  text('careTitle','Care & Grow');
@@ -168,7 +146,7 @@ function renderCare(c){
 function render(){
  for(const pet of [$('petbox'),$('estateBuddy')])delete pet.dataset.response
  const c=current(),r=lvl(c.level),next=lvl(c.level+1),b=buddyBy(state.buddy),it=itemBy(state.equipped);
- document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('home',tr('หน้าหลัก','Home'));text('lang',en?'ไทย':'EN');text('balance',issue?tr('ดูไม่ได้','N/A'):balanceLabel(c.balance));text('demoLabel',trial?tr('ทดสอบ','TEST'):tr('ฝึกซ้อม','Practice'));switchControl(tr,$('slotLabel'),$('slotSwitch'));text('roomLvl',tr('บ้าน Lv. ','Home Lv. ')+String(c.level).padStart(2,'0'));text('roomName',name(r));text('yourBuddy',tr('คู่หูของคุณ','Your companion'));text('buddyName',name(b));text('switchBuddy',tr('เลือกคู่หู','Pick buddy'));$('stage').dataset.level=String(Math.min(c.level,4));$('petbox').dataset.buddy=b.id;$('petbox').dataset.type='illustration';$('petArt').innerHTML=avatar(b);$('gearArt').innerHTML=wearing(state).map(i=>gear(itemBy(i),true)).join('');text('buddyStyle',tr('คู่หูมีชีวิต','Animated buddy'));text('equippedLabel',it?wearing(state).map(i=>name(itemBy(i))).join(' · '):tr('ตัวเริ่มต้น','Starter outfit'));renderEstate(c);
+ document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('home',tr('หน้าหลัก','Home'));text('lang',en?'ไทย':'EN');text('balance',issue?tr('ดูไม่ได้','N/A'):balanceLabel(c.balance));text('demoLabel',trial?tr('ทดสอบ','TEST'):tr('ฝึกซ้อม','Practice'));switchControl(tr,$('slotLabel'),$('slotSwitch'));text('roomLvl',tr('บ้าน Lv. ','Home Lv. ')+String(c.level).padStart(2,'0'));text('roomName',name(r));text('yourBuddy',tr('คู่หูของคุณ','Your companion'));text('buddyName',name(b));text('switchBuddy',tr('เลือกคู่หู','Pick buddy'));$('stage').dataset.level=String(Math.min(c.level,4));$('petbox').dataset.buddy=b.id;$('petbox').dataset.type='pixel';text('buddyStyle','MoveMate');text('equippedLabel',it?wearing(state).map(i=>name(itemBy(i))).join(' · '):tr('ตัวเริ่มต้น','Starter outfit'));renderEstate(c);
  const bp=buddyProgress(state);$('buddyGrowth').innerHTML='<div><strong>'+esc(name(b))+'</strong><b>LV. '+bp.level+'</b></div><progress aria-label="Buddy XP" value="'+bp.progress+'" max="30"></progress><small>'+tr('รอบที่ได้รางวัลให้ +10 XP','Rewarded rounds give +10 XP')+' · '+bp.progress+'/30 XP</small>';
  renderCare(c);
  $('decorArt').innerHTML=(state.decor||[]).map(i=>'<div class="decorPlaced decor-'+i+'">'+gear(itemBy(i))+'</div>').join('');
@@ -189,7 +167,7 @@ function render(){
    };
    if(d.owned.includes(i.id)){showItem();return}
    const preview=dec?'<div class="previewDecor">'+gear(i)+'</div>':
-    '<div class="tryOn" data-buddy="'+state.buddy+'">'+avatar(buddyBy(state.buddy))+wearing(state).filter(x=>itemBy(x).slot!==i.slot).map(x=>gear(itemBy(x),true)).join('')+gear(i,true)+'</div>';
+    '<div class="tryOn" data-buddy="'+state.buddy+'">'+avatar(buddyBy(state.buddy),[...wearing(state).filter(x=>itemBy(x).slot!==i.slot),i.id])+'</div>';
    const price=tr('ปลดล็อก '+i.th+' ด้วย '+i.price+' เหรียญฝึกซ้อม?', 'Unlock '+i.en+' for '+i.price+' practice coins?');
    const need=i.price-d.balance;
    confirm(need>0?tr(i.th+' · ขาดอีก '+need+' เหรียญฝึกซ้อม',i.en+' · You need '+need+' more practice coins.'):price,()=>{
@@ -198,7 +176,7 @@ function render(){
        say(dec?'จัดวางในห้องแล้ว':'ใส่ให้คู่หูแล้ว',dec?'Placed in your room!':'Equipped!');
      }
    },preview,need<=0)
-   if(!dec)fitOutfit(i)
+
  });
  showMission();
  const warning=$('saveWarning');
@@ -208,7 +186,7 @@ function render(){
  $('history').innerHTML=[...c.history].reverse().slice(0,30).map(e=>'<div class="ledgerRow"><span>'+esc(e.type==='practice'?e.day+' · '+activity(e):e.type==='buy'?name(itemBy(e.item)):e.type==='care'?name(CARE_TRACKS.find(t=>t.id===e.track))+' · '+name(buddyBy(e.buddy))+' '+e.level:tr('อัปเกรดห้อง ','Room upgrade ')+e.level)+'</span><b class="'+(e.delta>0?'positive':'negative')+'">'+(e.delta>0?'+':'')+e.delta+' M</b></div>').join('')||'<p>'+tr('ยังไม่มีรายการ','No transactions yet')+'</p>';
  dailyCare();
 }
-$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));try{localStorage.setItem('mm-club-language',en?'en':'th')}catch{}render()};$('buddyBtn').onclick=()=>openWizard(0);$('closeBuddy').onclick=()=>$('buddyDialog').close();$('buddyDialog').onclose=()=>$('buddyBtn').focus();$('abort').onclick=()=>$('confirm').close();$('confirmBtn').onclick=()=>{let act=pending;pending=null;finishFitting();$('confirm').close();act?.()};$('confirm').onclose=()=>{finishFitting();pending=null};
+$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));try{localStorage.setItem('mm-club-language',en?'en':'th')}catch{}render()};$('buddyBtn').onclick=()=>openWizard(0);$('closeBuddy').onclick=()=>$('buddyDialog').close();$('buddyDialog').onclose=()=>$('buddyBtn').focus();$('abort').onclick=()=>$('confirm').close();$('confirmBtn').onclick=()=>{let act=pending;pending=null;$('confirm').close();act?.()};$('confirm').onclose=()=>{pending=null};
 $('unequip').onclick=()=>{if(!fresh())return;save(equip(state,null))};
 $('upgrade').onclick=()=>{
  if(!fresh())return;
@@ -225,7 +203,6 @@ $('upgrade').onclick=()=>{
    }
  },preview,need<=0)
 };
-// The portrait and clothes move together. No timers or transforms on the 3D canvas.
 let responseTimer
 function respond(pet,action){
  if(pet.hidden)return
@@ -256,13 +233,11 @@ function openWizard(at){
  step=at;chosen=state.buddy;draft=profile(chosen);launchBuddy=state.buddy
  showStep();$('buddyDialog').showModal()
 }
-// The two render strips use the same fixed order. Their base coat previews
-// are independent of the selected buddy's custom colors and saved outfit.
 function careCard(){
  const index=['milo','british','hamster','cockatiel','lop'].indexOf(chosen)
  $('careCard').hidden=step!==0||index<0
  if($('careCard').hidden)return
- $('careCard').style.setProperty('--frame',(-20*index)+'%')
+ $('cardSprite').innerHTML=avatar(buddyBy(chosen))
  const stats=current(),g=progress(draft,stats.experience[chosen],stats.care[chosen])
  const remaining=ACTIONS.findIndex(action=>draft[action]<dayId())
  const careTasks=tasks(chosen)
@@ -280,7 +255,7 @@ function showStep(){
  text('previous',step?tr('ย้อนกลับ','Back'):tr('ข้าม','Skip'))
  text('continue',step===2?tr('เข้าบ้านด้วยกัน','Enter MoveMate'):tr('ถัดไป','Next'))
  if(step===0){
-  const card=b=>'<button data-buddy="'+b.id+'" aria-pressed="'+(b.id===chosen)+'"><div class="mini">'+(STARTERS.includes(b.id)?photo(b.id):avatar(b))+'</div>'+esc(name(b))+'</button>'
+  const card=b=>'<button data-buddy="'+b.id+'" aria-pressed="'+(b.id===chosen)+'"><div class="mini">'+avatar(b)+'</div>'+esc(name(b))+'</button>'
   $('roster').innerHTML=STARTERS.map(id=>card(buddyBy(id))).join('')
   text('legacyTitle',tr('คลังเพื่อนรุ่นเดิม · 2D','Classic collection · 2D'))
   const classic=buddies.filter(({id})=>{
@@ -308,7 +283,7 @@ function showStep(){
 }
 function previewBuddy(){
  const g=progress(draft,buddyProgress(state,chosen).xp,current().care[chosen])
- $('look').innerHTML='<div style="scale:'+g.scale+'">'+portrait(chosen,draft)+'</div><p><strong>'+esc(name(buddyBy(chosen)))+'</strong><br>'+label(ages[g.stage])+' · '+label(options.mood[draft.mood])+'<br>'+label(reactions[draft.mood])+'</p>'
+ $('look').innerHTML='<div style="scale:'+g.scale+'">'+avatar(buddyBy(chosen),wearing(state,chosen),draft)+'</div><p><strong>'+esc(name(buddyBy(chosen)))+'</strong><br>'+label(ages[g.stage])+' · '+label(options.mood[draft.mood])+'<br>'+label(reactions[draft.mood])+'</p>'
  for(const b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(draft[b.dataset.key]===Number(b.dataset.value)))
 }
 $('previous').onclick=()=>{if(step===0)return $('buddyDialog').close();step--;showStep()}
@@ -321,96 +296,6 @@ $('continue').onclick=()=>{
  say('ยินดีต้อนรับ '+buddyBy(chosen).th,'Welcome, '+buddyBy(chosen).en+'!')
 }
 
-const photo=id=>'<img src="/relay/buddy-room/models/'+id+'.webp" alt="">'
-let viewer=null, mode='auto', activeId='', ready=false, revision=0
-let returnModel=null
-function finishFitting(){
- returnModel?.()
- returnModel=null
- $('preview').classList.remove('fitting')
- $('preview').querySelector('.fittingStage')?.remove()
-}
-function fitOutfit(item){
- const target=$('preview'),stage=document.createElement('div')
- const style=profile(state.buddy)
- const level=progress(style,buddyProgress(state).xp,current().care[state.buddy]).stage
- const variant=available(style.variant,level)?style.variant:0
- target.querySelector('.tryOn').dataset.variant=variant
- if(!ready||!viewer)return
- const trial=[...wearing(state).filter(id=>itemBy(id).slot!==item.slot),item.id]
- stage.className='fittingStage'
- target.append(stage)
- returnModel=viewer.preview(stage,trial)
- if(!returnModel){stage.remove();return}
- target.classList.add('fitting')
- const hint=document.createElement('span')
- hint.textContent=tr('ลากเพื่อหมุนดูรอบตัว','Drag to turn')
- stage.append(hint)
-}
-function petReaction(){
- const fx=document.createElement('span')
- fx.className='buddyFx';fx.ariaHidden='true'
- fx.textContent=['✦','♥','☁'][profile(state.buddy).mood]
- $('stage').querySelector('.buddyFx')?.remove()
- $('stage').append(fx);setTimeout(()=>fx.remove(),1400)
- say(...reactions[profile(state.buddy).mood])
-}
-for(const [key,n] of [['turnLeft',-1],['turnRight',1],['faceFront',0]]){
- $(key).onclick=()=>viewer?.turn(n)
-}
-function closeModel(){
- finishFitting()
- revision++; viewer?.destroy();viewer=null;activeId='';ready=false
-}
-window.addEventListener('pagehide',closeModel)
-$('mode').onclick=()=>{mode=mode==='auto'?'art':'auto';dailyCare()}
-async function refreshModel(style,stage){
- const id=state.buddy,starter=STARTERS.includes(id),host=$('plush')
- const inRoom=view==='room'
- $('petTools').hidden=!inRoom||!starter
- text('faceFront',tr('หันหน้า','Front'))
- $('turnLeft').setAttribute('aria-label',tr('หมุนซ้าย','Turn left'))
- $('turnRight').setAttribute('aria-label',tr('หมุนขวา','Turn right'))
- $('mode').textContent=mode==='auto'?tr('ภาพวาด','Illustration'):tr('ลอง 3D','Try 3D')
- if(!inRoom||!starter||mode==='art'||activeId!==id)closeModel()
- const ticket=++revision
- const display=(live,status)=>{
-  $('turns').hidden=!live
-  $('petbox').hidden=live;host.hidden=!inRoom||!starter||mode==='art'
-  host.style.opacity=live?'1':'0'
-  host.style.pointerEvents=live?'auto':'none'
-  text('buddyStyle',live?'3D':tr('ภาพคู่หู','Portrait'))
-  text('tip',status)
- }
- const fallback=()=>{
-  if(ticket!==revision)return
-  finishFitting();viewer=null;ready=false
-  display(false,tr('3D ไม่พร้อม · แตะภาพเพื่อลูบหัว ดูแลได้ครบทุกกิจกรรม','3D unavailable · Tap to pet. All care actions still work.'))
-  if(!style.coat&&!style.iris&&!style.gaze&&!style.charm&&!wearing(state).length){
-   const art=$('petArt')
-   if(art.querySelector('img'))return
-   art.innerHTML=photo(id)
-   const image=art.querySelector('img')
-   image.onerror=()=>{
-    if(art.contains(image))art.innerHTML=avatar(buddyBy(id))
-   }
-  }else $('petArt').innerHTML=avatar(buddyBy(id))
- }
- const show=()=>{if(ticket===revision){ready=true;display(true,tr('แตะเพื่อลูบหัว · ลากหรือกดลูกศรเพื่อหมุน','Tap to pet · drag or use arrows to turn'))}}
- if(!starter||!inRoom||mode==='art'){
-  $('petArt').innerHTML=avatar(buddyBy(id))
-  return display(false,tr('ภาพวาดเคลื่อนไหว · แตะเพื่อทักทาย','Tap the illustration to say hello'))
- }
- if(!ready)display(false,tr('กำลังเปิดโมเดล…','Loading model…'))
- const opts={id,style,stage,equipped:wearing(state),onReady:show,onError:fallback,onPet:petReaction}
- if(viewer){viewer.update(opts);if(ready)show();return}
- if(activeId===id)return fallback()
- try{
-  const {mountPet}=await import('./pet-view.mjs')
-  if(ticket!==revision)return
-  activeId=id;viewer=mountPet(host,opts)
- }catch{fallback()}
-}
 function dailyCare(){
  const id=state.buddy,s=profile(id),c=current(),g=progress(s,c.experience[id],c.care[id])
  for(const key of ['estateBuddy','petbox'])$(key).style.scale=String(g.scale)
@@ -434,10 +319,15 @@ function dailyCare(){
   $(action).disabled=completed
  }
  const variant=available(s.variant,g.stage)?s.variant:0
- $('gearArt').dataset.variant=variant
+ const art=portrait(id,{...s,variant},wearing(state))
+ for(const key of ['petArt','estateBuddy']){
+  const target=$(key)
+  if(target.lastSprite!==art){target.innerHTML=art;target.lastSprite=art}
+ }
+ text('tip',tr('แตะคู่หูเพื่อทักทาย','Tap your buddy to say hello'))
  $('palettes').hidden=shop!=='outfits'
  $('palettes').innerHTML=colorways.map((x,i)=>'<button data-paint="'+i+'" aria-pressed="'+(variant===i)+'" '+(available(i,g.stage)?'':'disabled')+'>'+x+(i>g.stage?' · '+label(ages[i]):'')+'</button>').join('')
- refreshModel({...s,variant},g.stage)
+
 }
 $('palettes').onclick=e=>{
  const b=e.target.closest('[data-paint]')
@@ -454,7 +344,7 @@ for(const action of ACTIONS)$(action).onclick=()=>{
  if(next===before)return dailyCare()
  if(!storeStyle(state.buddy,next))return say('บันทึกการดูแลไม่ได้','Could not save care progress')
  const earned=next.days+next.playDays>before.days+before.playDays
- dailyCare();viewer?.greet(action)
+ dailyCare()
  const fx=document.createElement('span')
  fx.className='buddyFx';fx.ariaHidden='true'
  fx.textContent=({feed:'♥',bath:'✧',play:'★',rest:'z Z'})[action]

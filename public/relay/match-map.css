@@ -54,10 +54,65 @@ body .venue-preview #view-venue{background:#fffaf0;color:#362746}
 body .venue-preview #visit{background:#ffd465;color:#201833}
 body .foot .attribution{text-decoration:underline;text-underline-offset:2px;color:#372448}
 @media(max-width:360px){body .venue-preview button.act{font-size:13px}}
-#together>[data-session=new-party]{width:100%;margin-bottom:10px}
+#local-agenda>[data-session=new-party]{width:100%;margin-bottom:10px}
 #dlg .seat-plan{margin:12px 0;padding:12px;border-radius:15px;background:#292549;color:#fff6df;text-align:center}
 #dlg .seat-plan b{color:#ffd465}
 #dlg .seat-plan small{display:block;color:#e6def4;font-size:14px}
 #dlg .seat-row{display:grid;grid-template-columns:46px 1fr 46px;gap:6px;align-items:center;margin-block:8px}
 #dlg .seat-row .act{background:#ffd465;color:#211b42;border:0;font:bold 24px/1 system-ui}
 #dlg .seat-row .act:disabled{background:#4a4266;color:#c5bbd7;cursor:default}
+
+/* Match retains a light map frame in both lighting modes. */
+body,body .dlg,body :is(.iconBtn,.smallBtn,.act,.more,.known,.status,.slot time,.local-status){color:var(--dusk)}
+body .searchbar,body .dlg,body .chip,body .entry,body .demo-card{background:#fffcf1;border-color:#bb937e}
+body .sheet .entry[aria-current=true],body .entry:hover,body .photo-unavailable,body .calendar-result,body .draft,body .tag,body .party-start button:not(:first-child),body .starbar :is(button,a){background:var(--sand);color:var(--dusk);border-color:#be8960}
+body #dlg .day,body .starbar [aria-pressed=true],body .preview-tag{background:var(--sun);color:var(--dusk)}
+body .code-panel,body .illustration span{background:var(--dusk);color:var(--cream)}
+body .code-panel strong{color:var(--sun)}
+body .dlg::backdrop{background:#211b4288}
+body .sheet .entry .ico{background:#ffc797}
+body .sheet .entry:nth-child(even) .ico{background:var(--sun)}
+body .entry .ico svg,body .searchbox svg{stroke:var(--dusk)}
+body .entry small,body .notice,body .sheet p.helper{color:var(--clay)}
+body .dlg :is(input,select),body .act.primary,body .party-start button{border-color:#976c56}
+
+/* One scrolling surface per sheet/dialog. Keep the selected venue and its actions visible. */
+body .sheet,body .dlg{overscroll-behavior:contain;scroll-padding-top:48px}
+body .list{max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr)}
+body .entry,body .venue-preview,body .entry>span{min-width:0;overflow-wrap:anywhere}
+body .venue-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+body .bottom{grid-template-columns:minmax(0,1fr)}
+body .sheet:has(#list) .sheethead{display:none}
+body .sheet:has(#list) .starbar{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:4px 9px;margin:3px 0}
+body .sheet:has(#list) .starbar button{flex:none;padding:4px 8px;font-size:13px}
+body .sheet:has(#list) .helper{margin-bottom:4px}
+body .sheet:has(#list) .entry{padding-block:6px}
+body .dlg input,body .dlg select{min-width:0;max-width:100%}
+@media(max-width:550px){
+ body .searchbar .mm-balance, body .searchbox svg{display:none}
+ body .stage .controls,.stage:has(#details[hidden]) .controls,
+ .stage:has(.sheet.mini #details:not([hidden])) .controls{
+   top:calc(max(env(safe-area-inset-top),10px) + 167px);bottom:auto;
+   right:9px;flex-direction:column;gap:4px;z-index:2
+ }
+ body .bottom{z-index:6}
+ body .foot{gap:3px}
+ body .foot .attribution,body .foot .status{font-size:11px;padding:3px 4px}
+ body .maptext{top:176px;max-width:calc(100% - 75px);font-size:11px}
+ body .stage:has(#details:not([hidden])) .maptext{display:none}
+ body .sheet{max-height:min(48dvh,calc(100dvh - 225px))}
+ body .sheet.mini{max-height:42dvh}
+ body .sheet.mini .venue-preview{padding:6px 10px 9px;gap:5px}
+ body .sheet.mini h2{font-size:16px;margin:0}
+ body .sheet.mini small{font-size:13px}
+}
+@media(max-width:550px) and (max-height:665px){
+ body .stage:has(#details:not([hidden])) .controls{display:none}
+ body .stage .maptext{display:none}
+ body .sheet{max-height:max(200px,min(48dvh,calc(100dvh - 225px)))}
+}
+
+/* A full sport name is one target. Scroll the rail, never compress its labels. */
+body .chips{max-width:100%;overscroll-behavior-inline:contain;scroll-padding-inline:6px;padding-bottom:6px}
+body .chips .chip{flex:0 0 auto;width:max-content;min-height:44px;min-width:44px;white-space:nowrap;justify-content:center}
+body .chips .chip svg{flex:none}

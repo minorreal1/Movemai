@@ -1,7 +1,7 @@
 // Companion customization is a separate, typed, local preference record.
 // Wallet events remain the sole source of XP and currency.
 import {BUDDIES,STYLE} from './save-slot.mjs'
-import {companionArt} from './companion.mjs'
+import {pixelPet} from './pixels.mjs'
 
 export const options={
  coat:[['สีเดิม','Natural'],['พีช','Peach'],['มิ้นต์','Mint'],['ม่วง','Lilac'],['ฟ้า','Sky']],
@@ -65,20 +65,7 @@ const palette={W:'#fffef5',C:'#68e8ff',Y:'#ffdc51',G:'#62e993',O:'#fc7027',P:'#e
 export function sprite(n){
  return (sprites[n]||[]).map((row,y)=>[...row].map((cell,x)=>cell==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+palette[cell]+'"/>').join('')).join('')
 }
-export function portrait(id,style){
+export function portrait(id,style,items=[]){
  const s=normalize(style)
- let art=companionArt(id)
- if(s.coat)art=art.replace(/class="rig-body" fill="[^"]+"/,'class="rig-body" fill="'+coats[s.coat]+'"')
- if(s.gaze){
-  const eyes=[58,102].map(x=>s.gaze===1?
-   '<path transform="translate('+x+' 80)" d="M-7 3Q0-9 7 3" fill="none" stroke-width="4"/>':
-   '<path transform="translate('+x+' 80)" d="M0-9L3-3 9-2 4 2 6 9 0 5-6 9-4 2-9-2-3-3Z" fill="#ffed80" stroke-width="2"/>').join('')
-  art=art.replace(/(<g class="rig-eyes"[^>]*>).*?<\/g>/,'$1'+eyes+'</g>')
- }
- if(s.iris){
-  const color=['','#f9b831','#51bffb','#42d6a2'][s.iris]
-  art=art.replace(/<g class="rig-eyes"[^>]*>.*?<\/g>/,g=>g.replace(/fill="(?!none|white)[^"]+"/g,'fill="'+color+'"').replace('stroke-width="4"','stroke="'+color+'" stroke-width="4"'))
- }
- if(s.charm)art=art.replace('</svg>','<g transform="translate(112 11) scale(4)" shape-rendering="crispEdges">'+sprite(s.charm)+'</g></svg>')
- return art.replace('class="companionRig"','class="companionRig nature-'+s.mood+'"')
+ return pixelPet(id,s,coats[s.coat],sprite(s.charm),items)
 }

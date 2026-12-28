@@ -439,5 +439,331 @@
     "verifiedOn": "2026-12-28",
     "locationType": "mapped feature centre",
     "liveAvailability": null
+  },
+  {
+    "id": "kku-old-gym",
+    "nameTH": "อาคารพลศึกษาเอนกประสงค์ (โรงยิมเก่า)",
+    "nameEN": "KKU Old Gymnasium",
+    "type": "sports_hall",
+    "sports": [
+      "basketball",
+      "volleyball"
+    ],
+    "lat": 16.476981,
+    "lon": 102.818593,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1005706643"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "kku-hockey",
+    "nameTH": "สนามฮอกกี้ มหาวิทยาลัยขอนแก่น",
+    "nameEN": "Hockey Field Khon Kaen University",
+    "type": "pitch",
+    "sports": [
+      "field hockey"
+    ],
+    "lat": 16.474478,
+    "lon": 102.813661,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1087393538"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "officers-tennis",
+    "nameTH": "สนามเทนนิสสโมสรข้าราชการ",
+    "nameEN": "Government Officers Club Tennis Court",
+    "type": "pitch",
+    "sports": [
+      "tennis"
+    ],
+    "lat": 16.444029,
+    "lon": 102.835692,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/100404987"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "soccer-cube",
+    "nameTH": "Soccer Cube",
+    "nameEN": "Soccer Cube",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.436121,
+    "lon": 102.831141,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/112562437"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "fit-soccer",
+    "nameTH": "ฟิต ซอกเกอร์",
+    "nameEN": "Fit Soccer",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.428473,
+    "lon": 102.831423,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/114663641"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "sophon-pitch",
+    "nameTH": "สวนสุขภาพโสภณวิสุทธิคุณ",
+    "nameEN": "Sophon Visutthikhun Health Park",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.425909,
+    "lon": 102.847475,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/157374416"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "srichapan",
+    "nameTH": "สนามเทนนิสศรีชาพันธุ์",
+    "nameEN": "Srichapan Tennis Academy",
+    "type": "pitch",
+    "sports": [
+      "tennis"
+    ],
+    "lat": 16.453697,
+    "lon": 102.822611,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/258848350"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "kk-table-tennis",
+    "nameTH": "อาคารปิงปอง",
+    "nameEN": "Table Tennis",
+    "type": "stadium",
+    "sports": [
+      "table tennis"
+    ],
+    "lat": 16.416207,
+    "lon": 102.825435,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/290805526"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "kham-hai",
+    "nameTH": "สนามบาสเกตบอล สวนสุขภาพพลานามัยบ้านคำไฮ",
+    "nameEN": "Ban Kham Hai Health Park Basketball Court",
+    "type": "pitch",
+    "sports": [
+      "basketball"
+    ],
+    "lat": 16.434773,
+    "lon": 102.802056,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/973444329"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "pao-badminton",
+    "nameTH": "สนามแบดมินตัน สนามกีฬากลางจังหวัดขอนแก่น",
+    "nameEN": "Indoor Badminton Courts",
+    "type": "pitch",
+    "sports": [
+      "badminton"
+    ],
+    "lat": 16.413198,
+    "lon": 102.829677,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1091148185"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "pao-takraw",
+    "nameTH": "สนามตะกร้อ สนามกีฬากลางจังหวัดขอนแก่น",
+    "nameEN": "Sepak Takraw Field",
+    "type": "pitch",
+    "sports": [
+      "sepak takraw"
+    ],
+    "lat": 16.41344,
+    "lon": 102.82856,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1091148188"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "pao-futsal",
+    "nameTH": "สนามฟุตซอล สนามกีฬากลางจังหวัดขอนแก่น",
+    "nameEN": "Futsal Pitch",
+    "type": "pitch",
+    "sports": [
+      "futsal"
+    ],
+    "lat": 16.413379,
+    "lon": 102.829106,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1091148189"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "pao-fitness",
+    "nameTH": "สถานีออกกำลังกายกลางแจ้ง",
+    "nameEN": "Outdoor Fitness Station",
+    "type": "fitness_station",
+    "sports": [
+      "fitness"
+    ],
+    "lat": 16.413098,
+    "lon": 102.826629,
+    "address": "อำเภอเมืองขอนแก่น",
+    "addressEN": "Mueang Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
+    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "sources": [
+      "https://www.openstreetmap.org/way/1091148191"
+    ],
+    "verifiedOn": "2026-12-28",
+    "locationType": "mapped feature centre",
+    "liveAvailability": null,
+    "attribution": "© OpenStreetMap contributors · ODbL 1.0",
+    "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
   }
 ]

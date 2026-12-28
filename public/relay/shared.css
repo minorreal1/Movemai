@@ -23,3 +23,65 @@ body :is(a,button,summary,input,select,[tabindex]):focus-visible{
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* After Class, from the last bell through sunset. Keep map tiles, camera
+   guides and sensor indicators in their native colours. */
+:root{--sun:#ffd465;--apricot:#ffad65;--coral:#ff8265;--cream:#fff6df;--sand:#ffebbd;--dusk:#211b42;--night:#141328;--brick:#943619;--clay:#674757;--ember:#ffbd80}
+html.motion:not(.day){--bg:var(--night);--card:var(--dusk);--btn:#493252;--edge:#785373;--muted:#efd8cd;--accent:var(--sun)}
+html.motion.day{--bg:#f9f0da;--fg:var(--dusk);--card:#fffcf1;--btn:#ffdf99;--muted:var(--clay);--edge:#cb946e;--accent:var(--brick)}
+.motion .intro h1 span{color:var(--sun)}
+.motion.day .intro h1 span{color:var(--brick)}
+.motion #games .tile{--accent:var(--sun)!important}
+.motion #games .tile:nth-child(3n+2){--accent:var(--ember)!important}
+.motion #games .tile:nth-child(3n+3){--accent:#ff9986!important}
+.motion #panel .primary{background:linear-gradient(110deg,var(--sun),var(--apricot));box-shadow:0 3px #bb572c}
+.motion #difficulty [aria-pressed=true]{background:var(--apricot);color:var(--dusk)}
+.motion #playlist button:hover{background:var(--sand);color:var(--brick)}
+.motion #gallery .intro{border-bottom:3px solid;border-image:linear-gradient(90deg,var(--sun) 45%,var(--apricot) 45% 75%,var(--coral) 75%) 1;padding-bottom:13px}
+html.campus{--ink:var(--cream);--muted:#ead9d4;--acid:var(--sun);--bg:var(--night)}
+html.campus header{background:var(--dusk);border-bottom:3px solid var(--apricot)}
+html.campus header #home,html.campus header #gps,html.campus header #home span{color:var(--sun)}
+html.campus #dashboard,.campus dialog{background:var(--bg)}
+html.campus.day{--ink:var(--dusk);--acid:var(--brick);--muted:var(--clay);--bg:var(--cream);background:var(--cream)}
+html.campus.day header{color:var(--cream)}
+html.campus #dashboard .primary,html.campus dialog .primary,.campus #quality{background:var(--sun);border-color:var(--apricot);color:var(--dusk)}
+html.campus.day #dashboard :is(summary,#practice,#handoff,#place){color:var(--brick)}
+html.campus #online,html.campus #failed{background:var(--dusk);color:var(--cream)}
+html.campus #stage #online[aria-pressed=true]{background:var(--sun);color:var(--dusk)}
+html.gift.day body{background:var(--cream);color:var(--dusk)}
+html.day.gift header #home,html.day.gift h1 span{color:var(--brick)}
+html.day.gift #level button[aria-pressed=true]{color:var(--sun)}
+html.prep{--ink:var(--dusk);--white:#fffaf0}
+html.prep.day body{background:#f9f0da;color:var(--dusk)}
+html.prep #lobby .banner{background:var(--dusk);border:1px solid #81586a;display:grid;grid-template-columns:43% 57%;align-items:center;padding:0}
+.banner .pitchCopy{padding:14px 0 14px 10%;position:relative;z-index:1}
+.banner .pitchCopy h1{font-size:clamp(33px,6.2vw,76px);max-width:none}
+.banner .pitchCopy .flag{background:var(--coral);color:var(--dusk);font-weight:900;text-transform:uppercase}
+.banner .sunsetCourt{display:block;width:100%;height:auto;align-self:end;mask-image:linear-gradient(90deg,transparent,#000 13%);pointer-events:none}
+@media(max-width:620px){
+ .banner .pitchCopy{padding:12px 14px 0}
+ .banner .pitchCopy h1{font-size:clamp(34px,9vw,44px);margin:4px 0}
+ html.prep #lobby .banner{grid-template-columns:1fr}
+ .banner .sunsetCourt{width:100%;mask-image:linear-gradient(transparent,#000 16%)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) .sunsetCourt .bounce{animation:dribble .78s steps(6) infinite}
+ html:not(.calm) .sunsetCourt .handle{animation:follow .78s steps(3) infinite}
+ html:not(.calm) .sunsetCourt .air{animation:keepup 1.34s steps(10) infinite}
+ html:not(.calm) .sunsetCourt .bootTap{animation:heel 1.34s steps(4) infinite}
+ html:not(.calm) .sunsetCourt .reach{animation:stretch 3.8s steps(5) infinite;transform-origin:30px 43px}
+ @keyframes dribble{0%,100%{transform:translateY(0)}25%,75%{transform:translateY(3px)}50%{transform:translateY(10px)}}
+ @keyframes follow{0%,100%{transform:translateY(0)}35%{transform:translateY(2px)}}
+ @keyframes keepup{0%,100%{transform:translateY(0)}25%,75%{transform:translateY(-14px)}50%{transform:translateY(-19px)}}
+ @keyframes heel{0%,100%{transform:translateY(0)}24%,80%{transform:translateY(4px)}}
+ @keyframes stretch{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+}
+html.prep #arena .boardLabel,html.prep #arena .stageFloor,.prep .stamp{background:var(--sand);color:var(--dusk)}
+html.prep .tile:nth-child(3n+2) .stamp{background:#ffb99a}
+html.prep .tile:nth-child(3n) .stamp{background:var(--sun)}
+html.prep #arena .stageFloor{background:transparent}
+html.prep.day #arena details :is(summary,a){color:var(--brick)}
+.prep #arena .steps button[aria-current=step]{background:var(--sun)}
+.prep #arena .progress .now:before{background:var(--apricot)}
+html.prep #arena .mode svg{background:var(--sun);color:var(--dusk)}
+.prep #arena .clock{background:radial-gradient(closest-side,#fffef8 85%,transparent 86%),conic-gradient(#db572f var(--angle,0deg),#ffdf98 0)}

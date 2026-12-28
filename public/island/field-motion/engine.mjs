@@ -53,7 +53,7 @@ export class MotionRound {
   dwell=230
  }
  if(this.id==='lift'){neutral=drop<.055&&angles.every(a=>a>150);active=drop>.11&&drop<.40&&angles.every(a=>a>110&&a<157);dwell=280;}
- if(this.id==='bloom'){neutral=(this.dynamicReach||extent[1]-extent[0]<.80)&&wristHigh.every(v=>v<-.16);active=!this.dynamicReach&&extent[0]<-.80&&extent[1]>.80&&wristHigh.every(v=>v>-.40&&v<.35);dwell=350;}
+ if(this.id==='bloom'){neutral=this.dynamicReach?wristHigh.every(v=>v<-.46):extent[1]-extent[0]<.80&&wristHigh.every(v=>v<-.16);active=!this.dynamicReach&&extent[0]<-.80&&extent[1]>.80&&wristHigh.every(v=>v>-.40&&v<.35);dwell=350;}
  if(this.id==='relay'){neutral=wristHigh.every(v=>v<-.20);active=this.target===0?wristHigh.every(v=>v>.18):wristHigh[this.target<0?0:1]>.18&&wristHigh[this.target<0?1:0]<-.12;dwell=300;}
  if(this.id==='orbit'){neutral=wristHigh.every(v=>v<-.18);const w=wrists[this.target<0?0:1],x=extent[this.target<0?0:1]; const prev=this.lastPose?.wrists[this.target<0?0:1]; const speed=prev&&gap<=180?Math.hypot(w.x-prev.x,w.y-prev.y)/scale/(gap/1000):0;active=x*this.target>.45&&wristHigh[this.target<0?0:1]>-.35&&wristHigh[this.target<0?0:1]<.55&&speed>.55;dwell=0;}
  if(this.hard)dwell+=140;this.lane=lane;this.drop=drop;this.spread=extent[1]-extent[0];this.dwell=dwell;this.lastPose={wrists};if(!this.armed){this.status='neutral';if(neutral){this.neutralSince??=time;if(time-this.neutralSince>=200&&time-this.lastHit>=350){this.armed=true;this.status='ready';}}else this.neutralSince=null;return this.view();}
@@ -110,6 +110,16 @@ export class FrameGate {
 // Orbit works with a single palm. Measure a short, continuous outward sweep
 // from a stable central resting point. A jump across the frame cannot score.
 const rhythm=[-1,1,1,-1,1,-1,-1,1]
+// Single 4:3 coordinate system for the arena, pointer and mirrored palm.
+const orbitSteps=[[1,0],[.86,-.081],[1.07,.074],[.96,-.065],[.92,.024],[.88,.08],[1.09,-.047],[1.03,.054]]
+export function orbitGoal(origin,index,side,hard=false){
+ const {x,y,reach}=origin??{x:.5,y:.5,reach:.21}
+ const [width,rise]=orbitSteps[index%8]
+ return {x:clamp(x+side*reach*width,.14,.86),y:clamp(y+rise,.24,.76),side,radius:hard?.09:.118}
+}
+export function meetsStar(goal,x,y){
+ return Math.hypot((x-goal.x)*4/3,y-goal.y)<=goal.radius
+}
 export class PalmRound {
  constructor(hard=false){this.hard=hard;this.score=0;this.recenter()}
  get target(){const n=this.hard?rhythm[this.score%8]:this.score%2?1:-1;return this.mirrored?-n:n}
@@ -145,7 +155,7 @@ export class PalmRound {
   const o=this.origin,last=this.trace.at(-1)
   if(last&&Math.hypot(x-last.x,y-last.y)>.15)return this.pause()
   this.trace.push({time,x,y})
-  this.trace=this.trace.filter(s=>time-s.time<=450)
+  this.trace=this.trace.filter(s=>time-s.time<=500)
   const dx=(x-o.x)*this.target,dy=Math.abs(y-o.y)
   if(Math.abs(dx)<.065&&dy<.10){
    this.since??=time
@@ -154,7 +164,8 @@ export class PalmRound {
   if(dy>.18||dx<-.11)this.armed=false
   this.status=this.armed?'ready':'neutral'
   const crossed=this.trace.length>=3&&this.trace.some(p=>Math.abs(p.x-o.x)<.065&&time-p.time>=50)
-  if(this.armed&&crossed&&dx>=o.reach&&dy<(this.hard?.09:.14)){
+  const goal=orbitGoal(o,this.score,this.target,this.hard)
+  if(this.armed&&crossed&&dx>=Math.abs(goal.x-o.x)-.012&&meetsStar(goal,x,y)){
    this.score++;this.pause();this.status=this.finished?'complete':'neutral'
   }else if(this.armed&&Math.abs(dx)>.065&&!this.trace.some(p=>Math.abs(p.x-o.x)<.065)){
    this.armed=false;this.status='neutral'

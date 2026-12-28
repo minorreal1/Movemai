@@ -34,7 +34,7 @@ function frame(){
  if(!autoFrame)return
  z=s.fix?19:s.preview?17:fit()
  const path=s.route||inspect||s.example
- if(path&&!focused)({center,z}=bounds([...(s.fix?[s.fix]:[]),...path.points]))
+ if(path&&!focused)({center,z}=bounds([...(s.fix||s.preview?[s.fix||s.preview]:[]),...path.points]))
 }
 function recenter(){
  follow=autoFrame=true;focused=false;inspect=null;frame();draw()
@@ -138,7 +138,11 @@ function shift(dx,dy){
 function zoom(d){autoFrame=false;follow=false;z=Math.min(19,Math.max(fit(),z+d));draw()}
 $('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1)
 $('follow').onclick=()=>{follow=autoFrame=true;focused=true;inspect=null;paint()}
-$('overview').onclick=()=>{recenter();paint()}
+$('overview').onclick=()=>{
+ // Overview must show the campus even with an active fix. Follow restores GPS.
+ follow=false;autoFrame=false;focused=false;inspect=null
+ center=bounds(area,18).center;z=fit();paint()
+}
 map.onkeydown=e=>{
  const delta={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key]
  if(delta)shift(...delta)
@@ -204,7 +208,7 @@ function review(leg){
  modal(name(leg.start)+' ↔ '+name(leg.stop),t('ยืนยันเฉพาะเมื่อเดินตรวจครบทั้งช่วงกับครูแล้ว ตรงกับแนวเส้นบนแผนที่ เดินได้ทั้งสองทิศ ไม่มีถนนตัด ทางต่างระดับ ประตูปิดหรือจุดเสี่ยง และอนุญาตให้ใช้วันนี้ หากไม่แน่ใจให้ยกเลิก','Only after walking the mapped path with staff in both directions. Confirm permission today, safe stops, no crossings, level changes, gates or hazards. Cancel if unsure.'),t('ตรวจครบกับครูแล้ว','Walked with staff'),()=>{s.approve(leg);recenter();labels();if(s.route)$('map').scrollIntoView?.({block:'center'})})
 }
 $('sample').onclick=()=>{
- if(s.target||watch!==null)return
+ if(s.target)return
  inspect=sections[sections.indexOf(inspect)+1]||null
  focused=false;follow=autoFrame=true;paint()
  $('map').scrollIntoView?.({block:'center'})
@@ -228,13 +232,13 @@ function paint(){
  txt('count',t('ทดสอบส่วนตัว · ตรวจทางแล้ว ','Private test · Checked ')+s.approved.size+'/'+sections.length+' · '+t('ถึงแล้ว ','Visits ')+s.completed)
  txt('pilot',route?'SMD · GPS':pending?t('แนวสำรวจ · ห้ามเดินตาม','Survey only · Do not follow'):'SMD · FIELD TEST')
  txt('overview',t('ดูภาพรวม','Overview'))
- $('sample').hidden=live||!!target
+ $('sample').hidden=!!target||live&&!fix
  txt('sample',!inspect?t('ดูแนวทางเท้า','View footways'):inspect===sections.at(-1)?t('ปิดตัวอย่าง','Close preview'):t('ดูช่วงถัดไป','Next section'))
  $('follow').disabled=!s.fix&&!s.preview
  txt('place',target?(arrived?'✓ ':'')+name(target):inspect?inspect.start[en?'en':'th']+' ↔ '+inspect.stop[en?'en':'th']:example?t('ใกล้สุดบนแนวสำรวจ','Closest on survey path')+' · '+example.stop[en?'en':'th']:fix?t('ยังไม่มีทางจากจุดนี้','No mapped route here'):t('สาธิตมอดินแดง','Satit Modindang'))
  const gps=Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+t(' ม.',' m'):'GPS'
  txt('signal',fix?gps+' · '+(route?t('ตรงแนวทางเท้า','On path'):example?t('แนวสำรวจ ','Survey ')+name(example.stop):t('หมุดอ้างอิง ','Reference ')+name(near)):(live&&Number.isFinite(accuracy)?gps+' · ':'')+t(...states[quality]))
- txt('guide',arrived?t('ยืนยันแล้ว เลือกสุ่มเมื่อพร้อม','Confirmed. Draw again when ready.'):
+ txt('guide',arrived?(s.choices().length?t('ยืนยันแล้ว เลือกสุ่มเมื่อพร้อม','Confirmed. Draw again when ready.'):t('ถึงแล้ว · รอเส้นทางถัดไป','Confirmed · Waiting for a reachable leg.')):
   route?t('เหลือ ','Remaining ')+metres(route.length)+' · '+t('ประมาณ ','about ')+(route.length<4?0:Math.ceil(route.length/72))+t(' นาที',' min')+' · '+directions(route):
   target?t('พักการนำทาง รอ GPS ที่ตรงกับทางที่ตรวจแล้ว','Guidance paused. Waiting for a match on a checked path.'):
   pending?metres(pending.length)+t(' ตามแนวทางเท้า OSM · ยังไม่ผ่านการตรวจ',' along OSM footways · awaiting review'):
@@ -249,9 +253,16 @@ function paint(){
   arrived&&s.choices().length?t('สุ่มได้หนึ่งครั้งจากจุดที่มีทางต่อในรอบนี้','Draw once from connected stops in this session.'):
   active?(ready?t('ตำแหน่งนิ่งแล้ว กดยืนยันเมื่อถึงจริง','Stable fix. Confirm only if you have arrived.'):t('หยุดภายใน 18 ม. รวมค่าคลาดเคลื่อน รอ 3 ครั้งอย่างน้อย 6 วินาที','Stand still within 18 m including uncertainty for 3 fixes over ≥6 s.')):
   arrived&&!s.choices().length?t('รอ GPS บนเส้นเดิม หรือตรวจทางเชื่อมเพิ่มกับครู','Wait for GPS on this path or check another section with staff.'):
+  live&&fix&&!s.approved.size?t('GPS ใช้งานได้ · ยังไม่มีทางที่ตรวจครบ ดูเส้นประเพื่อสำรวจเท่านั้น','GPS working · No checked routes. Dashed lines are for review only.'):
   live?t('ต้องแม่นยำ ±10 ม. หรือดีกว่า แนวเส้นประยังใช้นำทางไม่ได้','Accuracy must be ±10 m or better. Dashed lines are for survey only.'):
   t('พิกัดอยู่บนเครื่อง ไม่เก็บประวัติ หยุดเมื่อสลับแอป','Location stays on this page. No log. Stops when hidden.'))
- $('lock').hidden=!fix||arrived||!s.since&&!active
+ const holding=!!fix&&!arrived&&since!==null
+ $('lock').hidden=!holding&&!active
+ if(holding&&(!checked.has(near)||active)){
+  const secs=Math.min(6,Math.floor((fix.time-since)/1000))
+  txt('detail',ready?(active?t('ตำแหน่งนิ่งแล้ว ยืนยันเมื่อถึงจริง','Stable fix. Confirm only at the stop.'):t('ตรวจหมุดกับครูได้ที่แผงด้านล่าง','Ready for staff review in the panel below.')):
+   t('หยุดนิ่ง · ','Stand still · ')+secs+'/6 '+t('วินาที','s')+' · GPS '+Math.min(3,samples)+'/3')
+ }
  $('lock').value=since===null?0:100*Math.min(1,(fix.time-since)/6000,samples/3)
  $('lock').ariaLabel=t('ความนิ่งของตำแหน่ง','Position stability')
  $('gpsStart').hidden=live;$('stop').hidden=!live;$('compass').hidden=!live
@@ -265,7 +276,7 @@ function paint(){
  txt('begin',s.reviewing?t('เริ่มที่จุดใกล้สุด','Nearest first'):t('หยุดภารกิจเพื่อตรวจทาง','Stop to survey'))
  $('arrive').hidden=!live||!target||arrived;$('arrive').disabled=!ready||!route
  txt('arrive',t('ยืนยันว่าถึงแล้ว','Confirm arrival'))
- $('another').hidden=!live||!!target&&!arrived;$('another').disabled=!s.choices().length
+ $('another').hidden=!live||!arrived;$('another').disabled=!s.choices().length
  txt('another',(arrived?'':'▣ ')+t('สุ่มจุดถัดไป','Random next'))
  $('unsafe').hidden=!target
  txt('unsafe',t('จุดนี้ใช้ไม่ได้ · ถอนจุด','Unsafe or inaccessible · Remove stop'))

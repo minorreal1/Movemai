@@ -1,8 +1,8 @@
 // Original 320 × 240 scenery. Cache only the active scene; all animation is in arena.
 const skies={
- orbit:['#110d3d','#363791','#db74ad'],bloom:['#6051a6','#ffafbf','#ffebaf'],
- city:['#562987','#fa596d','#ffce59'],lift:['#16224b','#187f85','#f8eb80'],
- relay:['#0b1148','#365bbb','#da82f0'],court:['#161535','#323273','#19b0b9']
+ orbit:['#301d42','#9e3f55','#ff965e'],bloom:['#91435f','#ff9678','#ffeaab'],
+ city:['#7f3851','#f56452','#ffce59'],lift:['#6c3452','#e75f36','#ffce69'],
+ relay:['#442243','#ac4148','#fca056'],court:['#47243d','#a23834','#ff934f']
 }
 let cached,previous
 export function backdrop(ctx,game,camera){
@@ -151,15 +151,15 @@ function paint(ctx,id){
  for(let i=0;i<135;i++)box(random(320),random(133),random(2)+1,1,'#fff4e8a8')
  if(orbit){
   // Rings pass behind the planet and come forward across its lower limb.
-  for(let j=-84;j<84;j++)box(223+j,68-j*.31,2,4,'#61bbee')
-  oval(223,66,40,40,'#6540ae');oval(219,62,36,36,'#b267cd')
+  for(let j=-84;j<84;j++)box(223+j,68-j*.31,2,4,'#ffa342')
+  oval(223,66,40,40,'#751e3d');oval(219,62,36,36,'#db543b')
   for(let j=-32;j<33;j+=4){
    const w=Math.sqrt(1200-j*j)
-   box(219-w,62+j,2*w,3,j<0?'#f294cd':'#7651c7')
+   box(219-w,62+j,2*w,3,j<0?'#ffc577':'#b63736')
   }
   for(let j=-84;j<84;j++){
    const y=68-j*.31+18*Math.sqrt(1-j*j/7056)
-   box(223+j,y,2,6,'#94e7ff');box(223+j,y+3,2,2,'#f7ffff')
+   box(223+j,y,2,6,'#ffde8e');box(223+j,y+3,2,2,'#f7ffff')
   }
  }else{
   oval(190,60,34,34,'#fff1b442');oval(190,60,27,27,'#fff6ca')
@@ -181,7 +181,7 @@ function paint(ctx,id){
   return
  }
  for(let i=0;i<86;i++)box(random(320),149+random(61),random(14)+4,2,'#ffddb659')
- const palette=pink?['#9f3466','#f76994','#ffc4cb']:grove?['#0b484e','#129070','#8ce767']:['#271f52','#633da0','#d694f6']
+ const palette=pink?['#9f3466','#f76994','#ffc4cb']:grove?['#59283d','#c14331','#ffb947']:['#271f52','#633da0','#d694f6']
  for(const s of [-1,1])tree(s===1?-10:330,s,210,palette)
  if(!grove&&!pink){
   box(0,171,320,4,'#ef7b85');box(0,175,320,4,ink)
@@ -194,7 +194,7 @@ function paint(ctx,id){
    box(x-7,y+3,15,19,'#ed4776');box(x-4,y+3,8,19,warm);box(x,y+26,2,6,rose)
   }
  }else{
-  box(0,208,320,32,grove?'#10344c':'#522955')
+  box(0,208,320,32,grove?'#421f38':'#522955')
   for(let j=0;j<345;j+=29)leaves(j,203+random(10),14,palette)
   if(grove)for(const x of [33,289,56,265]){
    const y=x===33||x===289?111:142

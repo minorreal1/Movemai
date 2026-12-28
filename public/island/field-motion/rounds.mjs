@@ -1,5 +1,5 @@
 // Game clock counts only fresh, tracked frames. All scores are round-local.
-import {MotionRound, PalmRound, TouchRound} from './engine.mjs'
+import {MotionRound, PalmRound, TouchRound, orbitGoal, meetsStar} from './engine.mjs'
 const limit=(x,a,b)=>Math.max(a,Math.min(x,b))
 const sides=[-1,1,-1,-1,1,1,-1,1]
 const clamp01=x=>limit(x,0,1)
@@ -101,7 +101,7 @@ export class LiveRound {
   if(this.id==='bloom'){
    // Use the actual wrist coordinates instead of checking generic arm extension.
    const f=this.series.flower(this.baseline)
-   const inside=[raw[15],raw[16]].some(p=>visible(p)&&Math.hypot((1-p.x-f.x)*4/3,p.y-f.y)<f.radius)
+   const inside=[raw[15],raw[16]].some(p=>visible(p)&&p.y<this.baseline.hip-.54*this.baseline.scale&&Math.hypot((1-p.x-f.x)*4/3,p.y-f.y)<f.radius)
    if(body.armed&&inside){
     this.contact??=time
     this.status='hold'
@@ -145,7 +145,18 @@ export class Practice extends TouchRound {
   if(this.score>before){this.series.collect();return true}
   this.series.miss();return false
  }
- aim(x,y){
+ aim(x,y,from=null){
+  if(this.id==='orbit'){
+   const goal=orbitGoal(null,this.score,this.target,this.hard)
+   if(from){
+    const dx=(x-from.x)*4/3,dy=y-from.y
+    if(dx*goal.side<.055){this.series.miss();return false}
+    const t=clamp01(((goal.x-from.x)*4/3*dx+(goal.y-from.y)*dy)/(dx*dx+dy*dy))
+    x=from.x+(x-from.x)*t;y=from.y+(y-from.y)*t
+   }
+   if(!meetsStar(goal,x,y)){this.series.miss();return false}
+   return this.hit(goal.side)
+  }
   const f=this.series.flower()
   if(Math.hypot((x-f.x)*4/3,y-f.y)>Math.max(.10,f.radius)){
    this.series.miss();return false

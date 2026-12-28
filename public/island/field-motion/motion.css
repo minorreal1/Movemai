@@ -191,3 +191,10 @@ html[data-playing] #actions [data-lane]:first-child:nth-last-child(7)~button:not
  html[data-playing] #safety{font-size:12px}
  html[data-playing] .arena{width:min(100%,calc((100dvh - var(--top) - var(--bottom) - 82px)*1.33333))}
 }
+
+html:is([data-playing=paused],[data-playing=result]) #rotate{display:none}
+html[data-playing=paused] #hint{display:none}
+@media(orientation:landscape) and (max-height:494px){
+ html[data-playing=result] #actions button{min-width:43%}
+ html[data-playing=result] #status{font-size:14px}
+}

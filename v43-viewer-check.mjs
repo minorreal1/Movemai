@@ -95,7 +95,7 @@ test('Unsupported graphics requests no model and hands control to fallback exact
  assert.equal(a.requests.length,0)
  assert.equal(a.canvas.parent,null)
 })
-test('All five models expose moving joints, dyes and companion portraits; room references comparison strips',()=>{
+test('Rollback models retain joints, dyes and portraits, current MoveMate UI uses only pixel sprites',()=>{
  for(const id of STARTERS){
   const data=readFileSync(base+'models/'+id+'.glb')
   const glb=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
@@ -104,8 +104,9 @@ test('All five models expose moving joints, dyes and companion portraits; room r
   assert.ok(readFileSync(base+'models/'+id+'.webp').length>0)
  }
  for(const strip of ['friends.jpg','profiles.jpg']){
-  assert.ok(html.includes('models/'+strip))
+  assert.ok(!html.includes('models/'+strip))
   assert.ok(readFileSync(base+'models/'+strip).length>0)
  }
- for(const key of ['turnLeft','turnRight','faceFront','careCard'])assert.ok(html.includes('id="'+key+'"')&&room.includes("'"+key+"'"))
+ assert.doesNotMatch(room+html,/pet-view|models\/|3D|<canvas/)
+ for(const key of ['petArt','sunset','cardSprite','careCard'])assert.ok(html.includes('id="'+key+'"')&&room.includes("'"+key+"'"))
 })

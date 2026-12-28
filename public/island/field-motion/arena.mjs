@@ -1,3 +1,4 @@
+import {orbitGoal} from './engine.mjs'
 import {framingFor} from './framing.mjs'
 import {backdrop} from './scenery.mjs'
 import {angleSequence} from './rounds.mjs'
@@ -165,15 +166,19 @@ export function arena(ctx,id,state,pose,camera){
   sprite(trophy,320,231,13,[ink,milk,'#f79533',ink,gold,milk])
  }else if(id==='orbit'){
   const base=state.origin??{x:.5,y:.5,reach:.21},cx=640*base.x,cy=480*base.y
-  goalX=cx+target*640*base.reach;goalY=cy
-  const x=goalX,c=series.perfect?mint:'#ff9c5c'
+  const goal=orbitGoal(base,score,target,state.hard)
+  const x=goalX=goal.x*640,y=goalY=goal.y*480,c=series.perfect?mint:'#ff9c5c'
+  if(!wait&&neutral){
+   ring(x,y,25,ink,9);ring(x,y,25,gold,3);star(x,y,5,gold)
+  }
   if(!wait&&!neutral){
-   line(cx,cy,x,cy,ink,14);line(cx,cy,x,cy,c,6)
-   const r=43+Math.abs(series.beat-.6)*76
-   ring(x,cy,r,ink,9);ring(x,cy,r,c,4)
-   ring(x,cy,37,ink,30);ring(x,cy,42,c,series.perfect?10:5)
-   box(x-22,cy-22,44,44,ink)
-   star(x,cy,8,c)
+   line(cx,cy,x,y,ink,14);line(cx,cy,x,y,c,6)
+   const radius=goal.radius*480
+   const r=radius+Math.abs(series.beat-.6)*76
+   ring(x,y,r,ink,9);ring(x,y,r,c,4)
+   ring(x,y,radius-6,ink,25);ring(x,y,radius,c,series.perfect?10:5)
+   box(x-22,y-22,44,44,ink)
+   star(x,y,8,c)
    arrow(cx+target*(27+6*Math.sin(t*7)),cy-54,target,4,c)
   }
   ring(cx,cy,29,ink,13);ring(cx,cy,29,neutral?mint:milk,6)

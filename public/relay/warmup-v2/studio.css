@@ -1,20 +1,20 @@
 /* Keep the Field Arcade theme while preserving high-contrast coach content. */
-#arena #return{color:#fff6df;background:#292549;border-color:#536b5e;box-shadow:none}
-#arena details{color:#e3eee7;border-color:#536b5e}
-#arena details summary{color:#e3eee7;font-weight:800}
+#arena #return{color:#fff6df;background:#292549;border-color:var(--clay);box-shadow:none}
+#arena details{color:var(--cream);border-color:var(--clay)}
+#arena details summary{color:var(--cream);font-weight:800}
 #arena details a{color:#ffd465}
 #arena details .steps button{color:#15365b}
-#motionStage{background:#111e26;overflow:hidden}
+#motionStage{background:var(--night);overflow:hidden}
 #motionStage #canvas{position:absolute;inset:0;width:100%;height:100%}
-#motionFallback{color:#edf5ed}
-.studioControls{background:#1c2c26;color:#fff6df;padding:10px 12px 12px}
+#motionFallback{color:var(--cream)}
+.studioControls{background:var(--dusk);color:#fff6df;padding:10px 12px 12px}
 .studioControls #scrub{width:100%;margin:3px 0 9px;accent-color:#ffd465;min-height:24px;cursor:pointer}
 .studioControls .stageFloor{padding:0;background:none;display:flex;flex-wrap:wrap;gap:8px}
-.studioControls button{border-radius:12px;border:1px solid #698477;background:#293f35;color:#f1f8ef;box-shadow:none;min-height:44px}
-.studioControls button[aria-pressed=true]{background:#ffd465;color:#192419}
+.studioControls button{border-radius:12px;border:1px solid #698477;background:var(--clay);color:var(--cream);box-shadow:none;min-height:44px}
+.studioControls button[aria-pressed=true]{background:#ffd465;color:var(--dusk)}
 .studioControls #views{display:flex;gap:8px;margin-top:8px}
 .studioControls #views button{flex:1}
-#studioNote{margin:8px 0 0;color:#d7e9dc;font-size:14px;line-height:1.4}
+#studioNote{margin:8px 0 0;color:var(--cream);font-size:14px;line-height:1.4}
 #arena :focus-visible{outline:3px solid #ffd465;outline-offset:3px}
 #arena .panel :focus-visible,#arena details .steps :focus-visible{outline-color:#7f24de}
 @media(max-width:365px){.studioControls .stageFloor button{padding:4px 8px}}

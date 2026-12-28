@@ -7,9 +7,9 @@ import {planner,instant,localStamp,valid} from './public/relay/match-schedule.mj
 const places=JSON.parse(readFileSync('public/relay/venues.json'))
 const html=readFileSync('public/relay/match.html','utf8')
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
-test('Move Match has a single four-court venue, 7 sourced map additions and correct licensed photo',()=>{
+test('Move Match has a single four-court venue, 20 sourced map additions and correct licensed photo',()=>{
  const added=places.slice(10)
- assert.equal(new Set(places.map(v=>v.id)).size,17)
+ assert.equal(new Set(places.map(v=>v.id)).size,30)
  assert.equal(places.filter(v=>v.nameTH.includes('สนามบาสสี่สนาม')).length,1)
  assert.equal(places.find(v=>v.id==='kku-basket4').hoursPublished,null)
  for(const r of added){
@@ -46,5 +46,40 @@ test('Search recognizes local names, Thai numeral alias and English phrase',()=>
  for(const q of ['สนามบาสสี่สนาม','บาส 4 สนาม','4 courts']){
   scope.q=q
   assert.equal(scope.filter()[0].id,'kku-basket4')
+ }
+})
+
+test('Mobile map places the entire selected pin between actual controls and the venue card',()=>{
+ const scope={mapSurface:{},proj:()=>[5000,5000],mapCenter:[],document:{querySelector:s=>({getBoundingClientRect:()=>s==='.top'?{bottom:170}:{top:scope.bottom}})}}
+ runInNewContext(section('function viewport()', 'function px('),scope)
+ for(const [clientWidth,clientHeight,bottom] of [[320,568,330],[390,844,602],[844,390,90]]){
+  Object.assign(scope.mapSurface,{clientWidth,clientHeight})
+  scope.bottom=bottom
+  const v=scope.viewport()
+  assert.ok(5000-v.cy-54>=170)
+  assert.ok(5000-v.cy<(clientWidth<615?bottom:clientHeight))
+  assert.ok(5000-v.cx<clientWidth*.55)
+ }
+})
+test('Search Enter picks the only filtered venue or opens results, without intercepting composition',()=>{
+ const nodes={},$=id=>nodes[id]??={blur(){}}
+ let picked,open,results=places
+ const scope={$,filter:()=>results,pick:id=>picked=id,toggleSheet:value=>open=value,drawMap(){}}
+ runInNewContext(section("$('search').onkeydown=e=>","document.addEventListener('keydown'"),scope)
+ const enter=isComposing=>$('search').onkeydown({key:'Enter',isComposing,preventDefault(){}})
+ enter(true);assert.equal(open,undefined)
+ enter(false);assert.equal(open,true);assert.equal(picked,undefined)
+ results=places.filter(r=>r.sports.includes('sepak takraw'))
+ enter(false);assert.equal(picked,'pao-takraw')
+})
+test('13 additional OSM areas are distinct, mapped only and support venue-specific local plans',()=>{
+ const extra=places.slice(17)
+ assert.equal(extra.length,13)
+ assert.equal(new Set(extra.map(r=>r.sources[0])).size,13)
+ for(const venue of extra){
+  assert.match(venue.attribution,/ODbL 1.0/)
+  assert.equal(venue.locationType,'mapped feature centre')
+  assert.equal(venue.photo,undefined)
+  for(const sport of venue.sports) assert.ok(valid({venue:venue.id,sport,date:'2099-11-04',time:'15:00',capacity:4,party:true},places))
  }
 })

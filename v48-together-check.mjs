@@ -55,7 +55,7 @@ test('No identity fields or counts in private plans, no stale overwrite or unsaf
   assert.equal(planner(places,store).snapshot().find(x=>x.party).guests,1)
 })
 
-test('Deep link opens local venue planner. Thai and English seat actions reflect full and cancelled states',async()=>{
+test('Retired link returns to map. Existing local plans retain counts and cancellation without creating new seats',async()=>{
   const schedule=planner(places,memory())
   const nodes={},$=id=>nodes[id]??={querySelector:()=>null}
   let htmlOut,click,confirmCancel=false,picker=false
@@ -67,7 +67,9 @@ test('Deep link opens local venue planner. Thai and English seat actions reflect
   const section=(s,e)=>html.slice(html.indexOf(s),html.indexOf(e,html.indexOf(s)))
   runInNewContext(section('const sessions=','function form(kind'),scope)
   await runInNewContext(section("fetch('/relay/venues.json')",'</script>'),scope)
-  assert.match(htmlOut,/id="together"/)
+  assert.equal(htmlOut,undefined)
+  scope.showAgenda()
+  assert.match(htmlOut,/id="local-agenda"/)
   assert.match(htmlOut,/Choose a venue for a group/)
   const act=(session,row)=>click({target:{closest:()=>({dataset:{session,row}})}})
   act('new-party')
@@ -76,11 +78,17 @@ test('Deep link opens local venue planner. Thai and English seat actions reflect
   const {id}=schedule.snapshot()[0]
   act('manage',id)
   assert.match(htmlOut,/1\/3 · 2 open/)
+  assert.doesNotMatch(htmlOut,/add-seat|Move Together/)
   act('add-seat',id)
+  assert.equal(schedule.snapshot()[0].guests||0,0)
+  // Simulate an owner opening a v4.8 plan with two guests.
+  schedule.act('add-seat',id)
+  schedule.act('add-seat',id)
   scope.en=false
-  act('add-seat',id)
+  act('manage',id)
   assert.match(htmlOut,/3\/3 · เต็มแล้ว/)
-  assert.match(htmlOut,/data-session="add-seat"[^>]+disabled/)
+  assert.doesNotMatch(htmlOut,/data-session="add-seat"/)
+  assert.match(htmlOut,/data-session="drop-seat"/)
   assert.doesNotMatch(htmlOut,/try-guest/)
   act('delete',id)
   assert.equal(schedule.snapshot().length,1)

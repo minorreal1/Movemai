@@ -62,12 +62,15 @@ test('After Class navigation, opt-in storage, static teacher sample and local-on
  const read=p=>readFileSync('public/'+p,'utf8'),code=read('relay/day/day.mjs')
  assert.equal(read('index.html'),read('island/index.html'))
  assert.ok(read('island/field.mjs').includes('u.pathname+u.search+u.hash'))
- for(const name of ['Daily Move','Move Together','Move Journal'])assert.ok(read('index.html').includes(name))
+ for(const name of ['Daily Move','Move Together','Move Journal'])assert.ok(!read('index.html').includes(name))
  assert.match(read('relay/day/index.html'),/connect-src 'none'/)
  assert.doesNotMatch(code+read('relay/day/journal.mjs'),/fetch\(|sendBeacon|geolocation|coords|\.earned|transact\(|finishRound|indexedDB/)
  const exportCode=code.split("$('export').onclick")[1].split("$('ready').onchange")[0]
  assert.match(exportCode,/FICTIONAL_SAMPLE_ONLY/)
  assert.doesNotMatch(exportCode,/book\.|storage|summary\(|data\.days/)
- assert.match(read('relay/warmup-v2/game.js'),/notebook\?\.count\(remaining-next\)/)
- assert.match(read('island/field-motion/app.mjs'),/journalClock\?\.frame\(m.time,usable&&!slow&&result.status!=='calibrate'\)/)
+ assert.match(read('relay/day/index.html'),/0;url=\//)
+ assert.doesNotMatch(read('relay/day/index.html'),/<script/i)
+ for(const file of ['relay/warmup-v2/game.js','island/field-motion/app.mjs','relay/warmup.html','island/field-motion/index.html']){
+  assert.doesNotMatch(read(file),/journal\.mjs|journalBack|journalClock|notebook\?\./)
+ }
 })

@@ -3,9 +3,10 @@ import {STARTERS,progress,available} from '/relay/buddy-room/life.mjs'
 import {trial,balanceLabel,switchControl,PREF,VERSION,wearing,KEY,BUDDIES,derive,read,choose,transact,buddyProgress,DAY_CAP,PRACTICE_REWARD} from '/relay/buddy-room/save-slot.mjs'
 import {portrait,profile,storageKey} from '/relay/buddy-room/nursery.mjs'
 function buddyArt(b){
- const style=profile(b)
- if(!get(storageKey(b))||STARTERS.includes(b)&&!style.coat&&!style.iris&&!style.gaze&&!style.charm)return img(b)
- const svg=portrait(b,profile(b)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+ const style=profile(b),save=state(),data=derive(save.events)
+ const level=progress(style,data.experience[b],data.care[b]).stage
+ if(!available(style.variant,level))style.variant=0
+ const svg=portrait(b,style,wearing(save,b)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
 }
 const $=id=>document.getElementById(id), park=$('park'), panel=$('panel'), root=document.documentElement
@@ -13,17 +14,17 @@ const get=k=>{try{return localStorage.getItem(k)}catch{return null}}
 const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}}
 const L='mm-club-language',B=PREF
 let lang=(new URLSearchParams(location.search).get('lang')||get(L))==='en'?'en':'th'
-let id=BUDDIES.includes(get(B))?get(B):read(get(KEY)).buddy,dispose,clearGame,timeout
+let id=BUDDIES.includes(get(B))?get(B):read(get(KEY)).buddy,clearGame,timeout
 const t=(th,en)=>lang==='th'?th:en
 const names=[['ไมโล','Milo'],['บริติช','British'],['คอร์กี','Corgi'],['ชิบะ','Shiba'],['แมวสลิด','Tabby'],['จิ้งจอก','Fox'],['ฮอลแลนด์ลอป','Holland Lop'],['ค็อกคาเทล','Cockatiel'],['หงส์หยก','Budgie'],['แฮมสเตอร์','Hamster']]
-const name=b=>t(...names[BUDDIES.indexOf(b)]),img=b=>(STARTERS.includes(b)?'/relay/buddy-room/models/':'/island/')+b+'.webp',route=p=>'/'+p+'?lang='+lang
+const name=b=>t(...names[BUDDIES.indexOf(b)]),route=p=>'/'+p+'?lang='+lang
 const state=()=>choose(read(get(KEY),id),id)
 const intro=KEY+'-intro'
 function quick(){
  const href=$('launchNow').href
  function go(){put(intro,'done');location.assign(href)}
  if(get(intro)||get(B)||get(KEY)){go();return}
- show(t('เลือกคู่หูแล้วเล่นเลย','Pick a MoveMate and play'),'<p>'+t('แตะตามเป้า 8 ครั้ง ไม่ต้องใช้กล้อง เปลี่ยนคู่หูทีหลังได้','Tap 8 targets. No camera. Switch buddies any time.')+'</p><div class="roster">'+STARTERS.map(b=>'<button data-id="'+b+'"><img alt="" src="'+img(b)+'">'+name(b)+'</button>').join('')+'</div><button id="skip" class="row">'+t('ข้าม ไปเล่นเลย','Skip and play')+' ▶</button>')
+ show(t('เลือกคู่หูแล้วเล่นเลย','Pick a MoveMate and play'),'<p>'+t('แตะตามเป้า 8 ครั้ง ไม่ต้องใช้กล้อง เปลี่ยนคู่หูทีหลังได้','Tap 8 targets. No camera. Switch buddies any time.')+'</p><div class="roster">'+STARTERS.map(b=>'<button data-id="'+b+'"><img alt="" src="'+buddyArt(b)+'">'+name(b)+'</button>').join('')+'</div><button id="skip" class="row">'+t('ข้าม ไปเล่นเลย','Skip and play')+' ▶</button>')
  panel.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{put(B,btn.dataset.id);go()})
  $('skip').onclick=go
 }
@@ -45,7 +46,7 @@ function show(title,html){
 }
 $('close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel)panel.close()}
-panel.onclose=()=>{dispose?.();dispose=null;if(!panel.open)$('body').replaceChildren()}
+panel.onclose=()=>{if(!panel.open)$('body').replaceChildren()}
 function render(){
  root.lang=lang;$('lang').ariaLabel=t('เปลี่ยนเป็นภาษาอังกฤษ','Switch to Thai');root.classList.toggle('calm',get('mm-calm')==='yes');put(L,lang)
  const s=state(),p=buddyProgress(s);
@@ -58,13 +59,13 @@ function render(){
  $('wallet').ariaLabel=(trial?t('เหรียญทดสอบไม่จำกัด','Unlimited test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('lang').textContent=t('EN','TH');$('settings').ariaLabel=t('ตั้งค่า','Settings');$('profile').ariaLabel=t('เปลี่ยนคู่หู','Switch buddy');
  $('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
- $('model').textContent=STARTERS.includes(id)?'3D':'MoveMate'
+ $('model').textContent='MoveMate'
  $('start').onclick=play
 }
 window.addEventListener('storage',e=>{if([KEY,B,storageKey(id)].includes(e.key)){if(BUDDIES.includes(get(B)))id=get(B);render()}})
 $('lang').onclick=()=>{lang=t('en','th');const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render()}
 $('switch').onclick=$('profile').onclick=()=>{
- show(t('เลือกคู่หู','Pick a buddy'),'<div class="roster">'+STARTERS.map(b=>'<button aria-pressed="'+(b===id)+'" data-id="'+b+'"><img alt="" src="'+img(b)+'">'+name(b)+'</button>').join('')+'</div>')
+ show(t('เลือกคู่หู','Pick a buddy'),'<div class="roster">'+STARTERS.map(b=>'<button aria-pressed="'+(b===id)+'" data-id="'+b+'"><img alt="" src="'+buddyArt(b)+'">'+name(b)+'</button>').join('')+'</div>')
  panel.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{id=btn.dataset.id;put(B,id);panel.close();render();$('buddy').click()})
 }
 $('buddy').onclick=()=>{
@@ -86,24 +87,7 @@ $('settings').onclick=()=>{
  show(t('ตั้งค่า','Settings'),'<button class="row" id="calm">'+t('ลดการเคลื่อนไหว','Reduce motion')+' · '+(root.classList.contains('calm')?t('เปิด','On'):t('ปิด','Off'))+'</button><a class="row" href="'+route('island/field-motion/index.html')+'">'+t('เล่นผ่านกล้อง','Camera games')+' ↗</a><a class="row" href="/privacy.html">'+t('ความเป็นส่วนตัว','Privacy')+' ↗</a><a class="row" href="/relay/credits.txt">'+t('เครดิต','Credits')+' ↗</a>')
  $('calm').onclick=()=>{put('mm-calm',root.classList.contains('calm')?'no':'yes');render();$('settings').onclick()}
 }
-$('model').onclick=async()=>{
- if(!STARTERS.includes(id)){location.href=route('relay/buddy-room/index.html');return}
- show(name(id)+' · 3D','<div id="viewer"></div><p>'+t('ลากหรือใช้ลูกศรเพื่อหมุน','Drag or use arrows to rotate')+'</p>')
- const v=$('viewer'),s=state(),style=profile(id),data=derive(s.events)
- const stage=progress(style,data.experience[id],data.care[id]).stage
- if(!available(style.variant,stage))style.variant=0
- const fallback=()=>{
-  if(!v.isConnected)return
-  v.innerHTML='<img alt="" style="height:85%;max-width:90%;object-fit:contain" src="'+img(id)+'">'
-  v.nextElementSibling.textContent=t('3D ไม่พร้อม กำลังแสดงภาพคู่หู','3D unavailable. Showing your buddy portrait.')
- }
- try{
-  const {mountPet}=await import('/relay/buddy-room/pet-view.mjs')
-  if(!v.isConnected||!panel.open)return
-  const model=mountPet(v,{id,style,stage,equipped:wearing(s),onError:fallback})
-  dispose=()=>model.destroy()
- }catch{fallback()}
-}
+$('model').onclick=()=>{location.href=route('relay/buddy-room/index.html')}
 async function play(){
  if(panel.open)panel.close()
  try{await import('/island/play.js');if(park.hidden)return;park.hidden=true;$('arcade').hidden=false

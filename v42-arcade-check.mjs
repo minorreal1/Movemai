@@ -45,11 +45,26 @@ test('UI: all 6 cards run to a separate practice result without accessing the ca
  for(const card of $('#games').children){
   card.onclick()
   press('Touch practice')
-  for(let i=0;i<16&&$('#summary').hidden;i++)press($('#target').textContent)
+  for(let i=0;i<16&&$('#summary').hidden;i++){
+   if(i===3){
+    const score=$('#score').textContent,next=$('#target').textContent
+    press('Pause')
+    assert.equal($('#label').textContent,'PAUSED')
+    assert.equal(document.documentElement.dataset.playing,'paused')
+    press('Resume')
+    assert.equal($('#score').textContent,score)
+    assert.equal($('#target').textContent,next)
+   }
+   press($('#target').textContent)
+  }
   assert.equal($('#score').textContent,'08 / 08')
   assert.equal($('#summary').hidden,false)
   assert.match($('#summary b').textContent,/^\d+ PTS$/)
-  press('Play again')
+  assert.equal(document.documentElement.dataset.playing,'result')
+  press('Replay touch')
+  assert.equal($('#score').textContent,'00 / 08')
+  press('End')
+  assert.equal(document.documentElement.dataset.playing,undefined)
   assert.equal($('#summary').hidden,true)
   $('#back').onclick()
  }
