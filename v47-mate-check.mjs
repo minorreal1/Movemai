@@ -98,3 +98,53 @@ test('All starter and legacy saves display distinct sprites with three layers, r
  assert.equal(new Set(THEMES.map(t=>sunset(t,1))).size,THEMES.length)
  assert.equal(new Set([1,2,3,4].map(level=>sunset(THEMES[0],level))).size,4)
 })
+
+test('Care and wardrobe refresh preserve keyboard focus by item, including a failed read',t=>{
+ const previous=document.activeElement
+ try{
+  for(const [group,key,id] of [['careTracks','care','rest'],['wardrobe','item','bandana']]){
+   const create=value=>({dataset:{[key]:value},focus(){document.activeElement=this},matches:()=>false})
+   const replacement=create(id)
+   const original=node(group).querySelectorAll
+   t.mock.method(node(group),'querySelectorAll',q=>q==='button:not(:disabled)'?[create('other'),replacement]:original(q))
+   document.activeElement=create(id)
+   events.pageshow()
+   assert.equal(document.activeElement,replacement)
+   const read=t.mock.method(localStorage,'getItem',()=>{throw new Error('read blocked')})
+   document.activeElement=create(id)
+   events.pageshow()
+   assert.equal(document.activeElement,replacement)
+   read.mock.restore()
+   const modal=element()
+   document.activeElement=modal
+   events.pageshow()
+   assert.equal(document.activeElement,modal)
+  }
+ }finally{document.activeElement=previous}
+})
+
+test('Delayed close cannot cancel a newer purchase or charge it twice', t=>{
+ const before=new Map(saved),dialog=node('confirm')
+ try{
+  saved.clear()
+  t.mock.method(globalThis,'setTimeout',noop)
+  dialog.showModal=()=>{dialog.open=true}
+  dialog.close=()=>{dialog.open=false}
+  const item={dataset:{item:'bandana'},matches:()=>false}
+  t.mock.method(node('wardrobe'),'querySelectorAll',q=>q==='button'?[item]:[])
+  events.pageshow()
+  item.onclick()
+  node('abort').onclick()
+  item.onclick()
+  assert.equal(dialog.open,true)
+  dialog.onclose()
+  node('confirmBtn').onclick()
+  node('confirmBtn').onclick()
+  assert.equal(JSON.parse(saved.get(KEY)).events.filter(e=>e.type==='buy'&&e.item==='bandana').length,1)
+ }finally{
+  saved.clear()
+  for(const [k,v] of before)saved.set(k,v)
+  delete dialog.showModal
+  delete dialog.close
+ }
+})

@@ -149,7 +149,12 @@ function renderCare(c){
  },'<div class="carePreview" style="--care:'+t.color+'">'+careArt(t.id,lv)+'<strong>'+esc(label)+'</strong></div>',need<=0)
  });
 }
+// Save errors and cross-tab refreshes rebuild both button lists. Keep the
+// logical keyboard target without moving focus out of a dialog or toolbar.
 function render(){
+ const active=document.activeElement
+ const careId=active?.dataset?.care
+ const itemId=active?.dataset?.item
  for(const pet of [$('petbox'),$('estateBuddy')])delete pet.dataset.response
  const c=current(),r=lvl(c.level),next=lvl(c.level+1),b=buddyBy(state.buddy),it=itemBy(state.equipped);
  document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('home',tr('หน้าหลัก','Home'));text('lang',en?'ไทย':'EN');text('balance',issue?tr('ดูไม่ได้','N/A'):balanceLabel(c.balance));text('demoLabel',trial?tr('ทดสอบ','TEST'):tr('ฝึกซ้อม','Practice'));switchControl(tr,$('slotLabel'),$('slotSwitch'));text('roomLvl',tr('บ้าน Lv. ','Home Lv. ')+String(c.level).padStart(2,'0'));text('roomName',name(r));text('yourBuddy',tr('คู่หูของคุณ','Your companion'));text('buddyName',name(b));text('switchBuddy',tr('เลือกคู่หู','Pick buddy'));$('stage').dataset.level=String(Math.min(c.level,4));$('petbox').dataset.buddy=b.id;$('petbox').dataset.type='pixel';text('buddyStyle','MoveMate');text('equippedLabel',it?wearing(state).map(i=>name(itemBy(i))).join(' · '):tr('ตัวเริ่มต้น','Starter outfit'));renderEstate(c);
@@ -166,10 +171,11 @@ function render(){
  $('wardrobe').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
    if(!fresh())return;
    const i=itemBy(btn.dataset.item),d=current(),dec=i.slot==='decor';
+   const keyboard=btn.matches(':focus-visible')
    const showItem=()=>{
      view='room';
      if(!save(dec?toggleDecor(state,i.id):equip(state,i.id)))return false;
-     if(matchMedia('(max-width:850px)').matches)$('roomView').scrollIntoView({block:'start'});return true;
+     if(!keyboard&&matchMedia('(max-width:850px)').matches)$('roomView').scrollIntoView({block:'start'});return true;
    };
    if(d.owned.includes(i.id)){showItem();return}
    const preview=dec?'<div class="previewDecor">'+gear(i)+'</div>':
@@ -191,8 +197,17 @@ function render(){
  text('ledgerTitle',tr('ประวัติเหรียญฝึกซ้อม','Practice coin history'));text('ledgerNote',trial?tr('เซฟทดสอบ · ประวัติแสดงราคาปกติ ยอดยังคงเป็น ∞','Test save · History shows normal prices. Balance stays at ∞.'):tr('ยอดเริ่มต้น 100 เหรียญ • ไม่แลกเงินหรือรางวัลจริง','100 starting practice coins • no cash or real rewards'));text('reset',trial?tr('รีเซ็ตกระเป๋าทดสอบเท่านั้น','Reset test wallet only'):tr('รีเซ็ตเซฟฝึกซ้อม','Reset practice save'));text('privateText',tr('ข้อมูลอยู่ในเครื่องเท่านั้น • เหรียญไม่มีมูลค่าเงินจริง • ไม่เปิด GPS หรือกล้อง'+(!issue?'':' • เครื่องนี้บันทึกข้ามการรีเฟรชไม่ได้'),'Local only • no cash or prize value • no GPS or camera'+(!issue?'':' • persistence unavailable on this device')));
  $('history').innerHTML=[...c.history].reverse().slice(0,30).map(e=>'<div class="ledgerRow"><span>'+esc(e.type==='practice'?e.day+' · '+activity(e):e.type==='buy'?name(itemBy(e.item)):e.type==='care'?name(CARE_TRACKS.find(t=>t.id===e.track))+' · '+name(buddyBy(e.buddy))+' '+e.level:tr('อัปเกรดห้อง ','Room upgrade ')+e.level)+'</span><b class="'+(e.delta>0?'positive':'negative')+'">'+(e.delta>0?'+':'')+e.delta+' M</b></div>').join('')||'<p>'+tr('ยังไม่มีรายการ','No transactions yet')+'</p>';
  dailyCare();
+ if(careId||itemId){
+  const group=$(careId?'careTracks':'wardrobe')
+  const buttons=[...group.querySelectorAll('button:not(:disabled)')]
+  const same=buttons.find(b=>careId?b.dataset.care===careId:b.dataset.item===itemId)
+  const target=same||buttons[0]||$('roomView')
+  target.focus({preventScroll:true})
+  if(target.matches(':focus-visible'))target.scrollIntoView({block:'nearest'})
+ }
 }
-$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));try{localStorage.setItem('mm-club-language',en?'en':'th')}catch{}render()};$('buddyBtn').onclick=()=>openWizard(0);$('closeBuddy').onclick=()=>$('buddyDialog').close();$('buddyDialog').onclose=()=>$('buddyBtn').focus();$('abort').onclick=()=>$('confirm').close();$('confirmBtn').onclick=()=>{let act=pending;pending=null;$('confirm').close();act?.()};$('confirm').onclose=()=>{pending=null};
+$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));try{localStorage.setItem('mm-club-language',en?'en':'th')}catch{}render()};$('buddyBtn').onclick=()=>openWizard(0);$('closeBuddy').onclick=()=>$('buddyDialog').close();$('buddyDialog').onclose=()=>$('buddyBtn').focus();$('abort').onclick=()=>$('confirm').close();$('confirmBtn').onclick=()=>{let act=pending;pending=null;$('confirm').close();act?.()};// A queued close can arrive after the player opens another confirmation.
+$('confirm').onclose=()=>{if(!$('confirm').open)pending=null};
 $('unequip').onclick=()=>{if(!fresh())return;save(equip(state,null))};
 $('upgrade').onclick=()=>{
  if(!fresh())return;
