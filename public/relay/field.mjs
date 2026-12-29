@@ -1,6 +1,7 @@
 import {extraSites} from './review-names.mjs'
 import {Trail,anchors,sites,sections} from './pilot.mjs'
-import {instruction} from './walk-network.mjs'
+import {distance} from './quest-walk.mjs'
+import {azimuth,instruction} from './walk-network.mjs'
 import {compass} from './north.mjs'
 const s=new Trail()
 let follow=true,autoFrame=true
@@ -29,12 +30,15 @@ function bounds(pts,max=19){
 const area=zone.map(([lon,lat])=>({lon,lat}))
 const fit=()=>bounds(area,18).z
 let center=bounds(area,18).center,z=fit(),online=false,drag=null,focused=false,inspect=null
+// A survey reference can frame the map, never supply route geometry or guidance.
+function candidate(){return s.fix&&!s.target&&!inspect?(s.example?.stop||s.near):null}
 function frame(){
  center=s.fix||s.preview||bounds(area,18).center
  if(!autoFrame)return
  z=s.fix?19:s.preview?17:fit()
- const path=s.route||inspect||s.example
+ const path=s.route||inspect
  if(path&&!focused)({center,z}=bounds([...(s.fix||s.preview?[s.fix||s.preview]:[]),...path.points]))
+ else if(!path&&!focused&&s.fix&&candidate())({center,z}=bounds([s.fix,candidate()]))
 }
 function recenter(){
  follow=autoFrame=true;focused=false;inspect=null;frame();draw()
@@ -79,7 +83,7 @@ function draw(){
   ctx.stroke()
  }
 
- const path=s.route||inspect||s.example
+ const path=s.route||inspect
  if(path){
   const live=!!s.route
   ctx.beginPath()
@@ -102,7 +106,7 @@ function draw(){
   ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke()
  }
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 13px system-ui'
- const selected=a=>a===s.target||a===path?.stop||a===inspect?.start
+ const selected=a=>a===candidate()||a===s.target||a===path?.stop||a===inspect?.start
  for(const a of [...anchors].sort((a,b)=>Number(selected(a))-Number(selected(b)))){
   const active=selected(a),[x,y]=point(a)
   if(active)ring(a,17,'#ffdf7840','#ffd465')
@@ -110,10 +114,11 @@ function draw(){
   ring(a,compact?5:11,s.checked.has(a)?'#8bfeb6':active?'#ffdc73':'#fff4db','#19162c')
   if(compact)continue
   ctx.fillStyle='#181530';ctx.fillText(a.n,x,y)
-  if(active&&y>86){
+  if(active&&y>48){
    ctx.font='bold 14px Thai,system-ui';ctx.lineWidth=4;ctx.strokeStyle='#172039'
-   const label=a[en?'en':'th'],tx=Math.max(64,Math.min(w-83,x))
-   ctx.strokeText(label,tx,y-31);ctx.fillStyle='#fff7d4';ctx.fillText(label,tx,y-31)
+   const label=a[en?'en':'th'],pad=Math.min(w*.33,(ctx.measureText(label)?.width||108)/2+6)
+   const tx=Math.max(pad,Math.min(w-pad-49,x)),ty=y<92?y+30:y-31
+   ctx.strokeText(label,tx,ty);ctx.fillStyle='#fff7d4';ctx.fillText(label,tx,ty)
   }
  }
  const unit=156543*Math.cos(center.lat*Math.PI/180)/2**z
@@ -125,7 +130,13 @@ function draw(){
   const [mx,my]=point(marker)
   $('cone').style.left=mx+'px';$('cone').style.top=my+'px'
   ring(marker,marker.a*2**z/(156543*Math.cos(marker.lat*Math.PI/180)),s.fix?'#48bdff50':'#ffd46535',s.fix?'#68cdff':'#ffd465')
-  ring(marker,7,s.fix?'#017fe4':'#da7a00','#fff')
+  ring(marker,8,s.fix?'#017fe4':'#da7a00','#fff')
+  const label=s.fix?t('คุณ','YOU'):t('โดยประมาณ','Approx.')
+  const dx=mx>w*.6?-1:1
+  ctx.font='bold 13px Thai,system-ui';ctx.lineWidth=4;ctx.strokeStyle='#10162f'
+  ctx.fillStyle=s.fix?'#92e6ff':'#ffd58c'
+  ctx.textAlign=dx>0?'left':'right'
+  ctx.strokeText(label,mx+dx*15,my+14);ctx.fillText(label,mx+dx*15,my+14)
  }
 }
 function shift(dx,dy){
@@ -195,12 +206,22 @@ const states={
 const safety=()=>t('หยุดก่อนดูจอ ตรวจทุกช่วงกับครู ไม่มีเหรียญหรือการรับรองจากโรงเรียน','Stop to look. Check the path with staff. No rewards or school certification.')
 const name=a=>a.n+' · '+a[en?'en':'th']
 const metres=n=>Math.round(n)+t(' ม.',' m')
+function cardinal(angle){
+ const face=en?['N','NE','E','SE','S','SW','W','NW']:['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ']
+ return face[Math.round(angle/45)%8]
+}
+function referenceText(point){
+ const hint=s.example?metres(s.example.length)+t(' ตามแนว OSM',' on mapped footways')
+  :metres(s.range)+t(' แนวตรง',' straight-line')
+ // No bearing when the location uncertainty could include the reference.
+ const bearing=distance(s.fix,point)>s.fix.a?cardinal(azimuth(s.fix,point)):null
+ return hint+(bearing?t(' · หมุดอยู่ทาง',' · Pin to ')+bearing:'')+t(' · อ้างอิงเท่านั้น ห้ามเดินตาม',' · Reference only. Do not follow.')
+}
 function directions(path){
  const {heading,turn,metres:amount}=instruction(path.points)
  if(heading===null||path.length<4)return t('หยุดในจุดปลอดภัยเพื่อเช็ก GPS','Stop safely for the GPS check.')
- const face=en?['N','NE','E','SE','S','SW','W','NW']:['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ']
  const action=turn?(turn<0?t(' แล้วเลี้ยวซ้าย',' then turn left'):t(' แล้วเลี้ยวขวา',' then turn right')):''
- return t('ไปทางทิศ','Head ')+face[Math.round(heading/45)%8]+' '+metres(amount)+action
+ return ['↑','↗','→','↘','↓','↙','←','↖'][Math.round(heading/45)%8]+t(' ไปทาง',' Head ')+cardinal(heading)+' '+metres(amount)+action
 }
 function review(leg){
  if(s.approved.has(leg)){s.remove(leg);recenter();labels();return}
@@ -228,23 +249,23 @@ function paint(){
  const {fix,near,arrived,target,quality,checked,ready,samples,since,route,example}=s
  const live=watch!==null
  if(target)inspect=null
- const pending=inspect||example
+ const ref=candidate()
  txt('count',t('ทดสอบส่วนตัว · ตรวจทางแล้ว ','Private test · Checked ')+s.approved.size+'/'+sections.length+' · '+t('ถึงแล้ว ','Visits ')+s.completed)
- txt('pilot',route?'SMD · GPS':pending?t('แนวสำรวจ · ห้ามเดินตาม','Survey only · Do not follow'):'SMD · FIELD TEST')
+ txt('pilot',route?t('ทางที่ตรวจกับครู · GPS','Checked path · GPS'):inspect?t('แนวสำรวจ · ห้ามเดินตาม','Survey only · Do not follow'):fix?t('ยังไม่นำทาง','No guidance'):'SMD · FIELD TEST')
  txt('overview',t('ดูภาพรวม','Overview'))
  $('sample').hidden=!!target||live&&!fix
  txt('sample',!inspect?t('ดูแนวทางเท้า','View footways'):inspect===sections.at(-1)?t('ปิดตัวอย่าง','Close preview'):t('ดูช่วงถัดไป','Next section'))
  $('follow').disabled=!s.fix&&!s.preview
- txt('place',target?(arrived?'✓ ':'')+name(target):inspect?inspect.start[en?'en':'th']+' ↔ '+inspect.stop[en?'en':'th']:example?t('ใกล้สุดบนแนวสำรวจ','Closest on survey path')+' · '+example.stop[en?'en':'th']:fix?t('ยังไม่มีทางจากจุดนี้','No mapped route here'):t('สาธิตมอดินแดง','Satit Modindang'))
+ txt('place',target?(arrived?'✓ ':'')+name(target):inspect?inspect.start[en?'en':'th']+' ↔ '+inspect.stop[en?'en':'th']:ref?(example?t('ใกล้สุดตามแนวสำรวจ','Closest on mapped paths'):t('หมุดใกล้สุดทางตรง','Closest by air'))+' · '+name(ref):t('สาธิตมอดินแดง','Satit Modindang'))
  const gps=Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+t(' ม.',' m'):'GPS'
  txt('signal',fix?gps+' · '+(route?t('ตรงแนวทางเท้า','On path'):example?t('แนวสำรวจ ','Survey ')+name(example.stop):t('หมุดอ้างอิง ','Reference ')+name(near)):(live&&Number.isFinite(accuracy)?gps+' · ':'')+t(...states[quality]))
  txt('guide',arrived?(s.choices().length?t('ยืนยันแล้ว เลือกสุ่มเมื่อพร้อม','Confirmed. Draw again when ready.'):t('ถึงแล้ว · รอเส้นทางถัดไป','Confirmed · Waiting for a reachable leg.')):
   route?t('เหลือ ','Remaining ')+metres(route.length)+' · '+t('ประมาณ ','about ')+(route.length<4?0:Math.ceil(route.length/72))+t(' นาที',' min')+' · '+directions(route):
   target?t('พักการนำทาง รอ GPS ที่ตรงกับทางที่ตรวจแล้ว','Guidance paused. Waiting for a match on a checked path.'):
-  pending?metres(pending.length)+t(' ตามแนวทางเท้า OSM · ยังไม่ผ่านการตรวจ',' along OSM footways · awaiting review'):
-  fix?t('ดูตำแหน่งได้ แต่ยังเชื่อมต่อทางเท้าที่ตรวจแล้วไม่ได้','Position shown. No match on a checked footway yet.'):
+  inspect?metres(inspect.length)+t(' ตามแนวทางเท้า OSM · ยังไม่ผ่านการตรวจ',' along OSM footways · awaiting review'):
+  ref?referenceText(ref):
   live?t('ยังไม่มีตำแหน่งที่ใช้จับคู่ทางเท้าได้','Waiting for a usable location.'):
-  t('เปิด GPS เพื่อหาจุดแรกตามระยะเดิน แล้วไปถึงก่อนสุ่มจุดถัดไป','Use GPS to find the shortest walk. Confirm arrival before drawing the next stop.'))
+  t('GPS แสดงหมุดใกล้สุดก่อน ตรวจทางกับครูเพื่อเปิดนำทาง ยืนยันถึงแล้วจึงสุ่มได้','GPS shows a nearby reference. Check a path with staff for guidance. Confirm arrival to unlock random.'))
  const active=!!route&&!arrived
  $('leg').hidden=!active||s.initial<1
  $('leg').ariaLabel=t('ความคืบหน้าตามระยะทาง','Walking progress')
@@ -253,14 +274,16 @@ function paint(){
   arrived&&s.choices().length?t('สุ่มได้หนึ่งครั้งจากจุดที่มีทางต่อในรอบนี้','Draw once from connected stops in this session.'):
   active?(ready?t('ตำแหน่งนิ่งแล้ว กดยืนยันเมื่อถึงจริง','Stable fix. Confirm only if you have arrived.'):t('หยุดภายใน 18 ม. รวมค่าคลาดเคลื่อน รอ 3 ครั้งอย่างน้อย 6 วินาที','Stand still within 18 m including uncertainty for 3 fixes over ≥6 s.')):
   arrived&&!s.choices().length?t('รอ GPS บนเส้นเดิม หรือตรวจทางเชื่อมเพิ่มกับครู','Wait for GPS on this path or check another section with staff.'):
-  live&&fix&&!s.approved.size?t('GPS ใช้งานได้ · ยังไม่มีทางที่ตรวจครบ ดูเส้นประเพื่อสำรวจเท่านั้น','GPS working · No checked routes. Dashed lines are for review only.'):
+  live&&fix&&!target?(s.reviewing&&s.approved.size?t('พักสำรวจอยู่ กดเริ่มที่จุดใกล้สุดในแผงตรวจทาง','Survey paused. Select Nearest first in the review panel.'):
+   !s.approved.size?t('ยังไม่มีทางที่ตรวจแล้ว ให้ครูตรวจหมุดทั้งสองและทางทั้งช่วงก่อน','No checked paths. Check both ends and the entire section with staff.'):
+   t('GPS ไม่ตรงทางที่ตรวจแล้ว หยุดในจุดปลอดภัย ห้ามเดินลัด','Not on a checked path. Stop safely. Do not take a shortcut.')):
   live?t('ต้องแม่นยำ ±10 ม. หรือดีกว่า แนวเส้นประยังใช้นำทางไม่ได้','Accuracy must be ±10 m or better. Dashed lines are for survey only.'):
   t('พิกัดอยู่บนเครื่อง ไม่เก็บประวัติ หยุดเมื่อสลับแอป','Location stays on this page. No log. Stops when hidden.'))
  const holding=!!fix&&!arrived&&since!==null
  $('lock').hidden=!holding&&!active
- if(holding&&(!checked.has(near)||active)){
+ if(holding&&active){
   const secs=Math.min(6,Math.floor((fix.time-since)/1000))
-  txt('detail',ready?(active?t('ตำแหน่งนิ่งแล้ว ยืนยันเมื่อถึงจริง','Stable fix. Confirm only at the stop.'):t('ตรวจหมุดกับครูได้ที่แผงด้านล่าง','Ready for staff review in the panel below.')):
+  txt('detail',ready?t('ตำแหน่งนิ่งแล้ว ยืนยันเมื่อถึงจริง','Stable fix. Confirm only at the stop.'):
    t('หยุดนิ่ง · ','Stand still · ')+secs+'/6 '+t('วินาที','s')+' · GPS '+Math.min(3,samples)+'/3')
  }
  $('lock').value=since===null?0:100*Math.min(1,(fix.time-since)/6000,samples/3)
@@ -270,14 +293,19 @@ function paint(){
  bearingLabel()
  $('mark').hidden=!live||!!target||checked.has(near)
  $('mark').disabled=!ready
- txt('mark',t('ตรวจจุดที่ยืนอยู่','Check this spot')+(near?' · '+near.n:''))
+ txt('mark',holding?t('ตรวจจุดที่ยืนอยู่','Check this spot')+' · '+name(near):t('รอยืนนิ่งตรงหมุดที่ตรวจกับครู','Wait at a staff-checked stop'))
+ if(holding&&!ready&&!target)txt('mark',$('mark').textContent+' · '+Math.min(3,samples)+'/3 GPS · '+Math.min(6,Math.floor((fix.time-since)/1000))+'/6 '+t('วิ','s'))
  $('begin').hidden=!live||!s.approved.size
  $('begin').disabled=!fix&&!target
  txt('begin',s.reviewing?t('เริ่มที่จุดใกล้สุด','Nearest first'):t('หยุดภารกิจเพื่อตรวจทาง','Stop to survey'))
  $('arrive').hidden=!live||!target||arrived;$('arrive').disabled=!ready||!route
  txt('arrive',t('ยืนยันว่าถึงแล้ว','Confirm arrival'))
- $('another').hidden=!live||!arrived;$('another').disabled=!s.choices().length
- txt('another',(arrived?'':'▣ ')+t('สุ่มจุดถัดไป','Random next'))
+ $('checkPath').hidden=!live||!!target||!fix
+ txt('checkPath',t('ตรวจทางกับครู','Check with staff'))
+ $('another').hidden=!live
+ $('another').disabled=!arrived||!s.choices().length
+ txt('another',!arrived?t('สุ่มจุดถัดไป · ล็อกจนยืนยันถึง','Random next · Confirm arrival first'):
+  s.choices().length?t('สุ่มจุดถัดไป','Random next'):t('สุ่มจุดถัดไป · รอทางเชื่อม','Random next · Awaiting link'))
  $('unsafe').hidden=!target
  txt('unsafe',t('จุดนี้ใช้ไม่ได้ · ถอนจุด','Unsafe or inaccessible · Remove stop'))
  $('handoff').hidden=!target||arrived||!fix||!!route
@@ -286,7 +314,7 @@ function paint(){
  txt('handoff',t('ตรวจทางใน Google Maps ↗ ส่งเฉพาะจุดหมาย','Open Google Maps ↗ Destination only'))
  txt('warning',safety())
  txt('staff',t('ตรวจจุดและเส้นทางกับครู','Check stops & paths with staff')+' · '+checked.size+'/'+anchors.length)
- txt('rules',t('ยืนนิ่งตรงหมุดที่ตรวจแล้วกับครูทั้งสองปลายทาง รอ GPS คลาดเคลื่อน ≤10 ม. อย่างน้อย 6 วินาที กดยืนยันทีละหมุด แล้วตรวจทางทั้งช่วงก่อนเปิดนำทาง ปิดหน้านี้เพื่อล้างผล','At each endpoint checked with staff, stand still for at least 6 s with accuracy ≤10 m and mark it. Check the full section before enabling guidance. Closing the page clears checks.'))
+ txt('rules',t('เลือกคู่ 3 ↔ 16 หรือ 10 ↔ 16 เท่านั้น หมุดอื่นยังไม่มีทางเชื่อม ยืนนิ่งตรงหมุดที่ตรวจแล้วกับครูทั้งสองปลายทาง รอ GPS คลาดเคลื่อน ≤10 ม. อย่างน้อย 6 วินาที กดยืนยันทีละหมุด แล้วตรวจทางทั้งช่วงก่อนเปิดนำทาง ปิดหน้านี้เพื่อล้างผล','Only 3 ↔ 16 and 10 ↔ 16 connect. At each endpoint checked with staff, stand still for at least 6 s with accuracy ≤10 m and mark it. Check the full section before enabling guidance. Closing the page clears checks.'))
  for(const {leg,view,check} of controls){
   const pair=leg.start[en?'en':'th']+' ↔ '+leg.stop[en?'en':'th']
   view.hidden=!!target;view.textContent=t('ดูแนว · ','Inspect · ')+pair+' · '+metres(leg.length)
@@ -375,6 +403,11 @@ function start(){
 }
 $('info').onclick=()=>modal('Move Quest',t('1. เฉพาะเจ้าของ ให้ครูตรวจทางเท้าหน้างาน\n2. เปิด GPS ตรวจสองปลายทางและยืนยันทางทั้งช่วงกับครู\n3. เริ่มจากจุดใกล้สุด ยืนยันเมื่อถึงก่อนสุ่มต่อ\n4. หยุด GPS เมื่อจบ ปิดหน้าเพื่อล้างจุดที่ตรวจ','1. Check the footway with school staff.\n2. Use GPS to check both stops and confirm the whole path with staff.\n3. Start at the nearest. Confirm arrival before a random next stop.\n4. Stop GPS, then close this page to clear the checklist.'),t('ปิด','Close'))
 $('gpsStart').onclick=()=>modal(t('เปิด GPS ตอนนี้ไหม','Start GPS?'),safety()+t(' ตำแหน่งอยู่ในหน้านี้เท่านั้น หยุดได้ทุกเมื่อ',' Precise location stays here. Stop any time.'),t('ขอตำแหน่ง','Request location'),start)
+$('checkPath').onclick=()=>{
+ $('survey').open=true
+ $('staff').focus()
+ $('survey').scrollIntoView?.({block:'start'})
+}
 $('mark').onclick=()=>{
  const a=s.near
  if(!a||!s.ready)return

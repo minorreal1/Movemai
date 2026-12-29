@@ -66,3 +66,10 @@ html.campus #home{color:var(--acid)}
 #dashboard #sample{background:transparent;border-color:#9482bc;color:var(--ink)}
 #dashboard .actions button{flex-basis:115px;line-height:1.3}
 @media(max-height:460px) and (min-width:640px){#stage #tools{top:49%}#stage #north{top:7px}#stage #scale{right:74px}}
+
+#dashboard #mission button{min-height:48px;flex:1 1 120px;padding:7px;font-size:15px}
+#dashboard #another:disabled{background:#302940;border:1px dashed #9786ad;color:#f6eada;opacity:1;font-size:14px}
+#dashboard :is(#guide,#detail){margin:5px 0;line-height:1.45}
+#dashboard #signal{color:#ffdf98}
+#dashboard #survey{scroll-margin:10px}
+#dashboard #staff:focus-visible{outline:2px solid #ffd465;outline-offset:2px}

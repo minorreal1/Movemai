@@ -17,8 +17,12 @@
 <section id="dashboard">
 <div id="count"></div><h2 id="place"></h2><progress id="leg" max="100" value="0" hidden></progress>
 <p id="guide"></p><strong id="signal" role="status"></strong><p id="detail"></p><progress id="lock" max="100" value="0" hidden></progress>
+<div class="actions" id="mission">
+<button id="checkPath" class="primary" aria-controls="survey" hidden></button>
+<button id="arrive" class="primary" hidden></button>
+<button id="another" class="primary" aria-describedby="guide" hidden></button>
+</div>
 <div class="actions"><button id="gpsStart" class="primary"></button><button id="sample"></button><button id="stop" hidden></button><button id="compass" hidden></button></div>
-<div class="actions"><button id="arrive" class="primary" hidden></button><button id="another" class="primary" hidden></button></div>
 <button id="unsafe" hidden></button><a id="handoff" target="_blank" rel="noopener noreferrer" hidden></a>
 <p id="bearing" hidden></p><p id="warning"></p>
 <details id="survey"><summary id="staff"></summary><p id="rules"></p>

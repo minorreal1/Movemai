@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {sections} from './public/relay/pilot.mjs'
 import {Survey,anchors,inside,sites} from './public/relay/field-session.mjs'
 import {features} from './public/relay/campus.mjs'
 import {distance} from './public/relay/quest-walk.mjs'
@@ -53,10 +54,11 @@ test('Only destination goes to Maps. Pilot cannot upload, store a fix, or credit
 test('Real page handlers request only on consent. Simulated denial, outside, stop, hidden + late fixes',async()=>{
  const fields={},events={},noop=()=>{},ctx=new Proxy({},{get:()=>noop})
  for(const [,id] of read('field.html').matchAll(/id="([^"]+)"/g))fields[id]={style:{},ariaLabel:'',setAttribute:noop,removeAttribute:noop,showModal:noop,close:noop,focus:noop,clientWidth:320,clientHeight:260,getContext:()=>ctx,replaceChildren:noop}
+ fields.paths.replaceChildren=(...buttons)=>{fields.paths.buttons=buttons}
  let received,fail,requests=0,cleared=0
  const geolocation={watchPosition(fn,err){requests++;received=fn;fail=err;return 0},clearWatch(){cleared++}}
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{geolocation}})
- Object.assign(globalThis,{window:{isSecureContext:true},addEventListener:noop,document:{getElementById:id=>fields[id],addEventListener(k,f){events[k]=f},documentElement:{},createElement:()=>({})},location:{search:'?lang=en'},devicePixelRatio:1,ResizeObserver:class{observe(){}},setInterval:noop,clearInterval:noop})
+ Object.assign(globalThis,{window:{isSecureContext:true},addEventListener:noop,document:{getElementById:id=>fields[id],addEventListener(k,f){events[k]=f},documentElement:{},createElement:()=>({append:noop})},location:{search:'?lang=en'},devicePixelRatio:1,ResizeObserver:class{observe(){}},setInterval:noop,clearInterval:noop})
  await import('./public/relay/field.mjs')
  const {gpsStart,agree,signal,stop}=fields
  gpsStart.onclick();assert.equal(requests,0)
@@ -67,7 +69,10 @@ test('Real page handlers request only on consent. Simulated denial, outside, sto
  received(pos(anchors[0],Date.now()-3000,29));assert.match(fields.detail.textContent,/approximate/);assert.ok(fields.mark.disabled)
  received(pos(anchors[1],Date.now()));assert.match(signal.textContent,/Administration/)
  assert.equal(fields.sample.hidden,false)
- assert.equal(fields.another.hidden,true)
+ assert.equal(fields.another.hidden,false);assert.equal(fields.another.disabled,true)
+ assert.match(fields.guide.textContent,/straight-line.*Do not follow/)
+ assert.match(fields.detail.textContent,/No checked paths/)
+ fields.checkPath.onclick();assert.equal(fields.survey.open,true)
  const zoomed=fields.scale.textContent
  fields.overview.onclick()
  assert.notEqual(fields.scale.textContent,zoomed)
@@ -76,11 +81,47 @@ test('Real page handlers request only on consent. Simulated denial, outside, sto
  fields.sample.onclick()
  assert.match(fields.guide.textContent,/awaiting review/)
  assert.equal(fields.arrive.hidden,true)
- assert.equal(fields.another.hidden,true)
+ assert.equal(fields.another.hidden,false);assert.equal(fields.another.disabled,true)
  fields.follow.onclick()
  received(pos(anchors[0],Date.now()-2000,22));assert.match(signal.textContent,/Administration/)
  document.hidden=true;events.visibilitychange();assert.equal(cleared,2);received(pos(anchors[1],Date.now()))
  assert.match(signal.textContent,/stopped/);assert.equal(stop.hidden,true)
+ // Exercise the actual buttons with synthetic timestamps and a fresh survey.
+ document.hidden=false
+ const original=Date.now
+ let now=clock+100000
+ Date.now=()=>now
+ try{
+  const [leg]=sections,[a,u]=leg.points,b=leg.stop
+  const mid={lat:.4*a.lat+.6*u.lat,lon:.4*a.lon+.6*u.lon}
+  const emit=(spot,dt=3000)=>received(pos(spot,now+=dt,3))
+  gpsStart.onclick();agree.onclick();emit(mid)
+  assert.match(fields.place.textContent,/Closest on mapped paths.*A2/)
+  assert.match(fields.guide.textContent,/39 m.*Reference only/)
+  assert.equal(fields.another.disabled,true)
+  for(const spot of [a,b]){
+   emit(spot,90000);emit(spot);emit(spot)
+   assert.equal(fields.mark.disabled,false)
+   fields.mark.onclick();agree.onclick()
+  }
+  assert.equal(fields.arrive.hidden,true)
+  fields.paths.buttons[1].onclick();agree.onclick()
+  fields.begin.onclick();emit(mid,90000);fields.begin.onclick()
+  assert.match(fields.guide.textContent,/Remaining 39 m.*← Head W/)
+  assert.equal(fields.arrive.disabled,true)
+  emit(a,90000);emit(a);assert.equal(fields.arrive.disabled,true)
+  emit(a);assert.equal(fields.arrive.disabled,false)
+  assert.equal(fields.another.disabled,true)
+  fields.arrive.onclick();assert.equal(fields.another.disabled,false)
+  fields.another.onclick();assert.equal(fields.another.disabled,true)
+  assert.match(fields.guide.textContent,/Remaining 111 m/)
+  assert.match(fields.count.textContent,/Visits 1/)
+  fields.another.onclick();assert.match(fields.guide.textContent,/Remaining 111 m/)
+  fail({code:3});assert.equal(fields.arrive.disabled,true)
+  assert.match(fields.guide.textContent,/Guidance paused/)
+  assert.equal(fields.another.disabled,true)
+ }finally{Date.now=original;stop.onclick()}
+
 })
 test('A centre inside campus with an overlapping accuracy circle is never eligible',async()=>{
  const {edgeDistance}=await import('./public/relay/field-session.mjs')
