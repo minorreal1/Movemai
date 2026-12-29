@@ -197,9 +197,9 @@ body .sheet .act.primary{box-shadow:0 3px #c56839;color:#211b42}
 .statsBlock .range{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #panel .statsBlock .range button{background:#392d50;color:#ffe4c2;border:1px solid #8c6483;border-radius:10px;padding:4px}
 #panel .statsBlock .range [aria-pressed=true]{color:#341935;background:#ffd465;box-shadow:0 3px #ac4b41}
-#activityStats [aria-live]{max-height:38svh;overflow:auto;margin-top:10px}
-#activityStats [aria-live]>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #a079973d}
-#activityStats [aria-live] b{font-variant-numeric:tabular-nums;text-align:end}
+#activityStats [role=region]{max-height:38svh;overflow:auto;margin-top:10px}
+#activityStats [role=region]>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #a079973d}
+#activityStats [role=region] b{font-variant-numeric:tabular-nums;text-align:end}
 .statsBlock summary{cursor:pointer;padding-block:12px;font-weight:bold}
 .statsBlock table{width:100%;font-size:13px;text-align:center}
 .statsBlock td{font-variant-numeric:tabular-nums}
@@ -213,3 +213,9 @@ html[data-scene=bell] #panel::backdrop{background:#0e0927b8}
 #panel .statsBlock table td,#panel .statsBlock table th{padding-block:5px}
 #panel button{min-height:44px}
 #panel button:focus-visible,#panel summary:focus-visible{outline:3px solid #ffc866;outline-offset:2px}
+
+#panel[open]:has(.statsBlock){display:flex;flex-direction:column;overflow:hidden;padding:12px 0 0}
+#panel:has(.statsBlock) .heading{padding:0 16px 10px;margin:0;border-bottom:1px solid #554363}
+#panel #body:has(.statsBlock){overflow:auto;overscroll-behavior:contain;padding:0 16px 16px;scroll-padding-block:8px}
+#activityStats [role=region]:focus-visible{outline:3px solid #ffc866;outline-offset:3px}
+#panel .statsBlock .range button{transition-property:box-shadow,transform}

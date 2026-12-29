@@ -30,9 +30,12 @@ function quick(){
  $('skip').onclick=go
 }
 $('launchNow').onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();quick()}}
+let refreshStats
 function refreshMission(){
  const w=wallet(),en=lang==='en',bonus=offer(en,'8–14')
+ refreshStats?.(w)
  $('coins').textContent=w?.balance??t('ดูไม่ได้','Unavailable')
+ $('wallet').ariaLabel=t('สถิติของฉัน','Personal stats')+' · '+(trial?t('เหรียญทดสอบ','Test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('daily-count').textContent=w?(w.count?'1 / 1 ✓':'0 / 1'):t('บันทึกไม่ได้','Not saved')
  $('nowNote').textContent=t('วันนี้ ','Today ')+(w?.count?'1/1 ✓':'0/1')+t(' · แตะ 8 เป้า ไม่ใช้กล้อง · ',' · Tap 8 targets, no camera · ')+bonus
  $('goal').textContent=goal(en)
@@ -41,13 +44,14 @@ function refreshMission(){
 setInterval(refreshMission,30000)
 window.addEventListener('mm-balance',refreshMission)
 function show(title,html){
+ refreshStats=null
  $('close').ariaLabel=t('ปิด','Close')
  panel.querySelector('h2').textContent=title;$('body').innerHTML=html
  if(!panel.open)panel.showModal()
 }
 $('close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel)panel.close()}
-panel.onclose=()=>{if(!panel.open)$('body').replaceChildren()}
+panel.onclose=()=>{if(!panel.open){refreshStats=null;$('body').replaceChildren()}}
 function render(){
  root.lang=lang;$('lang').ariaLabel=t('เปลี่ยนเป็นภาษาอังกฤษ','Switch to Thai');root.classList.toggle('calm',get('mm-calm')==='yes');put(L,lang)
  const s=state(),p=buddyProgress(s);
@@ -57,13 +61,12 @@ function render(){
  refreshMission()
  const caption=$('wallet').querySelector('small')
  if(caption&&trial)caption.textContent=t('ทดสอบ','TEST')
- $('wallet').ariaLabel=(trial?t('เหรียญทดสอบไม่จำกัด','Unlimited test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('lang').textContent=t('EN','TH');$('settings').ariaLabel=t('ตั้งค่า','Settings');$('profile').ariaLabel=t('เปลี่ยนคู่หู','Switch buddy');
- $('wallet').ariaLabel=t('สถิติของฉันและเหรียญ','Personal stats and coins');$('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
+ $('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
  $('model').textContent='MoveMate'
  $('start').onclick=play
 }
-window.addEventListener('storage',e=>{if([KEY,B,storageKey(id)].includes(e.key)){if(BUDDIES.includes(get(B)))id=get(B);render()}})
+window.addEventListener('storage',e=>{if(e.key===null||[KEY,B,storageKey(id)].includes(e.key)){if(BUDDIES.includes(get(B)))id=get(B);render()}})
 $('lang').onclick=()=>{lang=t('en','th');const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render()}
 $('switch').onclick=$('profile').onclick=()=>{
  show(t('เลือกคู่หู','Pick a buddy'),'<div class="roster">'+STARTERS.map(b=>'<button aria-pressed="'+(b===id)+'" data-id="'+b+'"><img alt="" src="'+buddyArt(b)+'">'+name(b)+'</button>').join('')+'</div>')
@@ -75,16 +78,28 @@ $('buddy').onclick=()=>{
  clearTimeout(timeout);timeout=setTimeout(()=>{$('reaction').textContent='';b.classList.remove('hop')},1350)
 }
 $('daily').onclick=$('wallet').onclick=()=>{
- const s=state(),d=derive(s.events),n=d.counts[today()]||0
  const en=lang==='en'
- show(t('สถิติของฉัน','Personal stats'),'<div class="statsBlock"><p>'+name(id)+' · '+buddyProgress(s).xp+' XP · '+t('รอบวันนี้ ','Today ')+n+' / '+DAY_CAP+'</p>'+
+ show(t('สถิติของฉัน','Personal stats'),'<div class="statsBlock"><p role="status" id="statsSummary"></p>'+
  '<section id="activityStats"></section><p>'+t('เฉพาะรอบรับเครดิตในเซฟนี้ · วันตามเวลาไทย · นาที:วินาที ไม่รวมช่วงพัก · — ไม่มีข้อมูล','Credited rounds on this save · Bangkok dates · min:sec excluding breaks · — unavailable')+'</p>'+
  '<details><summary>'+t('เหรียญต่อรอบ','Practice coin rates')+'</summary>'+priceTable(en)+
  '<p>'+t('Move Play ครบ 8 ท่า · Prompt Move จับเวลาครบ 4 / 7:45 / 10 นาที รับ 32 / 48 / 56 M · Gift Catch รับอย่างน้อย 1 ชิ้นแล้วเล่นจบ และเกมคลาสสิกที่จบ รับ 20 M','Move Play · 8 moves. Prompt Move · finish 4 / 7:45 / 10 min for 32 / 48 / 56 M. Complete Gift Catch with a catch or finish Classic for 20 M.')+'</p>'+
  '<p>'+t('สูงสุด 6 รอบต่อวัน ไม่ต้องรีบหรือฝืน · GPS ทดลองและการนัดหมายไม่มีรางวัล · เหรียญใช้ได้เฉพาะในเกม','Up to six rounds a day. Rest whenever needed. GPS pilot and plans earn no coins. No cash value.')+'</p></details>'+
- '<button class="row" id="launch">'+t('เริ่มเล่น','Start playing')+' ▶</button><a class="row" href="'+route('relay/buddy-room/index.html')+'#upgrade">'+goal(en)+' ↗</a></div>')
- if(wallet())mountStats($('activityStats'),d.history,en,trial)
- else $('activityStats').textContent=t('อ่านเซฟไม่ได้ กรุณาตรวจสิทธิ์จัดเก็บ','Cannot read save. Check storage access.')
+ '<button class="row" id="launch">'+t('เริ่มเล่น','Start playing')+' ▶</button><a class="row" id="statsGoal" href="'+route('relay/buddy-room/index.html')+'#upgrade"></a></div>')
+ // Keep the selected period and focus when another tab updates the ledger.
+ const updateHistory=mountStats($('activityStats'),en,trial)
+ let last
+ refreshStats=w=>{
+  const day=today()
+  if(last&&last.raw===w?.raw&&last.id===id&&last.day===day)return
+  last={raw:w?.raw,id,day}
+  $('statsGoal').textContent=goal(en)+' ↗'
+  $('statsSummary').textContent=w
+   ? name(id)+' · '+buddyProgress(w.state,id).xp+' XP · '+t('รอบวันนี้ ','Today ')+w.count+' / '+DAY_CAP
+   : t('อ่านเซฟไม่ได้ กรุณาตรวจสิทธิ์จัดเก็บ','Cannot read save. Check storage access.')
+  $('activityStats').hidden=!w
+  updateHistory(w?.data.history??[],day)
+ }
+ refreshStats(wallet())
  const slot=document.createElement('p'),button=document.createElement('button')
  slot.setAttribute('role','status');button.className='row'
  switchControl(t,slot,button)

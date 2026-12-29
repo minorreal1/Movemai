@@ -19,11 +19,12 @@ export function periods(history,days,end=today()){
  return bins
 }
 const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
-export function mountStats(root,history,en,trial){
+export function mountStats(root,en,trial){
+ let history=[],end,selected=1
  const t=(th,eng)=>en?eng:th
  const tabs=document.createElement('div'),body=document.createElement('div')
  tabs.className='range';tabs.setAttribute('role','group');tabs.ariaLabel=t('ช่วงเวลา','Period')
- body.setAttribute('aria-live','polite')
+ body.tabIndex=0;body.setAttribute('role','region');body.ariaLabel=t('สถิติและประวัติในช่วงนี้','Period stats and history')
  root.replaceChildren(tabs,body)
  function label(e){
   if(!e.round?.game)return activity(e)
@@ -35,8 +36,10 @@ export function mountStats(root,history,en,trial){
   line.append(name,n);body.append(line)
  }
  function paint(days){
+  if(days!==selected)body.scrollTop=0
+  selected=days
   for(const btn of tabs.children)btn.setAttribute('aria-pressed',String(Number(btn.value)===days))
-  const [a,b]=periods(history,days)
+  const [a,b]=periods(history,days,end)
   body.replaceChildren()
   row(t('รอบที่บันทึก','Saved rounds'),String(a.count))
   row(t('ช่วงก่อนหน้าเท่ากัน','Previous period'),b.count?String(b.count):'—')
@@ -57,7 +60,7 @@ export function mountStats(root,history,en,trial){
   const btn=document.createElement('button')
   btn.type='button';btn.value=String(days);btn.textContent=title;btn.onclick=()=>paint(days);tabs.append(btn)
  }
- paint(1)
+ return (rows,day)=>{history=rows;end=day;paint(selected)}
 }
 export function priceTable(en){
  const columns=en?['Game','Touch','Camera']:['เกม','แตะ','กล้อง']
