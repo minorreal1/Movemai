@@ -36,3 +36,8 @@ test('Overview aligns exactly with Web Mercator across zoom and DPR, and labels 
  assert.equal(names.length,1)
  assert.equal(overview(canvas,{cx:0,cy:0,w:390,h:844},15),false)
 })
+
+test('Decoded overview preserves every layer, path, vertex and order from v4.8.8',async()=>{
+ const {createHash}=await import('node:crypto')
+ assert.equal(createHash('sha256').update(JSON.stringify(ways)).digest('hex'),'f03db25ff08d348f630404c295b1cbd0589f51f2498c26aab3e7ee23ab446aac')
+})

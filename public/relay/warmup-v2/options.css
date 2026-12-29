@@ -50,3 +50,7 @@
 #arena #formNote{margin:5px 0 7px;border-left:4px solid #309568;padding:3px 0 3px 10px;font-size:15px;line-height:1.45}
 #arena #status{font-size:14px;line-height:1.4}
 #arena #rate[data-review="true"]{background:#ffd465;color:#241939}
+/* Reserve the label and hint rows while the localized routine loads. */
+#setGrid label span{min-height:1.5em;line-height:1.5}
+#tuning #planHint{min-height:3em}
+#sports:empty{min-height:60vh}
