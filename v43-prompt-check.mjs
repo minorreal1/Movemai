@@ -31,7 +31,7 @@ function open(storage=new Map(),blocked=false){
  const document={hidden:false,documentElement:{},getElementById:k=>fields[k],createElement:()=>new Node(),querySelector:()=>new Node(),addEventListener:on}
  const window={addEventListener:on,confirm:()=>true}
  const sessionStorage={getItem:k=>storage.get(k),setItem:(k,v)=>{if(blocked)throw Error('quota');storage.set(k,v)}}
- runInNewContext(source,{...options,URLSearchParams,document,window,sessionStorage,location:{search:'?lang=en'},scrollTo(){},
+ runInNewContext(source,{timerRates:{},offer:()=>"",timerTicket:()=>null,finishTimers:()=>null,receipt:()=>"",...options,URLSearchParams,document,window,sessionStorage,location:{search:'?lang=en'},scrollTo(){},
   matchMedia:()=>({matches:false}),performance:{now:()=>clock},setInterval(fn){jobs.set(++serial,fn);return serial},clearInterval(i){jobs.delete(i)}
  })
  return {ui:fields,storage,jobs,hide(){document.hidden=true;listeners.visibilitychange()},back(){listeners.pagehide();listeners.pageshow({persisted:true})},

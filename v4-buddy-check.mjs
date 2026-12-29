@@ -17,10 +17,10 @@ function fund(s,cost){
  while(balance<cost){s=apply(s,'practice',{buddy:'milo'});balance+=20}
  return s
 }
-test('five distinct starter models, rig groups, portraits and everyday actions',()=>{
- assert.equal(STARTERS.length,5)
- for(let i=0;i<4;i++)assert.equal(new Set(STARTERS.map(id=>tasks(id)[i][0])).size,5)
- for(const id of STARTERS){
+test('eight distinct care routines and five original rollback rigs',()=>{
+ assert.equal(STARTERS.length,8)
+ for(let i=0;i<4;i++)assert.equal(new Set(STARTERS.map(id=>tasks(id)[i][0])).size,8)
+ for(const id of ['milo','british','hamster','lop','cockatiel']){
   const base='public/relay/buddy-room/models/'+id
   const file=readFileSync(base+'.glb')
   assert.equal(file.toString('ascii',0,4),'glTF')

@@ -1,6 +1,7 @@
+import {earned} from '../economy.mjs'
 // MoveMAI Buddy HQ: deterministic, local-only, nonredeemable practice currency.
 export const KEY='movemai-buddy-room-v1';
-export const BUDDIES=['milo','british','corgi','shiba','tabby','fox','lop','cockatiel','budgie','hamster'];
+export const BUDDIES=['milo','british','corgi','shiba','tabby','fox','lop','cockatiel','budgie','hamster','capybara','monkey','turtle'];
 export const THEMES=[
  {id:'sunny',th:'แดดอุ่น',en:'Sunny',colors:['#fff3be','#ffcf88','#ffdc94','#df9b5a','#9fd7fc','#d7ecf1']},
  {id:'lagoon',th:'ทะเล',en:'Lagoon',colors:['#d9fcff','#87e1df','#d4ede8','#78b6cf','#028fbd','#a8eeef']},
@@ -35,7 +36,7 @@ export const DECORS=[
 ];
 const districts=[['สวนผลไม้','Orchard'],['ริมทะเล','Seaside'],['ภูเขา','Alpine'],['แสงดาว','Starry']];
 const extensions=[['ซุ้มต้อนรับ','Gate'],['น้ำพุ','Fountain'],['หอพัก','Lodge'],['สวนสน','Grove'],['ลานเกม','Play court'],['เวที','Stage'],['สวนดอกไม้','Bloom garden'],['หอชมวิว','Tower'],['คาเฟ่','Café'],['ลานถ้วยรางวัล','Trophy plaza']];
-export const LEVELS=[
+const originalLevels=[
  {level:1,th:'มุมพักคู่หู',en:'Buddy nook',price:0,color:'#a6d8f2'},
  {level:2,th:'คลับเฮาส์',en:'Clubhouse',price:60,color:'#ffd88d'},
  {level:3,th:'ห้องสวน',en:'Garden studio',price:100,color:'#9ce1b0'},
@@ -51,6 +52,12 @@ export const LEVELS=[
    color:['#9fd589','#8dcfea','#9ad8c9','#c3aff9'][zone]
  })))
 ];
+// Receipts without a rate version replay at the exact price paid through v4.9.
+export const LEVELS=originalLevels.map(item=>{
+ const n=item.level
+ const price=n<3?item.price:n<5?40+n*10:n<=20?80+5*Math.floor((n-5)/4):100+5*Math.floor((n-21)/2)
+ return {...item,price}
+})
 export const START_COINS=100, PRACTICE_REWARD=20, DAY_CAP=6, EVENT_LIMIT=2500;
 export const CARE_TRACKS=[
  {id:'nutrition',th:'อาหาร',en:'Nutrition',levels:['Starter bowl','Fresh produce','Mix-and-match','Chef counter','Meal station','Pantry','Garden harvest','Club kitchen'],color:'#f7a36d'},
@@ -79,15 +86,24 @@ function derive(events){
   if(!ev||typeof ev!=='object'||!idOK(ev.id)||ids.has(ev.id)||!dayOK(ev.day))return null;
   let delta=0;
   if(ev.type==='practice'){
-    if(Object.keys(ev).length!==3 && !(Object.keys(ev).length===4&&BUDDIES.includes(ev.buddy)))return null;
+    if('round' in ev){
+     if(Object.keys(ev).length!==5||!BUDDIES.includes(ev.buddy))return null
+     delta=earned(ev)
+     if(delta===null)return null
+    }else{
+     if(Object.keys(ev).length!==3 && !(Object.keys(ev).length===4&&BUDDIES.includes(ev.buddy)))return null
+     delta=PRACTICE_REWARD
+    }
     if ('buddy' in ev) {if(!BUDDIES.includes(ev.buddy))return null; experience[ev.buddy]+=10;}
-    let n=counts.get(ev.day)||0;if(n>=DAY_CAP)return null;counts.set(ev.day,n+1);delta=PRACTICE_REWARD;
+    let n=counts.get(ev.day)||0;if(n>=DAY_CAP)return null;counts.set(ev.day,n+1);
   }else if(ev.type==='buy'){
     if(Object.keys(ev).length!==4)return null;
     const it=byItem.get(ev.item);if(!it||owned.has(it.id))return null;delta=-it.price;owned.add(it.id);
   }else if(ev.type==='upgrade'){
-    if(Object.keys(ev).length!==4||ev.level!==level+1||!byLevel.has(ev.level))return null;
-    level=ev.level;delta=-byLevel.get(level).price;
+    const legacy=!('rate' in ev)
+    if(!legacy&&ev.rate!==2)return null
+    if(Object.keys(ev).length!==(legacy?4:5)||ev.level!==level+1||!byLevel.has(ev.level))return null
+    level=ev.level;delta=-(legacy?originalLevels[level-1]:byLevel.get(level)).price
   }else if(ev.type==='care'){
     if(Object.keys(ev).length!==6||!BUDDIES.includes(ev.buddy)||!CARE_TRACKS.some(t=>t.id===ev.track)||ev.level!==care[ev.buddy][ev.track]+1)return null;
     const price=carePrice(ev.track,ev.level);if(price===null)return null;delta=-price;care[ev.buddy][ev.track]=ev.level;
@@ -124,6 +140,8 @@ function transact(state,event){
   if(cur.owned.includes(i.id))return {ok:false,code:'owned'};
   if(cur.balance<i.price)return {ok:false,code:'funds'};
  }else if(event.type==='upgrade'){
+  if('rate' in event)return {ok:false,code:'invalid'}
+  event={...event,rate:2}
   const nxt=byLevel.get(cur.level+1);if(!nxt||event.level!==nxt.level)return {ok:false,code:'locked'};
   if(cur.balance<nxt.price)return {ok:false,code:'funds'};
  }else if(event.type==='care'){

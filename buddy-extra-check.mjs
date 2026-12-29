@@ -4,7 +4,7 @@ import {profile,storeStyle,storageKey,normalize,tend,growth,portrait,dayId} from
 import {BUDDIES,KEY,read,derive} from './public/relay/buddy-room/engine.mjs'
 const data=new Map()
 globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
-test('v1 wallet remains untouched across style, reload and care actions for ten pets',()=>{
+test('v1 wallet remains untouched across style, reload and care actions for all pets',()=>{
  const wallet=JSON.stringify(read(null));data.set(KEY,wallet)
  BUDDIES.forEach((id,n)=>{
   assert(storeStyle(id,{coat:n%5,size:n%3,gaze:n%3,mood:n%3,charm:n%4}))

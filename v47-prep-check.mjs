@@ -22,7 +22,7 @@ function launch(lang='en'){
  }
  const ui=Object.fromEntries([...read('warmup.html').matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,new El()]))
  const document={documentElement:{},getElementById:k=>ui[k],createElement:()=>new El(),querySelector:()=>new El(),addEventListener:(k,f)=>events[k]=f}
- runInNewContext(source,{...options,...session,URLSearchParams,document,window:{addEventListener(){},confirm:()=>true},location:{search:'?lang='+lang},scrollTo(){},matchMedia:()=>({matches:false}),performance:{now:()=>now},setInterval(f){timers.add(f);return f},clearInterval(f){timers.delete(f)}})
+ runInNewContext(source,{timerRates:{},offer:()=>"",timerTicket:()=>null,finishTimers:()=>null,receipt:()=>"",...options,...session,URLSearchParams,document,window:{addEventListener(){},confirm:()=>true},location:{search:'?lang='+lang},scrollTo(){},matchMedia:()=>({matches:false}),performance:{now:()=>now},setInterval(f){timers.add(f);return f},clearInterval(f){timers.delete(f)}})
  return {ui,advance(ms){now+=ms;for(const f of [...timers])f()},hide(){document.hidden=true;events.visibilitychange()},focus:()=>focused}
 }
 test('Next, primary action and progress shortcuts cannot silently discard a running or paused rest',()=>{

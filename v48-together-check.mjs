@@ -71,7 +71,7 @@ test('Retired link returns to map. Existing local plans retain counts and cancel
   scope.showAgenda()
   assert.match(htmlOut,/id="local-agenda"/)
   assert.match(htmlOut,/Choose a venue for a group/)
-  const act=(session,row)=>click({target:{closest:()=>({dataset:{session,row}})}})
+  const act=(session,row)=>click({target:{closest:()=>({dataset:{session,row},closest:()=>null})}})
   act('new-party')
   assert.ok(picker)
   schedule.act('save',null,group)

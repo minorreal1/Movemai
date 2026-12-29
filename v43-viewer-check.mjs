@@ -96,7 +96,7 @@ test('Unsupported graphics requests no model and hands control to fallback exact
  assert.equal(a.canvas.parent,null)
 })
 test('Rollback models retain joints, dyes and portraits, current MoveMate UI uses only pixel sprites',()=>{
- for(const id of STARTERS){
+ for(const id of ['milo','british','hamster','lop','cockatiel']){
   const data=readFileSync(base+'models/'+id+'.glb')
   const glb=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
   for(const joint of ['EyeL','EyeR','PawL','PawR','EarL','EarR','Head','Torso','Tail'])assert.ok(glb.nodes.some(n=>n.name===joint))

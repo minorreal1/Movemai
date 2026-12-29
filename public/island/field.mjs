@@ -1,6 +1,7 @@
-import {today,wallet,offer,goal,beginRound,finishRound,receipt,activity} from '/relay/practice.mjs'
+import {mountStats,priceTable} from './stats.mjs'
+import {today,wallet,offer,goal,beginRound,finishRound,receipt} from '/relay/practice.mjs'
 import {STARTERS,progress,available} from '/relay/buddy-room/life.mjs'
-import {trial,balanceLabel,switchControl,PREF,VERSION,wearing,KEY,BUDDIES,derive,read,choose,transact,buddyProgress,DAY_CAP,PRACTICE_REWARD} from '/relay/buddy-room/save-slot.mjs'
+import {trial,balanceLabel,switchControl,PREF,VERSION,wearing,KEY,BUDDIES,derive,read,choose,transact,buddyProgress,DAY_CAP} from '/relay/buddy-room/save-slot.mjs'
 import {portrait,profile,storageKey} from '/relay/buddy-room/nursery.mjs'
 function buddyArt(b){
  const style=profile(b),save=state(),data=derive(save.events)
@@ -16,7 +17,7 @@ const L='mm-club-language',B=PREF
 let lang=(new URLSearchParams(location.search).get('lang')||get(L))==='en'?'en':'th'
 let id=BUDDIES.includes(get(B))?get(B):read(get(KEY)).buddy,clearGame,timeout
 const t=(th,en)=>lang==='th'?th:en
-const names=[['ไมโล','Milo'],['บริติช','British'],['คอร์กี','Corgi'],['ชิบะ','Shiba'],['แมวสลิด','Tabby'],['จิ้งจอก','Fox'],['ฮอลแลนด์ลอป','Holland Lop'],['ค็อกคาเทล','Cockatiel'],['หงส์หยก','Budgie'],['แฮมสเตอร์','Hamster']]
+const names=[['ไมโล','Milo'],['บริติช','British'],['คอร์กี','Corgi'],['ชิบะ','Shiba'],['แมวสลิด','Tabby'],['จิ้งจอก','Fox'],['ฮอลแลนด์ลอป','Holland Lop'],['ค็อกคาเทล','Cockatiel'],['หงส์หยก','Budgie'],['แฮมสเตอร์','Hamster'],['คาปิบาร่า','Capybara'],['ลิง','Monkey'],['เต่า','Turtle']]
 const name=b=>t(...names[BUDDIES.indexOf(b)]),route=p=>'/'+p+'?lang='+lang
 const state=()=>choose(read(get(KEY),id),id)
 const intro=KEY+'-intro'
@@ -30,12 +31,12 @@ function quick(){
 }
 $('launchNow').onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();quick()}}
 function refreshMission(){
- const w=wallet(),en=lang==='en',bonus=offer(en)
+ const w=wallet(),en=lang==='en',bonus=offer(en,'8–14')
  $('coins').textContent=w?.balance??t('ดูไม่ได้','Unavailable')
  $('daily-count').textContent=w?(w.count?'1 / 1 ✓':'0 / 1'):t('บันทึกไม่ได้','Not saved')
  $('nowNote').textContent=t('วันนี้ ','Today ')+(w?.count?'1/1 ✓':'0/1')+t(' · แตะ 8 เป้า ไม่ใช้กล้อง · ',' · Tap 8 targets, no camera · ')+bonus
  $('goal').textContent=goal(en)
- for(const link of document.querySelectorAll('[data-earns]'))link.textContent=link.dataset[lang]+' · '+bonus
+ for(const link of document.querySelectorAll('[data-earns]'))link.textContent=link.dataset[lang]+' · '+offer(en,link.closest('a').href.includes('warmup')?'32–56':link.closest('a').href.includes('gift')?20:'8–26')
 }
 setInterval(refreshMission,30000)
 window.addEventListener('mm-balance',refreshMission)
@@ -58,7 +59,7 @@ function render(){
  if(caption&&trial)caption.textContent=t('ทดสอบ','TEST')
  $('wallet').ariaLabel=(trial?t('เหรียญทดสอบไม่จำกัด','Unlimited test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('lang').textContent=t('EN','TH');$('settings').ariaLabel=t('ตั้งค่า','Settings');$('profile').ariaLabel=t('เปลี่ยนคู่หู','Switch buddy');
- $('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
+ $('wallet').ariaLabel=t('สถิติของฉันและเหรียญ','Personal stats and coins');$('buddy').ariaLabel=t('ทักทาย ','Greet ')+name(id);
  $('model').textContent='MoveMate'
  $('start').onclick=play
 }
@@ -75,8 +76,15 @@ $('buddy').onclick=()=>{
 }
 $('daily').onclick=$('wallet').onclick=()=>{
  const s=state(),d=derive(s.events),n=d.counts[today()]||0
- const rows=s.events.filter(e=>e.type==='practice').slice(-10).reverse()
- show(t('ภารกิจวันนี้','Daily mission'),'<p>'+t('จบ Move Play 1 รอบ หรือรับของขวัญอย่างน้อย 1 ชิ้นแล้วเล่นให้จบ · รีเซ็ตเที่ยงคืนเวลาไทย','Finish a Move Play round or finish Gift Catch with at least one catch. Resets at midnight in Bangkok.')+'</p><strong>'+t('วันนี้ ','Today ')+(n?'1/1 ✓':'0/1')+' · '+offer(lang==='en')+'</strong><p>'+t('รับรางวัลแล้ว ','Rewarded ')+n+' / '+DAY_CAP+' · '+name(id)+' '+buddyProgress(s).xp+' XP</p><button class="row" id="launch">'+t('เริ่มเล่น','Start playing')+' ▶</button><a class="row" href="'+route('relay/buddy-room/index.html')+'#upgrade">'+goal(lang==='en')+' ↗</a><p>'+t('เซฟฝึกซ้อมเริ่มที่ 100 M จบรอบรับ 20 M และ 10 XP สูงสุด 6 รอบต่อวัน ไม่มีมูลค่าเงินจริง','Practice starts at 100 M. Earn 20 M and 10 XP per round, up to six daily. No cash or prize value.')+'</p><strong>'+t('ประวัติในเครื่อง','On this device')+'</strong><ul>'+ (rows.map(e=>'<li>'+e.day+' · '+activity(e)+'</li>').join('')||'<li>'+t('ยังไม่มีรอบที่ได้รางวัล','No rewarded rounds yet')+'</li>')+'</ul>')
+ const en=lang==='en'
+ show(t('สถิติของฉัน','Personal stats'),'<div class="statsBlock"><p>'+name(id)+' · '+buddyProgress(s).xp+' XP · '+t('รอบวันนี้ ','Today ')+n+' / '+DAY_CAP+'</p>'+
+ '<section id="activityStats"></section><p>'+t('เฉพาะรอบรับเครดิตในเซฟนี้ · วันตามเวลาไทย · นาที:วินาที ไม่รวมช่วงพัก · — ไม่มีข้อมูล','Credited rounds on this save · Bangkok dates · min:sec excluding breaks · — unavailable')+'</p>'+
+ '<details><summary>'+t('เหรียญต่อรอบ','Practice coin rates')+'</summary>'+priceTable(en)+
+ '<p>'+t('Move Play ครบ 8 ท่า · Prompt Move จับเวลาครบ 4 / 7:45 / 10 นาที รับ 32 / 48 / 56 M · Gift Catch รับอย่างน้อย 1 ชิ้นแล้วเล่นจบ และเกมคลาสสิกที่จบ รับ 20 M','Move Play · 8 moves. Prompt Move · finish 4 / 7:45 / 10 min for 32 / 48 / 56 M. Complete Gift Catch with a catch or finish Classic for 20 M.')+'</p>'+
+ '<p>'+t('สูงสุด 6 รอบต่อวัน ไม่ต้องรีบหรือฝืน · GPS ทดลองและการนัดหมายไม่มีรางวัล · เหรียญใช้ได้เฉพาะในเกม','Up to six rounds a day. Rest whenever needed. GPS pilot and plans earn no coins. No cash value.')+'</p></details>'+
+ '<button class="row" id="launch">'+t('เริ่มเล่น','Start playing')+' ▶</button><a class="row" href="'+route('relay/buddy-room/index.html')+'#upgrade">'+goal(en)+' ↗</a></div>')
+ if(wallet())mountStats($('activityStats'),d.history,en,trial)
+ else $('activityStats').textContent=t('อ่านเซฟไม่ได้ กรุณาตรวจสิทธิ์จัดเก็บ','Cannot read save. Check storage access.')
  const slot=document.createElement('p'),button=document.createElement('button')
  slot.setAttribute('role','status');button.className='row'
  switchControl(t,slot,button)

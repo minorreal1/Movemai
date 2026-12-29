@@ -2,16 +2,16 @@
 // Wallet events remain the sole source of XP and currency.
 import {BUDDIES,STYLE} from './save-slot.mjs'
 import {pixelPet} from './pixels.mjs'
+import {coatsFor,eyesFor} from './coats.mjs'
 
 export const options={
- coat:[['สีเดิม','Natural'],['พีช','Peach'],['มิ้นต์','Mint'],['ม่วง','Lilac'],['ฟ้า','Sky']],
- iris:[['เข้ม','Dark'],['น้ำผึ้ง','Amber'],['ทะเล','Ocean'],['หยก','Jade']],
- gaze:[['กลมใส','Round'],['ยิ้ม','Happy'],['ดาว','Stars']],
+ coat:coatsFor('milo').map(c=>c.label),
+ iris:eyesFor('milo').map(c=>c.label),
+ gaze:[['กลมใส','Round'],['ยิ้ม','Happy'],['ผ่อนคลาย','Relaxed']],
  size:[['จิ๋ว','Tiny'],['กลาง','Medium'],['ใหญ่','Big']],
  mood:[['ช่างสำรวจ','Curious'],['ขี้เล่น','Playful'],['ใจเย็น','Calm']],
  charm:[['ไม่ใส่','None'],['ดอกมะลิ','Jasmine'],['โคมไฟ','Lantern'],['หิมะ','Snowflake']]
 }
-export const coats=['','#ffae86','#73d8ba','#bca5fa','#7bc3f6']
 export const storageKey=id=>STYLE+id
 export function normalize(raw){
  const s={version:1}
@@ -67,5 +67,5 @@ export function sprite(n){
 }
 export function portrait(id,style,items=[]){
  const s=normalize(style)
- return pixelPet(id,s,coats[s.coat],sprite(s.charm),items)
+ return pixelPet(BUDDIES.includes(id)?id:'milo',s,sprite(s.charm),items)
 }

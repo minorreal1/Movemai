@@ -18,3 +18,8 @@
 #arena :focus-visible{outline:3px solid #ffd465;outline-offset:3px}
 #arena .panel :focus-visible,#arena details .steps :focus-visible{outline-color:#7f24de}
 @media(max-width:365px){.studioControls .stageFloor button{padding:4px 8px}}
+
+/* Keep the native player and WebGL canvas intact. Older browsers without
+   :has or SVG filters retain the original trainer colours. */
+#arena:has(#changeCoach option[value="male"]:checked) :is(#knownClip,#canvas) {filter:url(#navy-jersey)}
+#arena:has(#changeCoach option[value="female"]:checked) :is(#knownClip,#canvas) {filter:url(#grey-jersey)}

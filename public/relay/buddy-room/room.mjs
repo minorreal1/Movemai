@@ -1,10 +1,11 @@
 import {icon} from './pixels.mjs'
+import {coatsFor,eyesFor} from './coats.mjs'
 import {sunset} from './sunset.mjs'
 import {today,activity} from '../practice.mjs'
 import {trial,balanceLabel,switchControl,PREF,VERSION,STYLE,wearing,CARE_TRACKS,CARE_MAX,carePrice,THEMES,KEY,BUDDIES,ITEMS,DECORS,LEVELS,START_COINS,PRACTICE_REWARD,DAY_CAP,derive,transact,read,equip,choose,reset,buddyProgress,toggleDecor} from './save-slot.mjs';
 import {STARTERS,ACTIONS,tasks,care,progress,available,colorways} from './life.mjs'
 import {estate,names as parts} from './estate.mjs';
-import {storageKey,profile,storeStyle,options,coats,dayId,portrait,sprite} from './nursery.mjs';
+import {storageKey,profile,storeStyle,options,dayId,portrait,sprite} from './nursery.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s;
 const buddies=[
  {id:'milo',th:'ไมโล',en:'Milo'},
@@ -16,7 +17,10 @@ const buddies=[
  {id:'lop',th:'ฮอลแลนด์ลอป',en:'Holland Lop'},
  {id:'cockatiel',th:'นกค็อกคาเทล',en:'Cockatiel'},
  {id:'budgie',th:'นกหงส์หยก',en:'Budgerigar'},
- {id:'hamster',th:'แฮมสเตอร์ซีเรียน',en:'Syrian Hamster'}];
+ {id:'hamster',th:'แฮมสเตอร์ซีเรียน',en:'Syrian Hamster'},
+ {id:'capybara',th:'คาปิบาร่า',en:'Capybara'},
+ {id:'monkey',th:'ลิง',en:'Monkey'},
+ {id:'turtle',th:'เต่า',en:'Turtle'}];
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 try{document.documentElement.classList.toggle('calm',localStorage.getItem('mm-calm')==='yes')}catch{}
@@ -72,7 +76,7 @@ let pending=null,view='room',shop='outfits',lastLevel=0;
 function showMission(){
  const remaining=Math.max(0,DAY_CAP-(current().counts[day()]||0));
  text('practiceTitle',tr('Move Play','Move Play'));
- text('practiceCopy',trial?tr('เหรียญทดสอบไม่จำกัด · เล่นเพื่อเก็บ XP ได้ 6 รอบต่อวัน','Unlimited test coins · Play up to six rounds a day for XP.'):remaining?tr('ทำครบ 8 ครั้ง รับ 20 เหรียญฝึกซ้อมและ 10 XP','Complete 8 moves for 20 practice coins and 10 XP.'):tr('วันนี้รับเหรียญครบแล้ว เล่นต่อได้ตามสบาย','Daily coin limit reached. Keep playing for fun.'));
+ text('practiceCopy',trial?tr('เหรียญทดสอบไม่จำกัด · เล่นเพื่อเก็บ XP ได้ 6 รอบต่อวัน','Unlimited test coins · Play up to six rounds a day for XP.'):remaining?tr('ครบ 8 ท่า รับ 8–26 เหรียญตามเกมและโหมด +10 XP','8 moves · 8–26 coins by game and mode, plus 10 XP.'):tr('วันนี้รับเหรียญครบแล้ว เล่นต่อได้ตามสบาย','Daily coin limit reached. Keep playing for fun.'));
  text('practiceCount',tr('รอบรับเหรียญวันนี้ ','Rewarded rounds today ')+(DAY_CAP-remaining)+' / '+DAY_CAP);
  text('practiceBtn',tr('ไปเล่นเกม','Play games'));
  $('practiceBtn').href='/island/field-motion/index.html?lang='+(en?'en':'th');
@@ -86,6 +90,7 @@ function confirm(msg,action,preview='',affordable=true){
  $('confirmBtn').hidden=!affordable;
 const before=snapshot,buddy=preference;
 pending=()=>{if(fresh(before,buddy))action()};text('confirmText',msg);text('confirmTitle',trial?tr('∞ ยืนยันในเซฟทดสอบ','∞ Confirm in test save'):tr('ยืนยันการใช้เหรียญ','Confirm changes'));text('abort',affordable?tr('ยกเลิก','Cancel'):tr('กลับ','Back'));text('confirmBtn',tr('ยืนยัน','Confirm'));$('confirm').showModal()}
+const roomColors={sunny:['ส้มอ่อน','Apricot'],lagoon:['ฟ้าอมเขียว','Aqua'],peach:['ชมพู','Pink'],forest:['เขียวอ่อน','Green'],sky:['คราม','Indigo']}
 function themes(){
  const t=THEMES.find(v=>v.id===state.theme)||THEMES[0];
  $('themes').hidden=view!=='room';$('themes').ariaLabel=tr('ธีมห้อง','Room themes')
@@ -95,8 +100,10 @@ function themes(){
   $('sunset').innerHTML=sunset(t,Number($('stage').dataset.level))
   $('sunset').dataset.key=key
  }
- $('themes').replaceChildren(...THEMES.map(v=>{
-   const b=document.createElement('button');b.dataset.theme=v.id;b.setAttribute('aria-pressed',String(t.id===v.id));b.textContent=name(v)
+ const roomTitle=document.createElement('strong')
+ roomTitle.textContent=tr('สีห้อง','Room color')
+ $('themes').replaceChildren(roomTitle,...THEMES.map(v=>{
+   const b=document.createElement('button');b.dataset.theme=v.id;b.setAttribute('aria-pressed',String(t.id===v.id));b.textContent=tr(...roomColors[v.id])
    b.style.setProperty('--chip',v.colors[1]);b.onclick=()=>{if(!fresh())return;save({...state,theme:v.id});$('themes').querySelector('[data-theme="'+v.id+'"]').focus({preventScroll:true})};return b
  }))
 }
@@ -247,7 +254,8 @@ window.addEventListener('pageshow',refreshWallet);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWallet()});
 const label=pair=>tr(...pair)
 const ages=[['วัยจิ๋ว','Baby'],['วัยซน','Junior'],['โตเต็มวัย','Grown']]
-const groups={iris:['สีตา','Eye color'],coat:['สีขน','Coat'],gaze:['ดวงตา','Eyes'],size:['ขนาด','Size'],mood:['นิสัย','Personality'],charm:['ของเทศกาล','Festive charms']}
+const coatLabel=id=>['budgie','cockatiel'].includes(id)?['สีและลายขน','Plumage']:id==='turtle'?['ลายกระดองและผิว','Shell & skin']:['สีและลายขน','Coat & markings']
+const groups={iris:['สีตา','Eye color'],gaze:['ดวงตา','Eyes'],size:['ขนาด','Size'],mood:['นิสัย','Personality'],charm:['ของเทศกาล','Festive charms']}
 const reactions=[['เจออะไรใหม่ ๆ ไปดูกัน!','Let’s explore!'],['มาเล่นกันอีกนะ','Let’s play again!'],['ขอพักใต้ต้นไม้สักหน่อย','A nap under the trees…']]
 let step=0,chosen,draft,launchBuddy
 function openWizard(at){
@@ -255,7 +263,7 @@ function openWizard(at){
  showStep();$('buddyDialog').showModal()
 }
 function careCard(){
- const index=['milo','british','hamster','cockatiel','lop'].indexOf(chosen)
+ const index=STARTERS.indexOf(chosen)
  $('careCard').hidden=step!==0||index<0
  if($('careCard').hidden)return
  $('cardSprite').innerHTML=avatar(buddyBy(chosen))
@@ -270,7 +278,7 @@ function showStep(){
  careCard()
  text('designError','')
  text('chooseTitle',(step+1)+' / 3 · '+[tr('เลือกคู่หู','Pick a buddy'),tr('ออกแบบลุค','Choose a look'),tr('เติมความเป็นตัวเอง','Add personality')][step])
- text('chooseNote',[tr('เลือกเพื่อนวัยจิ๋ว 5 ชนิดฟรี กลับมาเปลี่ยนได้เสมอ','Five little friends. Switch for free anytime.'),tr('เปลี่ยนสี ดวงตา และขนาดได้โดยไม่ใช้เหรียญ','Try any coat, eyes and size for free.'),tr('นิสัยเปลี่ยนท่าทางและคำทักทาย ลองเลือกของเทศกาลให้คู่หู','Personality changes movement and greetings. Try a festival charm.')][step])
+ text('chooseNote',[tr('เลือกเพื่อนวัยจิ๋ว 8 ชนิดฟรี กลับมาเปลี่ยนได้เสมอ','Eight little friends. Switch for free anytime.'),tr('เลือกสี ลวดลาย ดวงตา และขนาดได้ฟรี','Choose colors, markings, eyes and size for free.'),tr('นิสัยเปลี่ยนท่าทางและคำทักทาย ลองเลือกของเทศกาลให้คู่หู','Personality changes movement and greetings. Try a festival charm.')][step])
  $('legacy').hidden=$('roster').hidden=step!==0;$('design').hidden=step===0
  $('closeBuddy').ariaLabel=tr('ปิด','Close')
  text('previous',step?tr('ย้อนกลับ','Back'):tr('ข้าม','Skip'))
@@ -293,10 +301,17 @@ function showStep(){
    for(const other of buttons)other.setAttribute('aria-pressed',String(other===btn))
   }
  }else{
-  $('choices').innerHTML=(step===1?['coat','gaze','iris','size']:['mood','charm']).map(key=>'<fieldset><legend>'+label(groups[key])+'</legend><div>'+options[key].map((pair,i)=>{
-   const swatch=key==='coat'&&i?'<i style="background:'+coats[i]+'"></i>':key==='charm'&&i?'<svg aria-hidden="true" viewBox="0 0 9 11">'+sprite(i)+'</svg>':''
-   return '<button data-key="'+key+'" data-value="'+i+'">'+swatch+label(pair)+'</button>'
-  }).join('')+'</div></fieldset>').join('')
+  const looks={coat:coatsFor(chosen),iris:eyesFor(chosen)}
+  $('choices').innerHTML=(step===1?['coat','gaze','iris','size']:['mood','charm']).map(key=>{
+   const title=key==='coat'?coatLabel(chosen):groups[key]
+   const entries=looks[key]?.map(c=>c.label)??options[key]
+   return '<fieldset><legend>'+label(title)+'</legend><div>'+entries.map((pair,i)=>{
+    const swatch=key==='coat'?'<span class="coatChip" aria-hidden="true">'+portrait(chosen,{coat:i})+'</span>':
+     key==='iris'?'<i aria-hidden="true" style="background:'+looks.iris[i].color+'"></i>':
+     key==='charm'&&i?'<svg aria-hidden="true" viewBox="0 0 9 11">'+sprite(i)+'</svg>':''
+    return '<button data-key="'+key+'" data-value="'+i+'">'+swatch+label(pair)+'</button>'
+   }).join('')+'</div></fieldset>'
+  }).join('')
   for(const btn of $('choices').querySelectorAll('button'))btn.onclick=()=>{draft[btn.dataset.key]=Number(btn.dataset.value);previewBuddy()}
   previewBuddy()
  }

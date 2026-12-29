@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {setTimeout as sleep} from 'node:timers/promises'
+import {coatsFor,eyesFor} from './public/relay/buddy-room/coats.mjs'
+import {STARTERS} from './public/relay/buddy-room/life.mjs'
 import {portrait} from './public/relay/buddy-room/nursery.mjs'
 import {BUDDIES,ITEMS,DECORS,THEMES} from './public/relay/buddy-room/engine.mjs'
 import {icon} from './public/relay/buddy-room/pixels.mjs'
@@ -53,14 +55,15 @@ test('Pixel room starts without a WebGL, image or model request and paired care 
  node('roomView').onclick()
  assert.equal(saved.get(KEY),wallet)
 })
-test('Custom look survives care for all five species and failed saves never trigger a response',async t=>{
+test('Custom look survives care for all eight species and failed saves never trigger a response',async t=>{
  t.mock.method(globalThis,'setTimeout',noop)
- for(const id of ['milo','british','hamster','lop','cockatiel']){
+ for(const id of STARTERS){
   saved.set(PREF,id)
   saved.set(STYLE+id,JSON.stringify({version:1,coat:2,gaze:1}))
   events.pageshow()
   await sleep(0)
-  assert.match(node('petArt').innerHTML,/#73d8ba/)
+  assert.equal(node('petArt').innerHTML,portrait(id,{coat:2,gaze:1}))
+  assert.doesNotMatch(node('petArt').innerHTML,/#73d8ba/)
   assert.equal(node('petbox').dataset.buddy,id)
   assert.equal(node('petbox').dataset.response,undefined)
   const write=localStorage.setItem
@@ -146,5 +149,39 @@ test('Delayed close cannot cancel a newer purchase or charge it twice', t=>{
   for(const [k,v] of before)saved.set(k,v)
   delete dialog.showModal
   delete dialog.close
+ }
+})
+
+test('Natural coats retain legacy numeric slots, alter markings and agree with eye swatches',()=>{
+ const original=new Map(saved)
+ try{
+  for(const id of BUDDIES){
+   const coats=coatsFor(id),eyes=eyesFor(id)
+   assert.equal(coats.length,5)
+   assert.equal(eyes.length,4)
+   for(const entries of [coats,eyes])for(const lang of [0,1]){
+    assert.equal(new Set(entries.map(entry=>entry.label[lang])).size,entries.length)
+    for(const entry of entries)assert.doesNotMatch(entry.label[lang],/mint|lilac|peach|purple|ม่วง|พีช|มิ้นต์/i)
+   }
+   for(let coat=0;coat<5;coat++){
+    const before=JSON.stringify({version:1,coat,iris:3,gaze:2,days:7,playDays:4,variant:1})
+    saved.set(PREF,id)
+    saved.set(STYLE+id,before)
+    events.pageshow()
+    assert.equal(saved.get(STYLE+id),before)
+    const art=node('petArt').innerHTML
+    assert.ok(art.includes(eyes[3].color))
+    assert.doesNotMatch(art,/undefined|NaN|#ffae86|#73d8ba|#bca5fa|#7bc3f6/i)
+   }
+  }
+  const paths=(id,coat)=>portrait(id,{coat}).replace(/#[a-f0-9]{6}/ig,'')
+  assert.equal(new Set([0,2,3].map(i=>paths('british',i))).size,3)
+  assert.notEqual(paths('cockatiel',0),paths('cockatiel',4))
+  assert.notEqual(paths('hamster',0),paths('hamster',3))
+  assert.notEqual(paths('turtle',0),paths('turtle',2))
+ }finally{
+  saved.clear()
+  for(const [key,value] of original)saved.set(key,value)
+  events.pageshow()
  }
 })

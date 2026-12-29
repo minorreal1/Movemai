@@ -193,3 +193,23 @@ body .sheet .act.primary{box-shadow:0 3px #c56839;color:#211b42}
 @media(prefers-reduced-motion:reduce){
  body :is(button:not(:disabled),a[href],summary):active,#park #launchNow:active{translate:none;scale:none}
 }
+#panel .statsBlock{font:500 14px/1.5 Thai,system-ui;overflow-wrap:anywhere}
+.statsBlock .range{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#panel .statsBlock .range button{background:#392d50;color:#ffe4c2;border:1px solid #8c6483;border-radius:10px;padding:4px}
+#panel .statsBlock .range [aria-pressed=true]{color:#341935;background:#ffd465;box-shadow:0 3px #ac4b41}
+#activityStats [aria-live]{max-height:38svh;overflow:auto;margin-top:10px}
+#activityStats [aria-live]>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #a079973d}
+#activityStats [aria-live] b{font-variant-numeric:tabular-nums;text-align:end}
+.statsBlock summary{cursor:pointer;padding-block:12px;font-weight:bold}
+.statsBlock table{width:100%;font-size:13px;text-align:center}
+.statsBlock td{font-variant-numeric:tabular-nums}
+.statsBlock th:first-child{text-align:start}
+html[data-scene=bell] #panel{color:#fff4df;background:#231d40;border:1px solid #9a6784;border-top:4px solid #ff9a5e}
+html[data-scene=bell] #panel::backdrop{background:#0e0927b8}
+#panel #body :is(.row,.roster button),#panel #close{background:#3b3059;border:1px solid #806188;color:#fff4df}
+#panel #body :is(.row,.roster button):hover,#panel #body .roster button[aria-pressed=true]{background:#ffd465;color:#351930}
+#panel .statsBlock b,#panel .statsBlock summary,#panel h2{color:#ffda76}
+#panel #body :is(.statsBlock p,p){color:#e8dbed}
+#panel .statsBlock table td,#panel .statsBlock table th{padding-block:5px}
+#panel button{min-height:44px}
+#panel button:focus-visible,#panel summary:focus-visible{outline:3px solid #ffc866;outline-offset:2px}

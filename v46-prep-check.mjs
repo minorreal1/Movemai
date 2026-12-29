@@ -92,7 +92,7 @@ function coachHarness(saved=new Map()){
  const document={documentElement:{},getElementById:k=>ui[k],createElement:()=>new Element(),querySelector:()=>new Element(),addEventListener(){}}
  const localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}
  const src=(read('checkpoint.mjs')+'\n'+read('game.js')).replace(/^import .*$/gm,'').replace(/^export /gm,'')
- const context={...controls,localStorage,document,URLSearchParams,location:{search:'?lang=en'},
+ const context={timerRates:{},offer:()=>"",timerTicket:()=>null,finishTimers:()=>null,receipt:()=>"",...controls,localStorage,document,URLSearchParams,location:{search:'?lang=en'},
   window:{confirm:()=>true,addEventListener(){}},scrollTo(){},performance:{now:()=>now},matchMedia:()=>({matches:false}),
   setInterval(f){tick=f;return 1},clearInterval(){tick=null}}
  runInNewContext(src,context)

@@ -68,7 +68,7 @@ function render(s){
 }
 const game=session({video,media:navigator.mediaDevices,secure:isSecureContext,loadSensor,clock:()=>performance.now(),raf:requestAnimationFrame,caf:cancelAnimationFrame,setTimer:setTimeout,clearTimer:clearTimeout,onState:render,onFrame:draw,visible:()=>!document.hidden});
 $('consent').onchange=()=>{if(!$('consent').checked&&active())game.stop();render(last??{phase:'idle',mode,score:0,best:0})};$('start').onclick=()=>{if($('consent').checked&&!active())game.start({consented:true,blink:$('blink').checked,style:mode==='orchard'?$('style').value:'reach',duration:Number($('duration').value)})};$('style').onchange=()=>{if(!active())modeLabels()};$('duration').onchange=()=>{if(!active())render(last??{phase:'idle',mode})};$('stop').onclick=$('quick').onclick=()=>game.stop();$('lang').onclick=()=>{th=!th;labels()};document.addEventListener('visibilitychange',()=>{if(document.hidden){$('consent').checked=false;if(active())game.stop();render(last??{phase:'idle',mode,score:0,best:0})}});window.addEventListener('pagehide',()=>game.destroy());window.addEventListener('beforeunload',()=>game.destroy());
-const milo=new Image();milo.src='../art/milo.webp';milo.onload=()=>draw(last??{phase:'idle',mode});
+const milo=new Image();milo.src='../art/pixel-milo.svg';milo.onload=()=>draw(last??{phase:'idle',mode});
 const W=800,H=600,px=x=>x*W,py=y=>y*H;
 function fill(color){ctx.fillStyle=color}
 function circle(x,y,r,color,stroke='#391e32',width=3){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);fill(color);ctx.fill();if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}}

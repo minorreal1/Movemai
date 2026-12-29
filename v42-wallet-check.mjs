@@ -12,7 +12,7 @@ globalThis.localStorage={
 let serial=0
 const event=(type,data={})=>({id:'preview-'+(++serial),day:'2026-12-31',type,...data})
 
-test('private preview: purchase every item, grow all five care tracks and one 60-stage home, switch and restore',async()=>{
+test('private preview: purchase every item, grow all eight companions and one 60-stage home, switch and restore',async()=>{
  const source=original.transact(original.read(null,'fox'),event('buy',{item:'scarf'})).state
  const previous=new Map([[original.KEY,JSON.stringify(source)],['mm-club-buddy','fox'],['mm-buddy-style-v1-milo','{"version":1,"coat":4,"days":19}']])
  for(const [key,value] of previous)localStorage.setItem(key,value)
@@ -37,7 +37,8 @@ test('private preview: purchase every item, grow all five care tracks and one 60
  assert.equal(testSave.transact(s,event('buy',{item:'scarf'})).code,'owned')
  assert.equal(testSave.transact(s,s.events[0]).code,'duplicate')
  for(let level=2;level<=60;level++)spend('upgrade',{level})
- for(const buddy of ['milo','lop','british','hamster','cockatiel']){
+ const {STARTERS}=await import('./public/relay/buddy-room/life.mjs')
+ for(const buddy of STARTERS){
   s=original.choose(s,buddy)
   for(const {id:track} of original.CARE_TRACKS)for(let level=1;level<=8;level++)spend('care',{buddy,track,level})
   for(const item of ['scarf','round','cap'])s=testSave.equip(s,item)
@@ -73,7 +74,10 @@ test('private preview: purchase every item, grow all five care tracks and one 60
  assert.equal(d.balance,Infinity)
  assert.equal(d.level,60)
  assert.deepEqual(restored.decor,['plant'])
- assert.equal(d.care.cockatiel.play,8)
+ for(const buddy of STARTERS){
+  assert.deepEqual(d.care[buddy],{nutrition:8,play:8,rest:8})
+  assert.equal(original.wearing(restored,buddy).length,3)
+ }
  assert.equal(again.buddyProgress(restored).xp,60)
  assert.equal(again.reset(restored).version,42)
  for(const [key,value] of previous)assert.equal(localStorage.getItem(key),value)

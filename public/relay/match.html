@@ -8,7 +8,7 @@ body .sheet,body .searchbar,body .dlg,body .chip,body .smallBtn{border:2px solid
 body .sheet{border-radius:26px;background:#fffdf6}
 body .sheethead h1,body .sheethead h2,body .toolcount,body .act,body .entry strong{font-family:Sunny,Thai,sans-serif;letter-spacing:0;color:#163754}
 body .sheethead h1{font-size:23px}
-body .sheethead h1:before{content:"";display:inline-block;vertical-align:middle;background:url(/island/match.webp) center/contain no-repeat;width:44px;height:42px;margin-right:7px}
+body .sheethead h1:before{content:"";display:inline-block;vertical-align:middle;background:url(/relay/art/pixel-match.svg) center/contain no-repeat;width:44px;height:42px;margin-right:7px}
 body .chip[aria-pressed=true],body .act.primary{background:#ffda58;color:#193650}
 body .chip[aria-pressed=true] svg{color:#163754}
 body .entry{border-radius:19px;background:white;border:1px solid #d8e5ec;box-shadow:0 2px 0 #d8e5ec;margin-bottom:4px}
@@ -59,7 +59,8 @@ body .pin:focus-visible,body button:focus-visible{outline:3px solid #8752ed;outl
 .foot .attribution{font-size:12px;white-space:normal;flex-shrink:0;line-height:1.25}
 .foot .status{min-width:0}
 .maptext{color:#305043}
-</style><link rel="stylesheet" href="/relay/shared.css"><link rel="stylesheet" href="/relay/match-map.css"><link rel="stylesheet" href="/relay/afterclass.css"></head><body><main class="stage"><div class="mapsurface" id="map-surface" tabindex="0" aria-label="Venue map: drag or use arrows to pan, plus or minus to zoom"><canvas class="diagram" id="diagram" aria-hidden="true"></canvas><div class="tileLayer" id="tiles" hidden></div><div class="pinLayer" id="pins" role="group" aria-label="Venue map pins"></div></div><div class="top"><header class="searchbar"><a id="home" class="iconBtn" href="/" aria-label="Club home"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></a><div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg><input id="search" type="search" enterkeyhint="search" aria-label="Search venues" autocomplete="off"></div><button id="clear" class="iconBtn" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button id="lang" class="iconBtn" aria-label="Switch language">EN</button></header><div class="chips" id="chips" role="group" aria-label="Sports filters"></div><div class="subtop"><span class="mapbadge" id="count" role="status"></span><button id="map-toggle" aria-controls="map-surface" class="mapbutton"></button></div></div><div class="controls"><button class="smallBtn" id="resetMap" aria-label="Reset map view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button><button class="smallBtn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button class="smallBtn" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><span class="maptext" id="map-label"></span><div class="bottom"><div class="foot"><span class="status" id="map-status" aria-live="polite"></span><a class="attribution" id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors</a></div><section class="sheet" id="sheet" aria-label="Venue detail or list"><button class="sheettoggle" id="sheet-toggle" aria-controls="details" aria-expanded="false"><span aria-hidden="true"></span><b id="sheet-toggle-label">Hide venues</b></button><article id="details" hidden></article></section></div><dialog class="dlg" id="dlg" aria-labelledby="dialog-title"><div id="dlg-content"></div></dialog><noscript><p>Open JavaScript to use Move Match / เปิด JavaScript เพื่อใช้งาน Move Match</p></noscript></main><script type="module">
+</style><link rel="stylesheet" href="/relay/shared.css"><link rel="stylesheet" href="/relay/match-map.css"><link rel="stylesheet" href="/relay/afterclass.css"></head><body><main class="stage"><div class="mapsurface" id="map-surface" tabindex="0" aria-label="Venue map: drag or use arrows to pan, plus or minus to zoom"><canvas class="diagram" id="diagram" aria-hidden="true"></canvas><div class="tileLayer" id="tiles" hidden></div><div class="pinLayer" id="pins" role="group" aria-label="Venue map pins"></div></div><div class="top"><header class="searchbar"><a id="home" class="iconBtn" href="/" aria-label="Club home"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></a><div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg><input id="search" type="search" enterkeyhint="search" aria-label="Search venues" autocomplete="off"></div><button id="clear" class="iconBtn" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button id="lang" class="iconBtn" aria-label="Switch language">EN</button></header><div class="chips" id="chips" role="group" aria-label="Sports filters"></div><div class="subtop"><span class="mapbadge" id="count" role="status"></span><button id="map-toggle" aria-controls="map-surface" class="mapbutton"></button></div></div><div class="controls"><button class="smallBtn" id="resetMap" aria-label="Reset map view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button><button class="smallBtn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button class="smallBtn" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><span class="maptext" id="map-label"></span><div class="bottom"><div class="party-dock" id="party-dock" role="group" hidden></div><div class="foot"><span class="status" id="map-status" aria-live="polite"></span><a class="attribution" id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors</a></div><section class="sheet" id="sheet" aria-label="Venue detail or list"><button class="sheettoggle" id="sheet-toggle" aria-controls="details" aria-expanded="false"><span aria-hidden="true"></span><b id="sheet-toggle-label">Hide venues</b></button><article id="details" hidden></article></section></div><dialog class="dlg" id="dlg" aria-labelledby="dialog-title"><div id="dlg-content"></div></dialog><noscript><p>Open JavaScript to use Move Match / เปิด JavaScript เพื่อใช้งาน Move Match</p></noscript></main><script type="module">
+import {pixelIcon} from './match-pixels.mjs'
 import {readLang,useLang} from './match-language.mjs'
 import {downloadCalendar} from './match-calendar.mjs'
 import {googlePlace} from "./map-links.mjs"
@@ -105,17 +106,25 @@ function filter(){
 }
 function selected(){return places.find(r=>r.id===active)}
 const fmtHour=(r)=>r.hoursPublished?Object.entries(r.hoursPublished).map(([k,v])=>({daily:tx('ทุกวัน','Daily'),'Mon–Thu':tx('จ.–พฤ.','Mon–Thu'),'Sat–Sun':tx('ส.–อา.','Sat–Sun'),'Mon–Fri':tx('จ.–ศ.','Mon–Fri')}[k]||k)+' '+v).join(' · '):tx('ยังไม่มีเวลาที่ยืนยัน','Hours not confirmed');
-function labels(){toggleSheet(!$('details').hidden);useLang(en?'en':'th');$('chips').setAttribute('aria-label',tx('กรองตามกีฬา','Sports filters'));$('pins').setAttribute('aria-label',tx('หมุดสนาม','Venue pins')); $('home').href='/?lang='+(en?'en':'th');$('home').setAttribute('aria-label',tx('กลับหน้าเกม','Return home'));$('search').placeholder=tx('ค้นหาสนามในขอนแก่น','Search Khon Kaen venues');$('search').setAttribute('aria-label',tx('ค้นหาสนามหรือกีฬา','Search venues or sports'));$('clear').setAttribute('aria-label',tx('ล้างคำค้น','Clear search'));D('lang',en?'ไทย':'EN');$('lang').setAttribute('aria-label',tx('เปลี่ยนเป็นอังกฤษ','Switch to Thai'));$('resetMap').setAttribute('aria-label',tx('แสดงทุกสนามบนแผนที่','Show all venues on map'));$('zoomIn').setAttribute('aria-label',tx('ขยายแผนที่','Zoom in'));$('zoomOut').setAttribute('aria-label',tx('ย่อแผนที่','Zoom out'));mapLabels();mapSurface.setAttribute('aria-label',tx('แผนที่สนาม เลื่อนด้วยลูกศร ซูมด้วยบวกหรือลบ','Venue map. Pan with arrows, zoom with plus and minus.'));H('clear',!!$('search').value);const chips=[['',tx('ทั้งหมด','All')],...[...new Set(places.flatMap(r=>r.sports))].sort((a,b)=>['basketball','football','badminton','running','swimming','futsal','tennis','volleyball','walking','cycling','fitness','weights','cardio','table tennis','sepak takraw','field hockey','athletics','petanque','skateboarding'].indexOf(a)-['basketball','football','badminton','running','swimming','futsal','tennis','volleyball','walking','cycling','fitness','weights','cardio','table tennis','sepak takraw','field hockey','athletics','petanque','skateboarding'].indexOf(b)).map(k=>[k,tag(k)])];const sc=$('chips').scrollLeft;$('chips').innerHTML=chips.map(([k,n])=>'<button class="chip" type="button" data-sport="'+escape(k)+'" aria-pressed="'+(sport===k)+'">'+ico(k||'all')+escape(n)+'</button>').join('');$('chips').scrollLeft=sc;for(const b of $('chips').querySelectorAll('button'))b.onclick=()=>{sport=b.dataset.sport;applyFilter()};}
+function partyDock(){
+ const dock=$('party-dock')
+ dock.hidden=!schedule
+ dock.ariaLabel=tx('ปาร์ตี้ทดลองในเครื่อง','Local practice parties')
+ const actions=[['mine',tx('ปาร์ตี้ของฉัน','My Party')],['new-party',tx('สร้างปาร์ตี้','Create Party')],['enter-code',tx('จอยปาร์ตี้','Join Party')]]
+ dock.innerHTML=actions.map(([key,label])=>'<button type="button" data-session="'+key+'" aria-haspopup="dialog" aria-controls="dlg">'+pixelIcon(key)+'<span>'+label+'</span></button>').join('')
+}
+function labels(){partyDock();toggleSheet(!$('details').hidden);useLang(en?'en':'th');$('chips').setAttribute('aria-label',tx('กรองตามกีฬา','Sports filters'));$('pins').setAttribute('aria-label',tx('หมุดสนาม','Venue pins')); $('home').href='/?lang='+(en?'en':'th');$('home').setAttribute('aria-label',tx('กลับหน้าเกม','Return home'));$('search').placeholder=tx('ค้นหาสนามในขอนแก่น','Search Khon Kaen venues');$('search').setAttribute('aria-label',tx('ค้นหาสนามหรือกีฬา','Search venues or sports'));$('clear').setAttribute('aria-label',tx('ล้างคำค้น','Clear search'));D('lang',en?'ไทย':'EN');$('lang').setAttribute('aria-label',tx('เปลี่ยนเป็นอังกฤษ','Switch to Thai'));$('resetMap').setAttribute('aria-label',tx('แสดงทุกสนามบนแผนที่','Show all venues on map'));$('zoomIn').setAttribute('aria-label',tx('ขยายแผนที่','Zoom in'));$('zoomOut').setAttribute('aria-label',tx('ย่อแผนที่','Zoom out'));mapLabels();mapSurface.setAttribute('aria-label',tx('แผนที่สนาม เลื่อนด้วยลูกศร ซูมด้วยบวกหรือลบ','Venue map. Pan with arrows, zoom with plus and minus.'));H('clear',!!$('search').value);const chips=[['',tx('ทั้งหมด','All')],...[...new Set(places.flatMap(r=>r.sports))].sort((a,b)=>['basketball','football','badminton','running','swimming','futsal','tennis','volleyball','walking','cycling','fitness','weights','cardio','table tennis','sepak takraw','field hockey','athletics','petanque','skateboarding'].indexOf(a)-['basketball','football','badminton','running','swimming','futsal','tennis','volleyball','walking','cycling','fitness','weights','cardio','table tennis','sepak takraw','field hockey','athletics','petanque','skateboarding'].indexOf(b)).map(k=>[k,tag(k)])];const sc=$('chips').scrollLeft;$('chips').innerHTML=chips.map(([k,n])=>'<button class="chip" type="button" data-sport="'+escape(k)+'" aria-pressed="'+(sport===k)+'">'+ico(k||'all')+escape(n)+'</button>').join('');$('chips').scrollLeft=sc;for(const b of $('chips').querySelectorAll('button'))b.onclick=()=>{sport=b.dataset.sport;applyFilter()};}
 function proj(lat,lon,zoom=z){return project({lat,lon},zoom)}
 function viewport(){
  const w=mapSurface.clientWidth,h=mapSurface.clientHeight,c=proj(...mapCenter)
  // Center the selected venue in the unobstructed area above the sheet or left of it.
- const landscape=w>=615&&h<=520
- const x=landscape?w*.265:w>=850?(w-462)/2:w/2
+ const landscape=w>=551&&h<=520
+ const narrow=w<390&&h<744
+ const x=landscape?w*.28:w>=850?(w-462)/2:w/2-(narrow?26:0)
  // Leave space for the full marker head between search controls and the actual sheet.
  const top=document.querySelector('.top').getBoundingClientRect().bottom
  const bottom=document.querySelector('.bottom').getBoundingClientRect().top
- const y=landscape?(top+h+50)/2:w>=850?h*.52:Math.max(top+54,(top+bottom+50)/2)
+ const y=landscape?(top+h+50)/2:w>=850?h*.52:Math.max(top+54,(top+bottom+50)/2-(narrow?17:0))
  return {w,h,cx:Math.round(c[0]-x),cy:Math.round(c[1]-y)}
 }
 function px(r,v){const p=proj(r.lat,r.lon);return [p[0]-v.cx,p[1]-v.cy]}
@@ -149,6 +158,17 @@ function mapLabels(){
  D('map-toggle',mapEnabled?tx('ปิดแผนที่ออนไลน์','Map off'):mapFailed?tx('ลองอีกครั้ง','Retry online'):tx('เปิดแผนที่ออนไลน์','Open online map'))
  D('map-status',mapEnabled?tx('ขอนแก่น · ไม่ใช้ GPS','Khon Kaen · no GPS'):mapFailed?tx('กลับสู่แผนที่ย่อ','Online unavailable · Local map'):tx('แผนที่ย่อ · ไม่ใช้ GPS','Local map · No GPS'))
 }
+function pinGroups(rows,v,projectPoint){
+ const groups=[]
+ for(const row of rows){
+  const [x,y]=projectPoint(row,v)
+  if(x<21||x>v.w-21||y<21||y>v.h-21)continue
+  const group=groups.find(g=>Math.hypot(g.x-x,g.y-y)<44)
+  if(group)group.rows.push(row)
+  else groups.push({x,y,rows:[row]})
+ }
+ return groups
+}
 function drawMap(){
  const v=viewport()
  H('diagram',!mapEnabled)
@@ -159,9 +179,12 @@ function drawMap(){
  layer.draw({left:v.cx,top:v.cy,w:v.w,h:v.h,z},mapEnabled)
 // Keep a selected venue anchored to its own source point, even in a dense cluster.
 const visible=filter().sort((a,b)=>Number(b.id===active)-Number(a.id===active))
-const groups=[];for(const r of visible){const [x,y]=px(r,v);if(x<21||x>v.w-21||y<21||y>v.h-21)continue;const group=groups.find(g=>Math.hypot(g.x-x,g.y-y)<44);if(group)group.rows.push(r);else groups.push({x,y,rows:[r]})}
+const groups=pinGroups(visible,v,px)
 if(!mapEnabled)areaLabels($('diagram'),v,groups,en)
-$('pins').replaceChildren();for(const g of groups){const b=document.createElement('button');b.type='button';b.className='pin'+(g.rows.some(r=>r.id===active)?' active':'');b.style.left=g.x+'px';b.style.top=g.y+'px';b.innerHTML=g.rows.length>1?'<b>'+g.rows.length+'</b>':ico(g.rows[0].sports[0]);b.setAttribute('aria-label',g.rows.length>1?tx('กลุ่มสนาม '+g.rows.length+' แห่ง: ','Group of '+g.rows.length+' venues: ')+g.rows.map(title).join(', '):title(g.rows[0]));b.onclick=()=>g.rows.length>1?cluster(g.rows):pick(g.rows[0].id);$('pins').append(b)}$('zoomIn').disabled=z>=16;$('zoomOut').disabled=z<=12;D('count',tx('พบ '+filter().length+' จาก '+places.length+' สนาม',filter().length+' of '+places.length+' venues'));mapLabels()}
+$('pins').replaceChildren();for(const g of groups){const b=document.createElement('button');b.type='button';b.className='pin'+(g.rows.some(r=>r.id===active)?' active':'');b.style.left=g.x+'px';b.style.top=g.y+'px';const key=sport||g.rows[0].sports[0]
+ b.innerHTML=pixelIcon(key)+(g.rows.length>1?'<b>'+g.rows.length+'</b>':'')
+ b.dataset.sport=key
+ b.setAttribute('aria-label',g.rows.length>1?tx('กลุ่มสนาม '+g.rows.length+' แห่ง: ','Group of '+g.rows.length+' venues: ')+g.rows.map(title).join(', '):title(g.rows[0])+' · '+tag(key));b.onclick=()=>g.rows.length>1?cluster(g.rows):pick(g.rows[0].id);$('pins').append(b)}$('zoomIn').disabled=z>=16;$('zoomOut').disabled=z<=12;D('count',tx('พบ '+filter().length+' จาก '+places.length+' สนาม',filter().length+' of '+places.length+' venues'));mapLabels()}
 function previewArt(r){const s=r.sports[0],court=['football','futsal','basketball','volleyball','tennis','badminton'].includes(s);return '<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="grass" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#71976f30" stroke-width="2"/></pattern></defs><rect width="400" height="140" fill="#cdddbd"/><rect width="400" height="140" fill="url(#grass)"/><path fill="#a1bf92" d="M0 0h58v140H0zm344 0h56v140h-56z"/><g fill="#5d8d6b"><circle cx="33" cy="25" r="19"/><circle cx="15" cy="95" r="24"/><circle cx="378" cy="40" r="31"/><circle cx="379" cy="124" r="18"/></g>'+(court?'<rect x="66" y="12" width="268" height="116" rx="6" fill="'+(s==='basketball'?'#c78553':'#4f9276')+'" stroke="#fff7e8" stroke-width="2.5"/><rect x="75" y="21" width="250" height="98" rx="3" fill="none" stroke="#fff7e8" stroke-width="2"/><path d="M200 21v98" stroke="#fff7e8" stroke-width="2"/><circle cx="200" cy="70" r="19" fill="none" stroke="#fff7e8" stroke-width="2"/><path d="M75 50h39v40H75m250-40H286v40h39" fill="none" stroke="#fff7e8" stroke-width="2"/>':'<rect x="65" y="12" width="270" height="116" rx="58" fill="#72a381"/><rect x="85" y="24" width="230" height="92" rx="45" fill="none" stroke="#fff7e8" stroke-width="3"/><rect x="103" y="38" width="194" height="64" rx="32" fill="#acc89b"/>')+'<g transform="translate(184 54)" stroke="#fff" stroke-width="2" fill="none">'+ico(s).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g></svg><span>'+tx('ยังไม่มีภาพจริง • ภาพประกอบ','No verified photo · illustration')+'</span>'}
 function mapGallery(r){const u=new URL('https://www.google.com/maps/search/');u.searchParams.set('api','1');u.searchParams.set('query',r.nameTH+' '+r.address);return u.toString()}
 function directions(r){return googlePlace(r,'walk')}
@@ -263,9 +286,22 @@ document.addEventListener('keydown',e=>{
  else if(!listOpen)$('close-sheet')?.click()
  else{toggleSheet(false);drawMap();$('sheet-toggle').focus()}
 })
+// The venue picker may open the card and hide the launching dock while a dialog is open.
+$('dlg').addEventListener('close',()=>{
+ if(document.activeElement===document.body)($('venue-title')||$('sheet-toggle')).focus({preventScroll:true})
+})
 function dialog(html){$('dlg-content').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('dialog-title').tabIndex=-1;$('dialog-title').focus({preventScroll:true});$('cancel')?.addEventListener('click',()=>$('dlg').close())}
 function showMapConsent(){dialog('<h2 id="dialog-title">'+tx('เปิดแผนที่ออนไลน์?','Open the online map?')+'</h2><p>'+tx('แผนที่ OpenStreetMap อาจได้รับ IP ข้อมูลเบราว์เซอร์และบริเวณที่คุณเปิดดู ไม่ขอตำแหน่ง GPS ของคุณ แผนที่จะอยู่ในพื้นที่เมืองขอนแก่นตามหมุดสนามเท่านั้น','OpenStreetMap receives your IP, browser data and the area you view. No device location is requested; this map stays around the selected Khon Kaen venues.')+'</p><div class="actgrid"><button class="act primary" id="map-ok">'+tx('เปิดแผนที่','Load map')+'</button><button class="act" id="cancel">'+tx('ยกเลิก','Cancel')+'</button></div>');$('map-ok').onclick=()=>{$('dlg').close();mapEnabled=true;mapFailed=false;if(navigator.onLine===false)return unavailable();drawMap()}}
-function cluster(rows){dialog('<h2 id="dialog-title">'+tx('เลือกสนาม','Choose a venue')+'</h2><p>'+tx('สนามหลายแห่งอยู่ใกล้กัน','Several venues share this map area')+'</p><div class="list">'+rows.map(r=>'<button type="button" class="entry" data-id="'+escape(r.id)+'">'+escape(title(r))+' ›</button>').join('')+'</div><button class="act" id="cancel">'+tx('ปิด','Close')+'</button>');for(const b of $('dlg-content').querySelectorAll('[data-id]'))b.onclick=()=>{$('dlg').close();pick(b.dataset.id)}}
+function cluster(rows){
+ const zoom=z<16?'<button class="act primary" id="cluster-zoom">'+tx('ขยายดูหมุด','Zoom to pins')+'</button>':''
+ dialog('<h2 id="dialog-title">'+tx('เลือกสนาม','Choose a venue')+'</h2><p>'+tx('สนามหลายแห่งอยู่ใกล้กัน','Several venues share this map area')+'</p>'+zoom+'<div class="list">'+rows.map(r=>'<button type="button" class="entry" data-id="'+escape(r.id)+'"><span>'+pixelIcon(sport||r.sports[0])+'</span><strong>'+escape(title(r))+'</strong> ›</button>').join('')+'</div><button class="act" id="cancel">'+tx('ปิด','Close')+'</button>');if(zoom)$('cluster-zoom').onclick=()=>{
+   $('dlg').close()
+   mapCenter=[Number(rows[0].lat),Number(rows[0].lon)]
+   z=Math.min(16,z+2)
+   drawMap()
+   mapSurface.focus({preventScroll:true})
+ }
+ for(const b of $('dlg-content').querySelectorAll('[data-id]'))b.onclick=()=>{$('dlg').close();pick(b.dataset.id)}}
 let schedule
 const sessions=()=>schedule?.snapshot()||[]
 function warning(){
@@ -303,12 +339,15 @@ function seatControls(x){
     '<span>'+tx('คุณ 1 · เพื่อนในแผน ','You 1 · Planned friends ')+x.guests+(x.joined?tx(' · ผู้ร่วมทดลอง 1',' · Practice guest 1'):'')+'</span>'+
     '<small>'+tx('นับเฉพาะจำนวน ไม่เก็บชื่อ ไม่ส่งคำเชิญ','Counts only. No names or invites.')+'</small></section>'
 }
-function showAgenda(message=''){
-  const rows=sessions()
+function showAgenda(message='',view='all'){
+  const mine=view==='mine',join=view==='enter-code'
+  const all=sessions(),rows=join?[]:all.filter(x=>!mine||x.party)
+  const note=join?tx('จำลองผู้ร่วม 1 คนในเบราว์เซอร์นี้ ไม่มีการส่งคำเชิญหรือจองสนาม','Simulate a guest in this browser. No invitation or booking.'):mine?tx('กลุ่มทดลอง · เวลาไทย · ไม่ส่งคำเชิญหรือจองสนาม','Practice groups · Thailand time · No invites or bookings.'):tx('เลือกสนามและนับคนในกลุ่มโดยไม่เก็บชื่อ นัดละ 1 ชั่วโมงตามเวลาไทย ไม่ส่งคำเชิญหรือจองสนาม','Choose a venue and plan a group without names. One hour per session, Thailand time. No invitations or bookings.')
+  const heading=mine?tx('ปาร์ตี้ของฉัน','My Party'):join?tx('จอยปาร์ตี้','Join Party'):'Move Match'
   const list=rows.map((x,i)=>{
     const r=places.find(p=>p.id===x.venue)
     const section=i===0||rows[i-1].date!==x.date?'<h3 class="day">'+new Intl.DateTimeFormat(en?'en-GB':'th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Bangkok'}).format(instant(x))+'</h3>':''
-    const overlaps=rows.some(y=>x.id!==y.id&&Math.abs(instant(x)-instant(y))<3600000)
+    const overlaps=all.some(y=>x.id!==y.id&&Math.abs(instant(x)-instant(y))<3600000)
     return section+'<div class="slot"><time>'+x.time+'</time><div><strong>'+escape(tag(x.sport))+'</strong> · '+(x.party?tx('ปาร์ตี้ทดลอง','Practice party'):tx('แผนส่วนตัว','Private plan'))+
       '<div>'+escape(title(r))+'</div>'+(overlaps?'<small class="conflict">'+tx('เวลาซ้อนกัน','Overlapping time')+'</small>':'')+
       (x.party?'<div class="local-status">'+headcount(x)+(x.joined?tx(' · รวมผู้ร่วมทดลอง 1',' · Includes 1 practice guest'):'')+'</div>':'')+
@@ -316,16 +355,17 @@ function showAgenda(message=''){
       actionButton('manage',x.party?tx('จัดการกลุ่ม','Host controls'):tx('แก้เวลา','Edit plan'),x.id,true)+
       (x.party&&x.joined?actionButton('leave',tx('ออกจากกลุ่ม','Leave'),x.id):'')+'</div></div></div>'
   }).join('')
-  dialog('<section class="agenda" id="local-agenda"><h2 id="dialog-title">Move Match</h2><strong>'+tx('ตารางในเครื่อง','Local schedule')+'</strong><p>'+tx('เลือกสนามและนับคนในกลุ่มโดยไม่เก็บชื่อ นัดละ 1 ชั่วโมงตามเวลาไทย ไม่ส่งคำเชิญหรือจองสนาม','Choose a venue and plan a group without names. One hour per session, Thailand time. No invitations or bookings.')+'</p><p class="conflict">'+warning()+'</p>'+
-    actionButton('new-party',tx('เลือกสนามเพื่อตั้งกลุ่ม','Choose a venue for a group'),'',true)+
-    '<form id="guest"><label for="inv">'+tx('ใส่รหัสทดลอง 8 ตัวจากเบราว์เซอร์นี้เท่านั้น รหัส 12 ตัวใช้ตรวจในตารางส่วนตัว','Use an 8-character practice code from this browser. Check 12-character codes in the private schedule.')+'</label><div class="invite-line"><input id="inv" maxlength="8" autocomplete="off" autocapitalize="characters" required placeholder="8 '+tx('ตัวอักษร','characters')+'"><button class="act primary" type="submit">'+tx('เข้าร่วม','Join')+'</button></div></form><p role="status" id="schedule-state">'+escape(message)+'</p>'+
-    (list||'<p>'+tx('เลือกสนามบนแผนที่แล้วสร้างนัดแรก','Pick a venue on the map to add your first session.')+'</p>')+
+  dialog('<section class="agenda" id="local-agenda" data-view="'+view+'"><h2 id="dialog-title">'+heading+'</h2><strong>'+tx('ตารางในเครื่อง','Local schedule')+'</strong><p>'+note+'</p><p class="conflict">'+warning()+'</p>'+
+    (join?'':actionButton('new-party',tx('เลือกสนามเพื่อตั้งกลุ่ม','Choose a venue for a group'),'',true))+
+    (mine?'':'<form id="guest"><label for="inv">'+tx('ใส่รหัสทดลอง 8 ตัวจากเบราว์เซอร์นี้เท่านั้น รหัส 12 ตัวใช้ตรวจในตารางส่วนตัว','Use an 8-character practice code from this browser. Check 12-character codes in the private schedule.')+'</label><div class="invite-line"><input id="inv" maxlength="8" autocomplete="off" autocapitalize="characters" required placeholder="8 '+tx('ตัวอักษร','characters')+'"><button class="act primary" type="submit">'+tx('เข้าร่วม','Join')+'</button></div></form>')+'<p role="status" id="schedule-state">'+escape(message)+'</p>'+
+    (join?'':list||'<p>'+(mine?tx('ยังไม่มีปาร์ตี้ในเครื่องนี้','No local parties yet.'):tx('เลือกสนามบนแผนที่แล้วสร้างนัดแรก','Pick a venue on the map to add your first session.'))+'</p>')+
     '<button class="act close-schedule" id="cancel">'+tx('กลับแผนที่','Back to map')+'</button></section>')
+  if(mine)return
   $('guest').onsubmit=e=>{
     e.preventDefault()
     const result=schedule.act('join',null,$('inv').value)
     if(result!=='ok'){D('schedule-state',problem(result));return}
-    detail();showAgenda(tx('เข้าร่วมทดลองแล้วในเครื่องนี้','Local practice joined.'))
+    detail();showAgenda(tx('เข้าร่วมทดลองแล้วในเครื่องนี้','Local practice joined.'),'mine')
   }
 }
 function manage(x){
@@ -355,7 +395,8 @@ document.addEventListener('click',e=>{
   const {session:action,row:id}=b.dataset
   if(!schedule)return
   if(action==='new-party')return createAtVenue()
-  if(action==='enter-code'){showAgenda();$('inv').focus();return}
+  if(action==='enter-code'){showAgenda('',action);$('inv').focus();return}
+  if(action==='mine')return showAgenda('',action)
   if(action==='agenda')return showAgenda()
   const x=sessions().find(s=>s.id===id)
   if(!x)return showAgenda(problem('expired'))
@@ -388,7 +429,7 @@ document.addEventListener('click',e=>{
     }
     return
   }
-  showAgenda(action==='leave'?tx('ออกจากกลุ่มแล้ว','Guest left.'):tx('ลบนัดแล้ว','Session removed.'))
+  showAgenda(action==='leave'?tx('ออกจากกลุ่มแล้ว','Guest left.'):tx('ลบนัดแล้ว','Session removed.'),b.closest('[data-view=mine]')?'mine':'all')
 })
 
 function form(kind,r,own=null){const party=kind==='party',localDay=localStamp(Date.now()).slice(0,10),date=own?.date||localStamp(Date.now()+3600000).slice(0,10);dialog('<h2 id="dialog-title">'+(own?tx('แก้ไขนัด','Edit session'):kind==='party'?tx('สร้างปาร์ตี้ทดลอง','Create a practice party'):tx('วางแผนการเล่น','Plan your game'))+'</h2><p>'+escape(title(r))+'</p><p class="notice">'+(party?tx('ทดลองในเบราว์เซอร์นี้เท่านั้น ไม่มีผู้ร่วมจริง ไม่จองสนาม และไม่ซิงก์กับตารางส่วนตัว','Practice in this browser only. No real guests, bookings or private schedule sync.'):tx('เก็บแผนส่วนตัวหรือสร้างปาร์ตี้ทดลองบนเครื่องนี้เท่านั้น ไม่จองสนาม ไม่เชิญคนอื่น','Save a private plan or create a practice party on this device only. No reservations or invitations.'))+'</p><form id="draft-form"><label>'+tx('กีฬา','Sport')+'<select id="draftSport">'+r.sports.map(s=>'<option value="'+escape(s)+'">'+escape(tag(s))+'</option>').join('')+'</select></label><label>'+tx('วันที่ (เวลาไทย)','Date (Thailand time)')+'<input type="date" id="draftDate" required min="'+escape(localDay)+'" value="'+escape(date)+'"></label><label>'+tx('เวลา','Time')+'<input type="time" id="draftTime" required value="'+escape(own?.time||localStamp(Date.now()+3600000).slice(11))+'"></label><label>'+tx('จำนวนผู้เล่นรวมคุณ','Players including you')+'<input type="number" id="draftCapacity" min="2" max="20" required value="'+(own?.capacity||4)+'"></label><p id="draft-err" role="alert" class="notice"></p><div class="actgrid">'+(!party&&!own?'<button class="act primary" type="submit" value="create-party">'+tx('สร้างปาร์ตี้ทดลอง','Create practice party')+'</button>':'')+'<button class="act '+(party||own?'primary':'')+'" type="submit">'+(own?tx('บันทึก','Save changes'):party?tx('สร้างรายการทดลอง','Create practice party'):tx('เก็บแผนส่วนตัว','Save private plan'))+'</button><button class="act" type="button" id="cancel">'+tx('ยกเลิก','Cancel')+'</button></div>'+(own?'<button type="button" class="act" id="discard">'+tx('ลบนัด','Delete session')+'</button>':'')+'</form>');$('draftSport').value=own?.sport||(r.sports.includes(sport)?sport:r.sports[0]);$('draft-form').onsubmit=e=>{e.preventDefault();const x={venue:r.id,sport:$('draftSport').value,date:$('draftDate').value,time:$('draftTime').value,capacity:Number($('draftCapacity').value)};if(!valid(x,[r])){D('draft-err',tx('เลือกกีฬา เวลาในอนาคต และจำนวน 2–20 คน','Choose a sport, future time and 2–20 players.'));return}const createGroup=party||(!own&&e.submitter?.value==='create-party');const result=schedule.act('save',own?.id,{...x,party:createGroup})

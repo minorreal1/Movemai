@@ -50,6 +50,42 @@
 <label><span id="durationLabel"></span><select id="duration"><option value="465">07:45</option><option value="240">04:00</option><option value="600">10:00</option></select></label>
 <label><span id="restLabel"></span><select id="rest"><option value="0"></option><option value="15"></option><option value="30"></option></select></label>
 <label><span id="coachLabel"></span><select id="coach"><option value="male">โค้ชชาย</option><option value="female">โค้ชหญิง</option></select></label></div><p id="planHint" aria-live="polite"></p></section><div class="headline"><h2 id="pick">เลือกกีฬาของคุณ</h2><span id="ten">16 SPORTS</span></div><div id="filters"></div><div id="sports" class="sports"></div><p class="notice" id="reviewLobby">ขยับเท่าที่สบาย หยุดเมื่อเจ็บหรือเวียนหัว</p></main>
+<!-- Re-light the fixed, pre-rendered uniform colours without replacing the
+     licensed clips or skeletons. The last matrix row selects fabric by
+     chroma, and the RGB rows retain folds and shading. -->
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="navy-jersey" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feColorMatrix in="SourceGraphic" result="jersey" values="
+      0 .50 .33 0 .68
+      0 .50 .33 0 .69
+      0 .50 .33 0 .70
+      0 -23 19 0 -.30"/>
+   <!-- Exclude dark, slightly blue video backgrounds and compression noise. -->
+   <feColorMatrix in="SourceGraphic" values="
+      0 0 0 0 0
+      0 0 0 0 0
+      0 0 0 0 0
+      0 0 25 0 -3.43"/>
+   <feComposite in="jersey" operator="in"/>
+   <feComposite in2="SourceGraphic" operator="over"/>
+  </filter>
+  <filter id="grey-jersey" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feColorMatrix in="SourceGraphic" result="midtone" values="
+      0 .73 0 0 .39
+      0 .73 0 0 .40
+      0 .73 0 0 .41
+      14 0 -8 0 -2.02"/>
+   <feColorMatrix in="SourceGraphic" values="
+      0 0 0 0 0
+      0 0 0 0 0
+      0 0 0 0 0
+      -9 0 9 0 1.46"/>
+   <feComposite in="midtone" operator="in"/>
+   <feComposite in2="SourceGraphic" operator="over"/>
+  </filter>
+ </defs>
+</svg>
 <main id="arena" hidden><div class="arenaTop"><button id="return" class="outline">‹ <span id="choose">เลือกกีฬา</span></button><div class="mode"><span id="sportIcon"></span><b id="sportTitle">BASKETBALL</b></div><span id="progressText">01/08</span></div>
 <div id="progress" class="progress"></div>
 <div class="playfield"><section class="stage" aria-label="Exercise demonstration"><div class="boardLabel"><span id="group">WARM-UP / 01</span><span id="mediaLabel">MOTION STUDY</span></div><div id="motionStage"><div id="canvas" hidden></div><video id="knownClip" muted loop playsinline preload="auto" hidden></video><div id="motionFallback"><strong id="motionPending">กำลังโหลดตัวอย่าง</strong><p id="motionFallbackText">อ่านคำแนะนำด้านล่างได้</p></div></div><div class="studioControls">
