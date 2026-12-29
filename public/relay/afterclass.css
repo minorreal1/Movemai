@@ -32,3 +32,164 @@ html:not(.day) #buddyDialog h2{color:#ffdf98}
 .acRoutes a:active{background:#ffcb6352}
 @media(max-width:620px){.acRoutes{grid-template-columns:1fr}.acRoutes a{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;min-height:48px}.acRoutes a+a{border-inline-start:none;border-top:1px solid #a298be57}.acRoutes span{text-align:end;font-size:13px}}
 a.acJournalBack{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:inherit;font:700 15px/1.35 Thai,system-ui}
+
+/* After Class · enamel signs, ticket edges and spring-loaded keys */
+:root{
+ --ac-peach:#ff9964;--ac-cherry:#ff685e;--ac-line:#695074;
+ --ac-stripe:linear-gradient(90deg,#ff675b 0 18%,#ff9956 18% 44%,#ffd465 44% 100%);
+ --ac-spring:cubic-bezier(.2,1.55,.36,1)
+}
+html:not(.day,.sunrise) :is(#park,.motion body,.prep body,.hq body,.gift body){
+ background-color:#18152e;
+ background-image:radial-gradient(#aa80a40f 1px,transparent 1.3px);
+ background-size:12px 12px
+}
+:is(#park,.motion,.hq,.prep,.gift,.campus) body>header,
+#park>header{box-shadow:0 3px #150c251a}
+:is(.motion,.prep,.hq,.gift):not(.day) main h1,#park h1{
+ text-shadow:0 .05em #90384b,0 .095em #301e40;letter-spacing:.005em
+}
+#park .playInfo h1{letter-spacing:-.045em;margin-top:.3em}
+html[lang=en] #park h1{letter-spacing:.02em}
+#park .gameFrame{border-radius:18px;box-shadow:inset 0 0 0 1px #ffd59850,0 4px #0d082736}
+#park .badge43,.motion #gallery .eyebrow,.prep .pitchCopy .flag{
+ display:inline-flex;align-items:center;gap:8px;background:#ffce69;color:#3e1b38;
+ box-shadow:0 3px #b04a37;border-radius:5px;padding:5px 9px;line-height:1.2;letter-spacing:.09em
+}
+#park .badge43:before,.motion #gallery .eyebrow:before,.prep .pitchCopy .flag:before{
+ content:"";width:6px;height:10px;background:#b43739;box-shadow:3px 0 #ff8943;flex:none
+}
+#park #launchNow{background:#ffcf52;box-shadow:inset 0 3px #ffe999,0 4px #d76736,0 7px #231533}
+#park #launchNow span{background:#41203b;color:#ffda68;display:grid;place-items:center;
+ border-radius:6px;width:28px;height:26px;line-height:1;font-size:0}
+#park #launchNow span:before{content:"";width:10px;height:14px;background:#ffd76a;
+ clip-path:polygon(0 0,30% 0,30% 14%,60% 14%,60% 28%,85% 28%,85% 42%,100% 42%,100% 58%,85% 58%,85% 72%,60% 72%,60% 86%,30% 86%,30% 100%,0 100%)}
+#park #launchNow:active{box-shadow:inset 0 2px #ffac37,0 1px #d76736,0 3px #231533}
+#park .chooseGame{gap:12px;background:none;overflow:visible;border:0;margin-block:15px 18px}
+#park .pickMode{
+ --ticket:#ff8c6b;border-radius:14px;border:1px solid var(--line);
+ background:var(--card);color:var(--ink);box-shadow:0 4px #100d214d,inset 0 3px color-mix(in srgb,var(--ticket) 75%,var(--card));
+ padding-block:16px 13px;isolation:isolate
+}
+#park .pickMode:nth-child(2){--ticket:#68cfdf}
+#park .pickMode:nth-child(3){--ticket:#ffc155}
+#park .pickMode:nth-child(4){--ticket:#fe9760}
+#park .pickMode:nth-child(5){--ticket:#ffc2ca}
+#park .pickMode:nth-child(6){--ticket:#c4b4ff}
+#park .pickMode :is(svg,canvas){
+ max-width:none;width:40px;height:40px;padding:2px;background:#3e2a49;
+ border-radius:10px;box-shadow:inset 0 0 0 1px #ffcf9926,0 2px #0c0b2166;image-rendering:pixelated
+}
+#park .pickMode svg,#park .pickMode path{stroke:none}
+#park #avatar{background:#482746}
+#park .pickMode span{font-weight:700;top:16px;color:var(--sub)}
+#park .pickMode small{display:block;width:100%;border-top:1px dashed var(--line);margin-top:3px;padding-top:7px}
+#park .pickMode:is(:focus-visible,.current){border-color:var(--ticket);box-shadow:inset 0 0 0 2px var(--ticket)}
+@media(max-width:700px){
+ #park .chooseGame{gap:10px}
+ #park .pickMode{grid-template-columns:32px minmax(0,1fr);gap:7px;padding-inline:9px}
+ #park .pickMode :is(svg,canvas){width:32px;height:32px}
+ #park .pickMode b{font-size:clamp(18px,4.95vw,22px)}
+ #park .pickMode small{font-size:13px}
+ #park #nowNote{max-width:100%}
+ #park .badge43{font-size:10px}
+}
+@media(max-width:375px){
+ #park .pickMode{grid-template-columns:42px minmax(0,1fr);align-items:center}
+ #park .pickMode b{font-size:22px}
+ #park .pickMode :is(svg,canvas){grid-row:1/3;width:40px;height:40px}
+ #park .pickMode div,#park .pickMode small{grid-column:2}
+}
+.motion #gallery .intro{border-image:var(--ac-stripe) 1;margin-bottom:12px}
+.motion #games .tile{border-color:#795477;box-shadow:0 4px #190d2c55}
+.motion #games .tile small{color:#ffe29b;background:#21172eea;border-left:3px solid var(--accent)}
+.motion #games .tile i{box-shadow:inset 0 2px #fff6d466,0 3px #39213b}
+.motion #games .tile:not(:first-child) canvas{border-bottom:3px solid var(--accent)}
+.motion #playlist button{border:1px solid var(--edge);padding-inline:14px}
+.motion #room #panel,.prep #arena .control{border-radius:16px}
+html.prep #lobby .banner,.gift #board,.hq .world,.hq .station{
+ box-shadow:0 4px #180e2b4a,0 0 0 1px #ffb27240
+}
+html.prep #lobby .banner{border-bottom:4px solid var(--ac-peach)}
+.prep #sports button{border:1px solid #ffd29b;box-shadow:0 3px #c17654}
+.prep #tuning{padding:14px;box-shadow:inset 0 3px #ffa26635}
+.prep #tuning label{font-weight:700}
+html.prep:not(.day) body #tuning select{background:#201b39;color:#ffe5b5}
+.prep #filters button[aria-pressed=true],body .chips .chip[aria-pressed=true],
+html.hq .houseTabs button[aria-pressed=true],html.hq .shopTabs button[aria-pressed=true]{
+ box-shadow:inset 0 2px #fff5b457,0 3px #9c4434
+}
+html.hq .world,html.hq .station{border:2px solid #ffbc76}
+html.hq #stage,html.hq #estateScene{border-radius:14px;outline:2px solid #8c4237;outline-offset:-2px}
+html.hq #petTools{margin:10px 3px}
+html.hq .saveSlot{border-left:4px solid var(--ac-band)}
+html.hq:not(.day) body #dailyCare .tend button:enabled{background:#463256;border-color:#936582;box-shadow:0 3px #16102a}
+html.hq:not(.day) body #dailyCare .tend button:disabled{opacity:1;background:#231f3b}
+html.hq #buddyDialog #roster button{box-shadow:0 3px #170e2840;align-content:start}
+html.hq #buddyDialog #roster .mini{border-radius:10px;margin-bottom:6px;background:#231f3b}
+html.hq #buddyDialog #roster [aria-pressed=true] .mini{background:#ffebba}
+html.hq body #buddyDialog #continue,html.hq body #dailyCare #custom{
+ background:#ffd465;color:#351634;box-shadow:0 3px #b35935;border-color:#ffc064
+}
+html.hq #buddyDialog .wizardNav{background:#292549}
+html.hq #buddyDialog #careCard{background:#462540;border:1px solid #895463}
+html.hq #buddyDialog #cardSprite{flex:none}
+@media(max-width:420px){
+ html.hq #buddyDialog #careCard{gap:9px;padding:9px;flex-wrap:nowrap}
+ html.hq #buddyDialog #cardSprite{width:25%}
+ html.hq #buddyDialog #roster button{font-size:13px}
+}
+html.hq #buddyDialog #roster button[aria-pressed=true]{background:#ffce62;color:#422134;box-shadow:0 3px #b35935}
+html.campus #dashboard #count{font-weight:700}
+html.campus #dashboard #turnCard{border-radius:14px;border-left:4px solid var(--ac-peach)}
+html.campus #dashboard #signal{line-height:1.5}
+html.campus #dashboard #lock{accent-color:#ffd465}
+html.campus #dashboard :is(#place,#turnTitle){letter-spacing:.01em}
+html.campus #dashboard #turnIcon:not([data-corner=yes]){color:#211b42;background:#ffd465;border-radius:10px}
+html.campus #dashboard #sample{border-color:#ffbd74}
+html.campus #dashboard .primary:enabled,.gift #actions button:first-child{
+ box-shadow:inset 0 2px #fff2b9,0 3px #c66532
+}
+body .searchbar{box-shadow:0 3px #a85a3929,0 5px 16px #60391c15}
+body .searchbar:focus-within{outline:2px solid #ae492e;outline-offset:1px}
+body .chips .chip{border-color:#b48770}
+body .sheet .entry{border-radius:12px}
+body .sheet .entry .ico{background:#ffdea2;color:#50263d}
+body .sheet .entry:nth-child(3n+2) .ico{background:#ffbaa4}
+body .sheet .entry:nth-child(3n) .ico{background:#eddaff}
+body .sheet .act.primary{box-shadow:0 3px #c56839;color:#211b42}
+:is(.hq,.prep,.motion,#park,.campus,.gift) dialog::backdrop{background:#160d2cc7}
+
+/* Press immediately, then spring back. Map pins, tracking targets and the pet
+   already own their transforms. Never move those hit areas. */
+@media(prefers-reduced-motion:no-preference){
+ body :is(button:enabled:not(.pin,#target,#petbox,#estateBuddy),.pickMode,#launchNow,.back,.utility-btn,.act,summary){
+  transition:translate .24s var(--ac-spring),scale .24s var(--ac-spring),background-color .16s,border-color .16s,box-shadow .16s,filter .16s
+ }
+ body :is(button:enabled:not(.pin,#target,#petbox,#estateBuddy),.pickMode,#launchNow,.back,.utility-btn,.act,summary):active{
+  scale:.97;translate:0 2px;transition-duration:55ms;filter:brightness(.96)
+ }
+ body :is(.pickMode svg,.pickMode canvas,#launchNow span,.tile i,.tend svg,.chip svg,#sports button svg){
+  transition:translate .26s var(--ac-spring),rotate .28s var(--ac-spring)
+ }
+ :is(.hq,.prep,.motion,#park,.campus,.gift) dialog[open]{animation:ac-in .2s ease-out}
+ #park .chooseGame,.motion #games,.prep #lobby,.hq .world,.gift #board{animation:ac-in .28s ease-out}
+ #park #launchNow span{animation:ac-next 3.2s ease-in-out infinite}
+ @keyframes ac-in{from{opacity:.65;translate:0 6px}}
+ @keyframes ac-next{0%,67%,85%,100%{translate:0}75%{translate:3px}}
+}
+@media(hover:hover) and (pointer:fine){
+ #park .pickMode:hover{border-color:var(--ticket);box-shadow:inset 0 3px var(--ticket),0 4px #130b2f66}
+ body :is(button:enabled:not(.pin,#target,#petbox,#estateBuddy),.back,#launchNow,.act):hover{filter:brightness(1.07)}
+ @media(prefers-reduced-motion:no-preference){
+  body :is(.pickMode,.chip,.act,#sports button,.houseTabs button,.tend button,.item,#launchNow,#roster button):hover:not(:active,:disabled){translate:0 -2px}
+  body :is(.pickMode,.tile,.chip,.tend button,#sports button):hover :is(svg,canvas,i){translate:0 -2px;rotate:-4deg}
+  body .tile:hover canvas{rotate:none;translate:none}
+ }
+}
+@media(hover:none),(prefers-reduced-motion:reduce){
+ .motion #games .tile:hover,.motion #games .tile:hover canvas{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ body :is(button:not(:disabled),a[href],summary):active,#park #launchNow:active{translate:none;scale:none}
+}

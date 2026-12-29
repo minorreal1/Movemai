@@ -91,20 +91,37 @@
 .px-sleep,[data-response=rest] .px-eyes{display:none}
 [data-response=rest] .px-sleep{display:block}
 @media(prefers-reduced-motion:no-preference){
- .px-head{animation:px-breathe 3s steps(1) infinite}
- .mood-1 .px-head{animation-duration:1.45s}
- .mood-2 .px-head{animation-duration:5s}
- .px-tail{animation:px-wag 1.6s steps(2) infinite;transform-origin:66% 78%}
- .px-british .px-tail{animation-duration:3.7s}
- .px-cockatiel .px-arm,.px-hamster .px-arm{animation:px-breathe 1.7s steps(1) infinite}
- .px-eyes,.px-glint{animation:px-blink 4.5s steps(1) infinite}
- .px-glint{animation-duration:2.3s}
- [data-response=feed] .px-head{animation:px-nibble .36s steps(2) 3}
- [data-response=greet] .px-tail{animation-duration:.26s}
- @keyframes px-breathe{50%{translate:0 -2.778%}}
- @keyframes px-blink{94%{opacity:0}97%{opacity:1}}
- @keyframes px-wag{50%{rotate:13deg}}
- @keyframes px-nibble{50%{translate:0 5.55%}}
+ /* Animate the active portrait, not every thumbnail in the store. */
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .pixel-pet{--breath:3.4s;--wink:5.2s}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .mood-1{--breath:2.2s;--wink:4s}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .mood-2{--breath:4.4s;--wink:6s}
+ .px-head{animation:px-breathe var(--breath) ease-in-out infinite}
+ .px-tail{animation:px-wag var(--breath) ease-in-out infinite;transform-origin:66% 78%}
+ .px-ear,.px-crest{transform-box:fill-box;transform-origin:80% 40%;animation:px-listen var(--wink) ease-in-out infinite}
+ .px-crest{transform-origin:center bottom}
+ .px-milo .px-tail{animation-duration:1.2s}
+ .px-british .px-tail{animation-duration:4s}
+ .px-cockatiel .px-arm,.px-hamster .px-arm{animation:px-paws var(--breath) ease-in-out infinite}
+ .px-eyes{animation:px-blink var(--wink) steps(1) infinite}
+ .px-sleep{display:block;opacity:0;animation:px-shut var(--wink) steps(1) infinite}
+ .px-glint{animation:px-twinkle 3.5s ease-in-out infinite}
+ .px-glint:nth-child(odd){animation-delay:-1.7s}
+ [data-response=feed] .px-head{animation:px-nibble .36s ease-in-out 3}
+ [data-response=greet] .px-tail{animation-duration:.32s}
+ [data-response=greet] :is(.px-ear,.px-crest){animation:px-perk .38s ease-in-out 2}
+ [data-response=greet] .px-arm{animation:px-paws .34s ease-in-out 3}
+ [data-response=rest] .px-sleep,[data-response=greet] .px-sleep{animation:none;opacity:1}
+ [data-response=greet] .px-eyes{display:none}
+ [data-response=greet] .px-sleep{transform-origin:center;scale:1 -1}
+ @keyframes px-breathe{50%{translate:0 -2.78%}}
+ @keyframes px-blink{76%{opacity:0}79%{opacity:1}}
+ @keyframes px-shut{76%{opacity:1}79%{opacity:0}}
+ @keyframes px-listen{0%,32%,46%,100%{rotate:0deg}37%{rotate:10deg}42%{rotate:-4deg}}
+ @keyframes px-perk{50%{rotate:15deg}}
+ @keyframes px-wag{50%{rotate:16deg}}
+ @keyframes px-paws{50%{translate:0 -4%}}
+ @keyframes px-nibble{50%{translate:0 4%}}
+ @keyframes px-twinkle{0%,75%,100%{opacity:.14}85%{opacity:1}}
 }
 .hq{--blue:#a22c33;--ink:#46233a;--sky:#ffe5ae;--line:#e2a672}
 .hq :is(.houseTabs,.shopTabs) button{background:#ffe5ae;color:#572436}
@@ -136,3 +153,16 @@
 #estateScene::before{content:none}
 #estateScene #estateArt{inset:0;width:100%;height:100%;filter:none}
 #estateScene{aspect-ratio:8/5;min-height:0}
+.hq #dailyCare .tend button{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px;min-width:0;overflow-wrap:anywhere}
+.hq #dailyCare .tend span{order:-1;display:grid;place-items:center;width:28px;flex:none}
+.hq #dailyCare .tend svg{width:100%;height:25px}
+#sunset .px-swift{transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){
+ .px-swift{animation:ac-flight 14s linear infinite}
+ .px-wing{animation:ac-wing .86s steps(2,end) infinite}
+ .px-swift+.px-swift .px-wing{animation-delay:-.38s}
+ @keyframes ac-wing{50%{translate:0 2px}}
+ @keyframes ac-flight{0%,67%,100%{opacity:0}0%{translate:-20px 4px}7%,57%{opacity:1}67%,100%{translate:30px -5px}}
+ .hq #dailyCare .tend button:disabled span{animation:ac-care .48s ease-out}
+ @keyframes ac-care{45%{translate:0 -4px;rotate:-8deg}75%{rotate:6deg}}
+}

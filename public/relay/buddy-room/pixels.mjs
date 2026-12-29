@@ -38,6 +38,7 @@ const tiles={
  clock:'.kkk.....kkk./koyokkkkkoyok/kookowwwokook/.kkwwwwwwwkk./.kowwwkwwwok./.kwwwkkkkwwk./.kowwwwwwwok./..kwwwwwwwk../...koowook.../....kkkkk....',
  fish:'kkkkkkkkkkkkkkk/kwwwwwwwwwwwwwk/kbbbbaaabbbbabk/kbobbboooabbbbk/kboooowwokbbbgk/kbobbbooobbgtgk/kggbbbbbbggtgtk/kyyyyyyyyyyyyyk/kuuuuuuuuuuuuuk/kkkkkkkkkkkkkkk',
  cake:'......gg...../.....krrk..../....krprrk.../...kkrrrrkk../.kwwwwwwwwwk./.kwapwwpwwwk./.kpppppppppk./.kwwwwwwwwwk./.kprrrprrrpk./kwwwwwwwwwwwk/.kkkkkkkkkkk.',
+ bath:'........kk.../.......kbak../...kk...kk.../..kabk....kk./...kk...kkabk/..kkkkkkkwkk./.kbbbaaabbbk./kwwwwwwwwwwwk/kuubbbbbbbukk/.kuuuuuuuuk../..kkkkkkkk...',
  nutrition:'...gg.yy.rr.../..roogyyrroy../.kwwwwwwwwwwk./.krrrrrrrrrrk./..krrwwwwrrk../...kddddddk.../....kkkkkk....',
  play:'..kkkk...kkkk../.kroyyk.kbwwbk./kyooyykkbuukubk/kyyooookbuk.kuk/kooyyyokbuk.kuk/.kyyyokkbuk.kuk/..kkkk.kkk..kkk',
  rest:'..kkkkk......../.kaaaawk......./.kwwwwwkkkppkk./krrrrrppppppprk/kpwwwpppppwwprk/krrrrrrrrrrrrrk/.kkkkkkkkkkkkk.'
@@ -64,7 +65,7 @@ export function pixelPet(id,s,coat,charm,items=[]){
  const [natural,h]=fur[id],f=coat||natural, colors={f,h}
  const bird=['cockatiel','budgie'].includes(id),cat=['british','tabby'].includes(id),ham=id==='hamster',lop=id==='lop'
  const art=(x,y,rows)=>group(x,y,stitch(rows,colors))
- const ear=id==='milo'?art(2,9,'..kkkkkk./.khhhhfhk/kffffhhhk/kfhhhhhhk/khhhhhhhk/khhhhhhhk/khhhhhkk./.khhhhk../.khhhhk../..kkkk...'):
+ const ear=id==='milo'?art(2,9,'..kkkkkk./.koffffhk/kfffhhhhh/kffhhhhhh/kfhhhhhhh/khhhhhhhh/khhhhhhk./.khhhhhk./.khhhhk../..kkkk...'):
  lop?art(0,8,'....kkkkkk/...kfffffhk/..kfffffhk./.kfpppfhk../kfppppfhk../kfppppfhk../kfppppfhk../kfppppfhk../kfpppfhk.../kfpppfhk.../kfpppfhk.../kfppffhk.../.kfffhk..../..kkkk.....'):
  ham?art(5,7,'..kkkkk../.kfffffk./kfpppppfk/kfpppppfk/kfpppppfk/.khhhhhk./..kkkkk..'):
  art(5,5,'kk......../kfk......./kffkk...../kfppfkk.../kfpppffkk./kfppppffhk/kfppppfhk./kffffffhk./khhhhhhk..')
@@ -72,17 +73,29 @@ export function pixelPet(id,s,coat,charm,items=[]){
  const tail=bird?art(24,24,'kkk....../khhkk..../khhhhkk../.khhuuhk./..khhhuhk/...kkhhhk/.....kkk.'):lop?art(23,26,'..kkk../.kaawk./kaaaawk/kwaawwk/.kwwwk./..kkk..'):
  cat?art(22,21,'.......kkk../......kffhk./......kffhk./......khhhk./......kffhk./.....kffhk../....khhhk.../kkkkffhk..../kffffhk...../khhhhk....../.kkkk.......'):
  art(22,22,'......kkk.../.....kwwwk../.....kaawk../....kfffhk../...kfffhk.../kkkfffhk..../kffffhk...../khhhhk....../.kkkk.......')
- const torso=pair(art(8,22,'..kkkkkkkk/.kffffffff/kfffffwwww/kffffwwwww/kffffwwwww/khfffwwwww/khfffwwwww/.khfffffff/..khhhhhhh/...kkkkkkk'))
+ const torso=ham?pair(art(9,22,'..kkkkkkk/.kfffffff/kfffwaaaa/kffwaaaaa/khfwaaaaa/khfwwaaaa/.khwwwwww/..khhhhhh/...kkkkkk')):
+ bird?pair(art(10,22,'.kkkkkkk/kfffffff/kwwfffff/kwwwwfff/khawwwww/.khawwww/.khhwwww/..khhhhh/...kkkkk')):
+ pair(art(8,22,'..kkkkkkkk/.kffffffff/kfffffwwww/kffffwwwww/kffffwwwww/khfffwwwww/khfffwwwww/.khfffffff/..khhhhhhh/...kkkkkkk'))
  const paws=pair(art(ham?10:9,ham?29:30,bird?'..kkk../.koyok./kooyook/kkkkkkk':'..kkk../.kwwwk./kwwwwwk/kwhwhwk/.kkkkk.'))
- const arm=pair(art(ham?11:9,25,bird?'khhhhkk/khwwuhk/khwuhk./.kuuk../..kk...':'kkfffk./kffffk./khwwwk./.kwwk../..kk...'))
+ const arm=ham?art(15,24,'..kk../.kyok./kywyok/kyyyok/.kook./..kk..')+pair(art(11,25,'..kkk./.kwwwk/khwppk/.kkkk.')):
+ bird?pair(art(8,24,'.kkkk../khwwwk./khhawhk/khhhwhk/kuuhhk./.kuuk../..kk...')):
+ pair(art(lop?11:9,25,lop?'.kkk../kfffk./khffk./kwwwk./kwpwk./.kkk..':'kkfffk./kffffk./khwwwk./.kwwk../..kk...'))
  const face=pair(art(5,8,'......kkkkkkk/....kkwffffff/...kwwfffffff/..kwfffffffff/.kwffffffffff/.kfffffffffff/kffffffffffff/kffffffffffff/kffffffffffff/kffffffffffff/kffffffffffff/kffffffffffff/kffffffffffff/.khffffffffff/..khhffffffff/...kkhhhhhhhh/.....kkkkkkkk'))
  const mask=bird?'':pair(art(6,18,ham||lop?'..wwwwwwwwww/.wwwwwwwwwww/.wwwwwwwwwww/..wwwwwwwwww/...wwwwwwwww/.....wwwwwww':'.........www/.......wwwww/......wwwwww/.....wwwwwww/....wwwwwwww/.....wwwwwww'))
  const stripes=cat?pair(art(7,9,'.......hh.h/.......hh.h/.......hh../.........../hh........./.........../h..........')):id==='milo'||id==='corgi'?pair(art(14,9,'...w/...w/..ww/..ww/..ww/.www/.www/wwww/wwww/wwww')):''
- const cheeks=pair(ham?art(5,18,'kwwww./kwppww/kwppww/.kwww.'):bird?art(7,18,'.oo./oooo/orro/.oo.'):art(7,19,'pppp/.pp.'))
+ const cheeks=pair(ham?art(3,17,'..kk../.kwwww/kwwwww/kwpppw/kwpppw/.kwwww/..kkww/....kk'):bird?art(7,18,'.oo./oooo/orro/.oo.'):art(7,19,'pppp/.pp.'))
  const iris=['#392036','#f9b831','#51bffb','#42d6a2'][s.iris]
- const eyes=pair(group(11,15,stitch(['.kk./kakk/kakk/kiik/.kk.','..../.kk./kiik/k..k','..y../.yiy./yyayy/.yiy./..y..'][s.gaze],{i:iris})))
+ // Highlights face the window. Keep the same clear zone for every pair of glasses.
+ const eye=['.kk./kaak/kkik/kiia/.kk.','..../.kk./kiik/k..k','..y../.yiy./yyayy/.yiy./..y..'][s.gaze]
+ const eyes=[11,21].map(x=>group(x,15,stitch(eye,{i:iris}))).join('')
+ const brow=cat?pair(art(10,13,'www.')):bird?'':pair(art(11,13,'.ww.'))
+ const whiskers=cat?pair(art(3,18,'kkk./...k/..kk/kk..')):lop?art(17,22,'aa/ww'):''
+ const cheeksLight=bird?pair(art(7,16,'..ww/.www')):ham?'':pair(art(8,19,'aa'))
+ const ears=bird?(id==='cockatiel'?layer('px-crest',crest):''):pair(layer('px-ear',ear))
  const smile=bird?art(15,18,'.kkkk./kyyyyk/.koook/..kok./...k..'):art(15,19,cat||lop?'.kppk./..kk../k.kk.k/.k..k.':'.kkkk./..kk../k.kk.k/.krrk./..rr..')
  const gear=items.map(key=>tile(key,s.variant)).join('')
- const head=(bird?(id==='cockatiel'?crest:''):pair(ear))+face+mask+stripes+cheeks+layer('px-eyes',eyes)+'<g class="px-sleep" display="none">'+pair(box(11,18,4,1,'k'))+'</g>'+smile
- return svg('0 0 36 36',layer('px-tail',ham?'':tail)+torso+layer('px-arm',arm)+paws+layer('px-head',head+gear)+group(27,1,charm,'px-charm'),'pixel-pet px-'+id+' mood-'+s.mood)
+ const eyelid=pair(art(11,17,'k..k/.kk.'))
+ const head=ears+face+mask+stripes+brow+cheeks+cheeksLight+whiskers+
+  layer('px-eyes',eyes)+'<g class="px-sleep" display="none">'+eyelid+'</g>'+smile+gear
+ return svg('0 0 36 36',layer('px-tail',ham?'':tail)+torso+layer('px-arm',arm)+paws+layer('px-head',head)+group(27,1,charm,'px-charm'),'pixel-pet px-'+id+' mood-'+s.mood)
 }

@@ -4,6 +4,11 @@ const row=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
 const edge='#602c38',cedar='#963e33',wood='#df6839',beam='#ffa943',cream='#ffe9a4'
 const timber=(x,y,w,h)=>r(x,y,w,h,edge)+r(x+1,y+1,w-2,h-2,cedar)+r(x+1,y+1,w-2,1,wood)
 const sparkle=(x,y)=>group(x,y,r(0,2,5,1,'w')+r(2,0,1,5,'w'),'px-glint')
+// A pair of swifts crossing the sunset behind the window mullions.
+function swifts(x,y){
+ const tips=r(0,0,2,1,edge)+r(5,0,2,1,edge)
+ return group(x,y,r(2,1,3,1,edge)+group(0,0,tips,'px-wing'),'px-swift')
+}
 function windowArt(){
  return timber(38,7,84,47)+r(41,10,78,41,'#f56945')+
  r(41,15,78,36,'#ff9040')+r(41,23,78,28,'#ffc253')+
@@ -13,6 +18,7 @@ function windowArt(){
   const h=8+(i*13)%12,x=41+6*i
   return r(x,51-h,6,h,'#dd6654')+r(x+1,49-h,3,2,'#dd6654')+r(x,55-h,5,h-4,'#ae464f')+r(x+2,56-h,1,1,cream)
  })+
+ swifts(65,18)+swifts(76,22)+
  [59,79,99].map(x=>r(x,9,2,44,cedar)+r(x,9,1,44,wood)).join('')+
  r(40,28,80,2,cedar)+timber(34,52,92,5)+r(35,53,90,1,beam)+sparkle(67,15)
 }

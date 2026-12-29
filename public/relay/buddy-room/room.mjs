@@ -337,6 +337,9 @@ function dailyCare(){
  for(const [i,action] of ACTIONS.entries()){
   const completed=s[action]>=today
   text(action,label(tasks(id)[i])+(completed?' ✓':''))
+  const badge=document.createElement('span')
+  badge.innerHTML=icon(action==='feed'?'nutrition':action)
+  $(action).append(badge)
   $(action).disabled=completed
  }
  const variant=available(s.variant,g.stage)?s.variant:0
@@ -380,6 +383,7 @@ for(const action of ACTIONS)$(action).onclick=()=>{
 }
 
 render()
+$('buddyBtn').disabled=false
 if(new URLSearchParams(location.search).get('setup')==='1'){
  history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'))
  openWizard(0)
