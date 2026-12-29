@@ -4,6 +4,11 @@ const rad=Math.PI/180
 export function azimuth(a,b){
  return (360+Math.atan2((b.lon-a.lon)*Math.cos(a.lat*rad),b.lat-a.lat)/rad)%360
 }
+export function maneuver(turn){
+ if(Math.abs(turn)>=150)return 'uturn'
+ if(Math.abs(turn)<35)return 'straight'
+ return turn<0?'left':'right'
+}
 export function instruction(points){
  const path=points.filter((p,i)=>i===0||distance(p,points[i-1])>.35)
  if(path.length<2)return {heading:null,turn:0,metres:0}
@@ -12,7 +17,7 @@ export function instruction(points){
   metres+=distance(path[i-1],path[i])
   if(!path[i+1])break
   const turn=(azimuth(path[i],path[i+1])-azimuth(path[i-1],path[i])+540)%360-180
-  if(Math.abs(turn)>=35)return {heading,turn,metres}
+  if(maneuver(turn)!=='straight')return {heading,turn,metres,corner:path[i]}
  }
  return {heading,turn:0,metres}
 }

@@ -52,7 +52,7 @@ test('Only destination goes to Maps. Pilot cannot upload, store a fix, or credit
  for(const a of anchors)assert.deepEqual([...new URL(googlePlace(a,'walk')).searchParams.keys()],['api','destination','travelmode'])
 })
 test('Real page handlers request only on consent. Simulated denial, outside, stop, hidden + late fixes',async()=>{
- const fields={},events={},noop=()=>{},ctx=new Proxy({},{get:()=>noop})
+ const fields={},events={},noop=()=>{},rings=[],ctx=new Proxy({},{get:(_,k)=>k==='arc'?((x,y,r)=>rings.push(r)):noop})
  for(const [,id] of read('field.html').matchAll(/id="([^"]+)"/g))fields[id]={style:{},ariaLabel:'',setAttribute:noop,removeAttribute:noop,showModal:noop,close:noop,focus:noop,clientWidth:320,clientHeight:260,getContext:()=>ctx,replaceChildren:noop}
  fields.paths.replaceChildren=(...buttons)=>{fields.paths.buttons=buttons}
  let received,fail,requests=0,cleared=0
@@ -61,6 +61,17 @@ test('Real page handlers request only on consent. Simulated denial, outside, sto
  Object.assign(globalThis,{window:{isSecureContext:true},addEventListener:noop,document:{getElementById:id=>fields[id],addEventListener(k,f){events[k]=f},documentElement:{},createElement:()=>({append:noop})},location:{search:'?lang=en'},devicePixelRatio:1,ResizeObserver:class{observe(){}},setInterval:noop,clearInterval:noop})
  await import('./public/relay/field.mjs')
  const {gpsStart,agree,signal,stop}=fields
+ rings.length=0;fields.sample.onclick()
+ assert.ok(rings.includes(12))
+ assert.equal(fields.turnCard.hidden,false);assert.match(fields.turnTitle.textContent,/Turn right/)
+ assert.equal(fields.gpsStart.hidden,true);assert.equal(fields.another.hidden,true)
+ for(let i=0;i<4;i++){rings.length=0;fields.advance.onclick()}
+ assert.ok(!rings.includes(12))
+ assert.match(fields.turnTitle.textContent,/End of demo/)
+ fields.advance.onclick();assert.match(fields.turnTitle.textContent,/Turn right/)
+ fields.sample.onclick();assert.match(fields.turnTitle.textContent,/Turn left/)
+ fields.exitDemo.onclick();assert.equal(fields.turnCard.hidden,true)
+ assert.equal(fields.gpsStart.hidden,false)
  gpsStart.onclick();assert.equal(requests,0)
  agree.onclick();assert.equal(requests,1);fail({code:1});assert.match(signal.textContent,/denied/)
  gpsStart.onclick();agree.onclick();const clock=Date.now()
@@ -117,7 +128,7 @@ test('Real page handlers request only on consent. Simulated denial, outside, sto
   assert.match(fields.guide.textContent,/Remaining 111 m/)
   assert.match(fields.count.textContent,/Visits 1/)
   fields.another.onclick();assert.match(fields.guide.textContent,/Remaining 111 m/)
-  fail({code:3});assert.equal(fields.arrive.disabled,true)
+  rings.length=0;fail({code:3});assert.ok(!rings.includes(12));assert.equal(fields.arrive.disabled,true);assert.equal(fields.turnCard.hidden,true)
   assert.match(fields.guide.textContent,/Guidance paused/)
   assert.equal(fields.another.disabled,true)
  }finally{Date.now=original;stop.onclick()}

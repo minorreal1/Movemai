@@ -113,3 +113,24 @@ test('A fix between two close survey pins never selects a spot for staff attesta
  assert.ok(s.fix);assert.ok(!s.ready);assert.ok(!s.verify(s.near,16000))
  stand(s,pair[0],40000);assert.ok(s.verify(pair[0],46000))
 })
+
+test('Turn card uses graph bearings, including a turnaround and final segment',async()=>{
+ const {maneuver}=await import('./public/relay/walk-network.mjs')
+ assert.deepEqual([-180,-150,-90,-34,0,34,90,150,180].map(maneuver),['uturn','uturn','left','straight','straight','straight','right','uturn','uturn'])
+ for(const [leg,want] of [[west,['right','right','left','straight']],[south,['left','straight']]]){
+  assert.deepEqual(leg.points.slice(0,-1).map((_,i)=>maneuver(instruction(leg.points.slice(i)).turn)),want)
+  assert.ok(Math.abs(instruction(leg.points).metres-distance(...leg.points.slice(0,2)))<.02)
+ }
+ assert.equal(maneuver(instruction([a,b,a]).turn),'uturn')
+ assert.equal(instruction([a]).heading,null)
+})
+
+test('The turn card references the exact next graph vertex and drops it after the final bend',()=>{
+ for(const leg of sections){
+  for(let i=0;i<leg.points.length;i++){
+   const remaining=leg.points.slice(i)
+   const cue=instruction(remaining)
+   assert.equal(cue.corner,remaining.length>2?remaining[1]:undefined)
+  }
+ }
+})
