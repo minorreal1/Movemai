@@ -67,3 +67,27 @@ test('All three original viewfinder badges differ. Calibration shows 6 of 12 sam
   assert.equal(lit,6,id)
  }
 })
+
+test('Camera interruption is armed before first frame, persists after startup and detaches on exit',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const {runInNewContext}=await import('node:vm')
+ const code=readFileSync('public/island/field-motion/app.mjs','utf8')
+ const track=new EventTarget()
+ let timer,stops=0
+ const guard=runInNewContext(code.slice(code.indexOf('function guardCamera('),code.indexOf('async function camera('))+';guardCamera',{
+  setTimeout:fn=>(timer=fn),clearTimeout:()=>{timer=null}
+ })
+ const source={getVideoTracks:()=>[track]}
+ const first=guard(source,()=>stops++)
+ assert.equal(typeof timer,'function')
+ timer();first.detach()
+ assert.equal(timer,null)
+ const second=guard(source,()=>stops++)
+ track.dispatchEvent(new Event('ended'))
+ second.started()
+ assert.equal(timer,null)
+ track.dispatchEvent(new Event('mute'))
+ second.detach()
+ track.dispatchEvent(new Event('mute'))
+ assert.equal(stops,3)
+})

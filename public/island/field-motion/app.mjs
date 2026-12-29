@@ -56,7 +56,7 @@ function ping(hz){
  gain.gain.setValueAtTime(.032,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.13)
  tone.connect(gain).connect(audio.destination);tone.start();tone.stop(now+.14)
 }
-let worker,stream,raf,videoCallback,watchdog,mode='off',round,id,epoch=0,practice,pose=null,returnFocus;
+let detachCamera,worker,stream,raf,videoCallback,watchdog,mode='off',round,id,epoch=0,practice,pose=null,returnFocus;
 const video=$('video'),canvas=$('.arena canvas'),ctx=canvas.getContext('2d');
 const difficulty=document.createElement('div')
 difficulty.id='difficulty'
@@ -180,7 +180,7 @@ function report(now){
  metrics.hidden=false
  metrics.textContent=(id==='orbit'?'HAND 21':'POSE 33')+' · '+hz+' Hz · p95 '+p95+' ms · '+t('busy skips ','ข้าม ')+skipped+' · '+t('stale ','ช้า ')+stale
 }
-function stop(){stage.leave();lesson.hidden=true;delete $('#label').dataset.phase;cancelAnimationFrame(animation);difficulty.hidden=true;++epoch;mode='off';clearInterval(watchdog);if(videoCallback!=null)video.cancelVideoFrameCallback?.(videoCallback);videoCallback=null;canvas.style.pointerEvents='none';cancelAnimationFrame(raf);worker?.terminate();worker=null;stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;video.hidden=true;pose=null;ctx.clearRect(0,0,640,480);}
+function stop(){stage.leave();lesson.hidden=true;delete $('#label').dataset.phase;cancelAnimationFrame(animation);difficulty.hidden=true;++epoch;mode='off';clearInterval(watchdog);if(videoCallback!=null)video.cancelVideoFrameCallback?.(videoCallback);videoCallback=null;canvas.style.pointerEvents='none';cancelAnimationFrame(raf);worker?.terminate();worker=null;detachCamera?.();detachCamera=null;stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;video.hidden=true;pose=null;ctx.clearRect(0,0,640,480);}
 function action(label,cb,primary=false){let b=document.createElement('button');b.textContent=label;b.onclick=cb;if(primary)b.className='primary';$('#actions').append(b);}
 const sets=setProgress(()=>sessionStorage)
 let following=false
@@ -458,6 +458,25 @@ function fail(reason){
  }
  $('#status').textContent=t('Camera or tracking unavailable. Try touch practice without the camera.','กล้องหรือโมเดลไม่พร้อม ลองฝึกแบบแตะโดยไม่ใช้กล้อง')
 }
+// A track can end or stop delivering frames before video.play() resolves.
+function guardCamera(source,interrupt){
+ const tracks=source.getVideoTracks()
+ const timeout=setTimeout(interrupt,8000)
+ for(const track of tracks){
+  track.addEventListener('ended',interrupt)
+  track.addEventListener('mute',interrupt)
+ }
+ return {
+  started(){clearTimeout(timeout)},
+  detach(){
+   clearTimeout(timeout)
+   for(const track of tracks){
+    track.removeEventListener('ended',interrupt)
+    track.removeEventListener('mute',interrupt)
+   }
+  }
+ }
+}
 async function camera(resume=false){
  stop()
  if(resume!==true){if(rewards)ticket=beginRound('camera');round=makeRound();rotateCourse();if(round.body)round.body.mirrored=series.mirrored}
@@ -508,11 +527,20 @@ async function camera(resume=false){
   $('#status').textContent=t('Allow camera access','อนุญาตกล้อง')
   const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:60}},audio:false})
   if(epoch!==token){source.getTracks().forEach(x=>x.stop());return}
-  stream=source;video.srcObject=source;video.hidden=false
+  stream=source
+  const interrupt=()=>{
+   if(epoch!==token)return
+   pause()
+   $('#status').textContent=t('Camera interrupted. Resume to reconnect or exit for touch practice.','กล้องขาดสัญญาณ กดเล่นต่อเพื่อเชื่อมใหม่ หรือออกไปเลือกฝึกแบบแตะ')
+  }
+  const guard=guardCamera(source,interrupt)
+  detachCamera=guard.detach
+  if(!source.getVideoTracks().some(track=>track.readyState==='live'))return interrupt()
+  video.srcObject=source;video.hidden=false
   await video.play()
   if(epoch!==token)return
   mode='camera';lastFrame=lastVisible=performance.now()
-  source.getVideoTracks().forEach(x=>x.onended=()=>{if(epoch===token)fail()})
+  guard.started()
   $('#actions').replaceChildren()
   action(t('Pause','พัก'),pause)
   action(t('Recenter','ตั้งท่าใหม่'),()=>{round.recenter();pose=null;show(round.view());draw()})

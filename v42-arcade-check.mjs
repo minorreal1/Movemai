@@ -22,7 +22,7 @@ class Detector{
  postMessage({type}){if(type==='init')this.onmessage({data:{type:'ready'}})}
  terminate(){terminated++}
 }
-const track={stop(){stops++}}
+const track=Object.assign(new EventTarget(),{readyState:'live',stop(){stops++}})
 Object.assign(globalThis,{
  location:{search:'?lang=en'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
  document:{documentElement:element(),createElement:element,querySelector:$,
