@@ -8,8 +8,8 @@ const places=JSON.parse(readFileSync('public/relay/venues.json'))
 const html=readFileSync('public/relay/match.html','utf8')
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
 test('Move Match has a single four-court venue, 20 sourced map additions and correct licensed photo',()=>{
- const added=places.slice(10)
- assert.equal(new Set(places.map(v=>v.id)).size,30)
+ const added=places.slice(10,30)
+ assert.equal(new Set(places.map(v=>v.id)).size,34)
  assert.equal(places.filter(v=>v.nameTH.includes('สนามบาสสี่สนาม')).length,1)
  assert.equal(places.find(v=>v.id==='kku-basket4').hoursPublished,null)
  for(const r of added){
@@ -69,11 +69,11 @@ test('Search Enter picks the only filtered venue or opens results, without inter
  const enter=isComposing=>$('search').onkeydown({key:'Enter',isComposing,preventDefault(){}})
  enter(true);assert.equal(open,undefined)
  enter(false);assert.equal(open,true);assert.equal(picked,undefined)
- results=places.filter(r=>r.sports.includes('sepak takraw'))
+ results=places.filter(r=>r.id==='pao-takraw')
  enter(false);assert.equal(picked,'pao-takraw')
 })
 test('13 additional OSM areas are distinct, mapped only and support venue-specific local plans',()=>{
- const extra=places.slice(17)
+ const extra=places.slice(17,30)
  assert.equal(extra.length,13)
  assert.equal(new Set(extra.map(r=>r.sources[0])).size,13)
  for(const venue of extra){
@@ -82,4 +82,26 @@ test('13 additional OSM areas are distinct, mapped only and support venue-specif
   assert.equal(venue.photo,undefined)
   for(const sport of venue.sports) assert.ok(valid({venue:venue.id,sport,date:'2099-11-04',time:'15:00',capacity:4,party:true},places))
  }
+})
+
+test('Published venue pins have unique sources, usable local sports and no booking claims',()=>{
+ const additions=places.slice(30)
+ assert.deepEqual(additions.map(r=>r.sources[0]),[12215,12608,12245,12368].map(n=>'https://sports-almanac.go.th/venues/'+n))
+ for(const r of additions){
+  assert.equal(places.filter(v=>v.lat===r.lat&&v.lon===r.lon).length,1)
+  assert.ok(r.lat>16.39&&r.lat<16.5&&r.lon>102.79&&r.lon<102.89)
+  for(const k of ['liveAvailability','hoursPublished','feePublished'])assert.equal(r[k],null)
+  for(const sport of r.sports)assert.ok(valid({venue:r.id,sport,date:'2099-11-04',time:'15:00',capacity:4,party:false},places))
+ }
+})
+test('Search combines sport and place in either order while respecting selected sport and saved plans',()=>{
+ const scope={places,favoritesOnly:false,plansOnly:false,sport:'',sports:{},namesEN:{},address:v=>v.address,$:()=>({value:scope.q}),sessions:()=>[{venue:'rmuti-takraw'}]}
+ runInNewContext(section('function filter()','function selected()'),scope)
+ for(const q of ['มข. เปตอง','petanque   KKU','KKU pétanque']){
+  scope.q=q
+  assert.deepEqual(scope.filter().map(v=>v.id),['kku-petanque'])
+ }
+ scope.sport='badminton';assert.equal(scope.filter().length,0)
+ scope.q='ตะกร้อ';scope.sport='sepak takraw';assert.equal(scope.filter().length,2)
+ scope.plansOnly=true;assert.equal(scope.filter()[0].id,'rmuti-takraw')
 })

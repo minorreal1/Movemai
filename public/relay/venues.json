@@ -765,5 +765,119 @@
     "liveAvailability": null,
     "attribution": "© OpenStreetMap contributors · ODbL 1.0",
     "coordinateMethod": "OSM way bounding box midpoint, six decimal places"
+  },
+  {
+    "id": "kku-petanque",
+    "nameTH": "สนามเปตอง ศูนย์กีฬามหาวิทยาลัยขอนแก่น",
+    "nameEN": "KKU Sports Center Pétanque Court",
+    "type": "pitch",
+    "sports": [
+      "petanque"
+    ],
+    "lat": 16.476237,
+    "lon": 102.81921,
+    "aliases": [
+      "มข.",
+      "เปตอง",
+      "pétanque"
+    ],
+    "address": "ต.ในเมือง อ.เมืองขอนแก่น",
+    "addressEN": "Nai Mueang, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12215"
+    ],
+    "verifiedOn": "2026-12-29",
+    "caveat": "พิกัดจากทะเบียนสนามกีฬาไทย ตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Thailand Sports Almanac pin. Confirm the entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "kaennakhon-xgames",
+    "nameTH": "สนาม x-games บึงแก่นนคร",
+    "nameEN": "Bueng Kaen Nakhon X-Games Park",
+    "type": "skate_park",
+    "sports": [
+      "skateboarding",
+      "cycling"
+    ],
+    "lat": 16.41946,
+    "lon": 102.837102,
+    "aliases": [
+      "สเกตบอร์ด",
+      "สเก็ตบอร์ด",
+      "ลานสเก็ต",
+      "x games",
+      "xgames"
+    ],
+    "address": "ต.ในเมือง อ.เมืองขอนแก่น",
+    "addressEN": "Nai Mueang, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12608"
+    ],
+    "verifiedOn": "2026-12-29",
+    "caveat": "พิกัดจากทะเบียนสนามกีฬาไทย ตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Thailand Sports Almanac pin. Confirm the entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "rmuti-takraw",
+    "nameTH": "สนามเซปักตะกร้อ อาคารพลศึกษา มทร.อีสาน วิทยาเขตขอนแก่น",
+    "nameEN": "RMUTI Khon Kaen PE Building Sepak Takraw Court",
+    "type": "pitch",
+    "sports": [
+      "sepak takraw"
+    ],
+    "lat": 16.430144,
+    "lon": 102.863502,
+    "aliases": [
+      "มทร",
+      "ราชมงคล",
+      "RMUTI"
+    ],
+    "address": "ต.ในเมือง อ.เมืองขอนแก่น",
+    "addressEN": "Nai Mueang, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12245"
+    ],
+    "verifiedOn": "2026-12-29",
+    "caveat": "พิกัดจากทะเบียนสนามกีฬาไทย ตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Thailand Sports Almanac pin. Confirm the entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "sripatum-badminton",
+    "nameTH": "สนามแบดมินตัน วิทยาลัยศรีปทุมขอนแก่น",
+    "nameEN": "Sripatum College Khon Kaen Badminton Court",
+    "type": "pitch",
+    "sports": [
+      "badminton"
+    ],
+    "lat": 16.426974,
+    "lon": 102.852784,
+    "aliases": [
+      "ศรีปทุม",
+      "sripatum"
+    ],
+    "address": "ต.ในเมือง อ.เมืองขอนแก่น",
+    "addressEN": "Nai Mueang, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12368"
+    ],
+    "verifiedOn": "2026-12-29",
+    "caveat": "พิกัดจากทะเบียนสนามกีฬาไทย ตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Thailand Sports Almanac pin. Confirm the entrance, hours and access with the operator before visiting."
   }
 ]
