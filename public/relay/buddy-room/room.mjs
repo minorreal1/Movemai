@@ -131,15 +131,21 @@ function renderCare(c){
  const tierName=(t,lv)=>en?t.levels[lv-1]:namesTH[t.id][lv-1];
  $('careTracks').innerHTML=CARE_TRACKS.map(t=>{
  const lv=progress[t.id],price=carePrice(t.id,lv+1);
+ const action=price?tr('สร้าง ','Build ')+price+' M':tr('ครบแล้ว','Maxed')
+ const accessible=action+' · '+name(t)+(price?' · '+tierName(t,lv+1):'')
  const bars=Array.from({length:CARE_MAX},(_,i)=>'<i class="'+(i<lv?'fill':'')+'"></i>').join('');
- return '<article class="careTrack" style="--care:'+t.color+'"><div class="careHeading"><span class="careGlyph">'+props[t.id]+'</span><strong>'+name(t)+'</strong><span>'+lv+'/'+CARE_MAX+'</span></div><div class="careBars" aria-hidden="true">'+bars+'</div><div class="careBottom"><span>'+esc(lv?tierName(t,lv):tr('ยังไม่ได้สร้าง','Not built'))+(price?' → '+esc(tierName(t,lv+1)):'')+'</span><button data-care="'+t.id+'" '+(!price?'disabled':'')+'>'+(!price?tr('ครบแล้ว','Maxed'):tr('สร้าง ','Build ')+price+' M')+'</button></div></article>';
+ return '<article class="careTrack" style="--care:'+t.color+'"><div class="careHeading"><span class="careGlyph">'+props[t.id]+'</span><strong>'+name(t)+'</strong><span>'+lv+'/'+CARE_MAX+'</span></div><div class="careBars" aria-hidden="true">'+bars+'</div><div class="careBottom"><span>'+esc(lv?tierName(t,lv):tr('ยังไม่ได้สร้าง','Not built'))+(price?' → '+esc(tierName(t,lv+1)):'')+'</span><button data-care="'+t.id+'" aria-label="'+esc(accessible)+'" '+(!price?'disabled':'')+'>'+action+'</button></div></article>';
  }).join('');
  $('careProp').innerHTML=CARE_TRACKS.filter(t=>progress[t.id]).map(t=>'<div class="careProp prop-'+t.id+' tier-'+Math.ceil(progress[t.id]/2)+'" style="--care:'+t.color+'">'+careArt(t.id,progress[t.id])+'<b>'+progress[t.id]+'</b></div>').join('');
  $('careTracks').querySelectorAll('button[data-care]').forEach(btn=>btn.onclick=()=>{
  if(!fresh())return;const buddy=state.buddy, t=CARE_TRACKS.find(t=>t.id===btn.dataset.care), latest=current(),lv=latest.care[buddy][t.id]+1,price=carePrice(t.id,lv);if(price===null)return;
  const need=price-latest.balance, label=tierName(t,lv);
  confirm(need>0?tr('ขาดอีก '+need+' เหรียญฝึกซ้อม','Need '+need+' more practice coins'):tr('สร้าง '+label+' ให้ '+name(buddyBy(buddy))+' · '+price+' เหรียญฝึกซ้อม?', 'Build '+label+' for '+name(buddyBy(buddy))+' · '+price+' practice coins?'),()=>{
- if(commit('care',{buddy,track:t.id,level:lv})){view='room';render();say('สร้างสำเร็จ!','Care upgrade built!')}
+ if(commit('care',{buddy,track:t.id,level:lv})){view='room';render();say('สร้างสำเร็จ!','Care upgrade built!')
+  const same=$('careTracks').querySelector('[data-care="'+t.id+'"]')
+  const next=$('careTracks').querySelector('button:not(:disabled)')
+  ;(same&&!same.disabled?same:next||$('roomView')).focus()
+ }
  },'<div class="carePreview" style="--care:'+t.color+'">'+careArt(t.id,lv)+'<strong>'+esc(label)+'</strong></div>',need<=0)
  });
 }
