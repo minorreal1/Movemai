@@ -70,3 +70,19 @@ test('Each motion has a distinct beginner option in both languages across all 16
   assert.equal(new Set(notes.values()).size,13)
  }
 })
+test('The last progress target opens the final exercise without granting completion for any sport',()=>{
+ for(const lang of ['en','th'])for(const [i,s] of data.sports.entries()){
+  const {ui:f}=launch(lang)
+  f.sports.children[i].click()
+  const count=options.plan(data,s,465,2).length
+  const buttons=f.progress.children
+  assert.equal(buttons.length,count)
+  assert.equal(buttons[0]['aria-current'],'step')
+  buttons.at(-1).click()
+  assert.equal(f.progress.children.at(-1)['aria-current'],'step')
+  assert.equal(f.progressText.textContent,('0'+count).slice(-2)+'/'+('0'+count).slice(-2))
+  assert.ok(f.progress.children.every(b=>b.className!=='done'))
+  f.progress.children[0].click()
+  assert.equal(f.progress.children[0]['aria-current'],'step')
+ }
+})

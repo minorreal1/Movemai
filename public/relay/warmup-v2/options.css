@@ -25,7 +25,23 @@
 #breakBar button{min-height:44px;padding:4px 10px}
 @media(max-width:520px){#resumeCard{padding:12px}#remainingSummary{font-size:13px;margin-top:6px}}
 
-.progress{grid-template-columns:repeat(var(--steps,8),1fr)}
+/* Fit the full 44px touch targets before splitting a longer routine into two rows.
+   Auto-fit is also the fallback on browsers without container queries. */
+#arena{container-type:inline-size}
+.progress{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));row-gap:0}
+@media(max-width:500px){
+ .progress{column-gap:0}
+ .progress button:before{inset-inline:2px}
+}
+@container (width < 396px){
+ .progress:has(>button:nth-child(9)){grid-template-columns:repeat(5,1fr)}
+}
+@container (width < 352px){
+ .progress:has(>button:nth-child(8):last-child){grid-template-columns:repeat(4,1fr)}
+}
+@container (width < 308px){
+ .progress:has(>button:nth-child(7):last-child){grid-template-columns:repeat(4,1fr)}
+}
 #setGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #changeCoach{font:inherit;font-size:15px;color:#fff6df;min-height:44px;border:1px solid #706688;background:#2a2349;border-radius:12px;padding:6px}
 .stageFloor{display:flex;flex-wrap:wrap;gap:8px}
