@@ -1,0 +1,131 @@
+#stage43{display:none}
+.picks{display:flex;align-items:center;gap:3px;background:var(--card);padding:3px;border-radius:12px}
+.picks button{border:none;cursor:pointer;background:transparent;border-radius:9px;padding:6px 12px;font-size:14px;color:var(--sub);min-height:44px;font-weight:bold}
+.picks [aria-pressed=true]{color:var(--bg);background:var(--ink)}
+html[data-scene]:not([data-scene=winter]) .intro>div:not(.picks),
+html[data-scene]:not([data-scene=winter]) .shell>.quest,
+html[data-scene]:not([data-scene=winter]) .shell>.modes{display:none}
+html[data-scene=winter] .intro>div:nth-child(2){order:-1}
+html[data-scene=winter] .intro{flex-wrap:wrap;gap:8px}
+[data-scene=bell]{--bg:#141328;--card:#211f3c;--line:#45435d;--ink:#fff5df;--sub:#c9c5d7;--lime:#ffd465;--stamp:#ffd465;--lift:#ca7139}
+[data-scene=lap]{--bg:#0c1430;--card:#142250;--line:#435482;--ink:#f9f9e7;--sub:#c7d7f4;--lime:#caff3e;--stamp:#caff3e;--lift:#78a81b}
+html.sunrise[data-scene=bell]{--bg:#f9f0da;--card:#fffcf1;--ink:#291f41;--line:#e7c089;--sub:#5b4657;--lime:#95401e}
+html.sunrise[data-scene=lap]{--bg:#edeef4;--card:#fff;--ink:#091d64;--sub:#334877;--line:#adbad7;--lime:#1536aa}
+html[data-scene]:not([data-scene=winter]) #stage43{display:block}
+html[data-scene]:not([data-scene=winter]) .shell{display:flex;flex-direction:column;padding-top:12px}
+html[data-scene]:not([data-scene=winter]) .utility{order:2;margin-top:10px}
+html[data-scene]:not([data-scene=winter]) .events{order:3}
+html[data-scene]:not([data-scene=winter]) footer{order:4}
+.gameFrame{height:clamp(345px,38vw,476px);position:relative;border-radius:18px 18px 0 0;isolation:isolate;overflow:hidden;background:#201731}
+#fieldStage{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;object-position:65% 60%;position:absolute;z-index:-1}
+.playInfo{display:flex;flex-direction:column;position:absolute;inset:0;justify-content:center;align-items:start;color:#fff9de;padding:4% 5%}
+.badge43{font:800 clamp(11px,1vw,15px) monospace;letter-spacing:.13em}
+.playInfo h1{font:900 clamp(72px,8.1vw,113px)/1.25 Thai,system-ui;letter-spacing:-.05em;transform:rotate(-5deg) skew(-8deg);margin:8px 0 25px;-webkit-text-stroke:.026em currentColor;text-shadow:0 .07em #271e46}
+html[lang=en] .playInfo h1{font-family:Track,sans-serif;letter-spacing:.015em;text-transform:uppercase}
+#launchNow{background:var(--stamp);box-shadow:0 5px var(--lift),0 8px #151630;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:55px;padding:8px 17px;color:#171536;min-width:215px;border:2px solid #151630}
+#launchNow b{font:normal 32px/1.2 Track,sans-serif;letter-spacing:.025em;text-transform:uppercase}
+#launchNow:active{box-shadow:none;translate:0 4px}
+#nowNote{font-size:16px;max-width:47%;margin:18px 0 0;text-shadow:0 1px 4px #160d22}
+.chooseGame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:0 0 16px 16px;overflow:hidden}
+.pickMode{display:grid;place-items:center;position:relative;gap:8px;padding:18px 2px 13px;border-left:1px solid var(--line)}
+.pickMode:first-child{border:none}
+.pickMode svg{width:29px;height:29px}
+.pickMode span{position:absolute;left:12px;top:11px;font:11px monospace;color:var(--sub)}
+.pickMode b{font:normal clamp(20px,2.1vw,28px)/1.1 Track,system-ui;text-transform:uppercase}
+.pickMode.current{background:var(--stamp);color:#171536}
+.pickMode.current span{color:#171536}
+.pickMode:focus-visible{outline-offset:-4px;outline:3px dashed currentColor}
+.ribbon{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;color:var(--sub);margin:10px 0 0}
+.ribbon .utility-btn{font-size:14px;padding-inline:12px}
+[data-scene=lap] .gameFrame{background:#183cd8 url(lap.svg) center/cover}
+[data-scene=lap] #fieldStage{display:none}
+[data-scene=lap] .playInfo{background:linear-gradient(90deg,#0f2697 0%,#102cb4a8 32%,transparent 55%)}
+[data-scene=lap] .playInfo h1{transform:skew(-14deg);text-shadow:0 .07em #071755}
+[data-scene=lap] :is(#launchNow,.chooseGame,.gameFrame){border-radius:0}
+[data-scene=lap] .pickMode{display:flex;justify-content:center;min-height:80px;transform:skew(-7deg)}
+[data-scene=lap] .pickMode span{display:none}
+@media(max-width:700px){
+ .intro .picks button{padding-inline:8px;font-size:13px}
+ .gameFrame{height:clamp(385px,102vw,458px)}
+ #fieldStage{object-position:66% 70%}
+ .playInfo{justify-content:start;padding:21px 16px;background:linear-gradient(#141631d9,transparent 45%,transparent 69%,#171631fa)}
+ .playInfo h1{font-size:clamp(53px,14vw,78px);margin:10px 0 0}
+ #launchNow{margin-top:auto;min-height:46px;min-width:165px;gap:14px;padding:6px 13px}
+ #launchNow b{font-size:25px}
+ #nowNote{font-size:14px;max-width:100%;margin:14px 0 0;min-height:22px}
+ .pickMode span{display:none}
+ .pickMode svg{height:24px;width:24px}
+ .pickMode,.pickMode b{text-align:center}
+ .pickMode{padding:15px 3px 12px;align-content:start}
+ .pickMode b{font-size:clamp(16px,4.5vw,21px);max-width:3.5em}
+ .ribbon,.ribbon .utility-btn{font-size:12px}
+ .ribbon .utility-btn{padding:7px}
+ [data-scene=lap] .gameFrame{background-position:66% 50%}
+ [data-scene=lap] .playInfo{background:linear-gradient(#0c1c8dd9,transparent 35%,transparent 64%,#091447)}
+ [data-scene=lap] .pickMode{display:grid;transform:none}
+}
+@media(max-width:370px){
+ .picks{gap:0}.intro .picks button{font-size:12px;padding-inline:6px}
+ .pickMode b{font-size:14px}
+ .ribbon>span{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) .pickMode.current svg{animation:up43 .32s ease-out}
+ @keyframes up43{50%{transform:translateY(-4px) rotate(-7deg)}}
+}
+@media(max-width:700px){
+ #fieldStage{height:calc(100% - 88px);object-position:64% center}
+ [data-scene=bell] .playInfo{background:linear-gradient(#17112eaf,transparent 44%,transparent calc(100% - 115px),#19172c calc(100% - 87px))}
+ #launchNow{min-height:44px;font-size:14px}
+ .playInfo{padding:17px 14px 9px}
+ .playInfo h1{margin-top:7px}
+ #nowNote{margin-top:10px;font-size:13px}
+ [data-scene=lap] .gameFrame{background:#193cd2 url(lap.svg) 73% 50% / auto 63% no-repeat}
+ [data-scene=lap] .playInfo{background:linear-gradient(#1234c5 0%,#183bd5 18%,transparent 34%,transparent 69%,#102898 82%)}
+ .pickMode b{max-width:3em}
+}
+@media(max-width:370px){
+ .playInfo h1{font-size:49px}
+ #nowNote{font-size:12px;letter-spacing:-.15px}
+}
+@media(min-width:701px){
+ .playInfo h1{margin-top:18px}
+}
+#stage43{display:block}
+#pixelScene{display:none}
+[data-scene=winter]{--stamp:#71f8ce;--lift:#238979}
+[data-scene=winter] #pixelScene{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;z-index:-1}
+[data-scene=winter] #fieldStage{display:none}
+#park .why{font-size:clamp(16px,1.45vw,19px);line-height:1.45;max-width:min(22em,47%);margin:0 0 19px;text-wrap:balance;text-shadow:0 1px 4px #1a1233}
+#park h1{margin:6px 0 16px}
+html[lang=th] #launchNow b{font:800 23px/1.35 Thai,system-ui}
+#park .chooseGame{grid-template-columns:repeat(3,1fr)}
+#park .pickMode{display:grid;position:relative;grid-template-columns:38px 1fr;place-items:center start;align-content:start;gap:5px 9px;padding:18px 15px;transform:none;border:1px solid var(--line);text-align:start}
+#park .pickMode span{display:block;left:auto;right:10px;top:10px}
+#park .pickMode b{max-width:none;font-size:25px}
+.pickMode div,.pickMode small{grid-column:1/-1;font-size:15px;line-height:1.45}
+.pickMode small{color:var(--sub);font-size:13px}
+.pickMode :is(svg,canvas){justify-self:center;max-width:34px;height:30px;color:var(--lime)}
+.pickMode:hover,.pickMode:focus-visible{box-shadow:inset 0 0 0 3px var(--lime)}
+#park :is(button,a):focus-visible{outline:3px dashed currentColor;outline-offset:-4px}
+#park button,.ribbon button,footer a{min-height:44px;min-width:44px}
+@media(min-width:701px){
+ #park .playInfo{background:linear-gradient(90deg,#191436c9,transparent 70%)}
+ #park #nowNote{font-size:14px}
+}
+@media(max-width:930px){#park .chooseGame{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ #park .gameFrame{height:415px}
+ #park h1{margin:2px 0 4px}
+ #park .why{max-width:20em;font-size:15px;margin:0}
+ #park .playInfo{background:linear-gradient(#17112eed, #19152d94 33%,transparent 53%,transparent 65%,#19172c 76%);padding:14px}
+ #park #launchNow{width:100%;min-height:46px}
+ #park #nowNote{font-size:13px;line-height:1.45;margin-top:13px;min-height:37px}
+ #park .pickMode{grid-template-columns:27px 1fr;gap:5px;padding:14px 10px}
+ #park .pickMode b{font-size:20px}
+ #park .pickMode span{display:none}
+ .pickMode div{font-size:14px}
+ .pickMode :is(svg,canvas){width:23px;height:23px}
+ .ribbon{flex-wrap:wrap}
+}
+@media(max-width:375px){#park .chooseGame{grid-template-columns:1fr}#park .pickMode{padding:10px 14px}#park .pickMode span{display:block}}

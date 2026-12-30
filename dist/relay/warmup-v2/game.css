@@ -1,0 +1,93 @@
+@font-face{font-family:Round;src:url(/island/nunito.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Thai;src:url(/relay/art/thai.ttf);font-display:swap}
+:root{--ink:#15365b;--white:#fffef8;--shadow:0 4px var(--ink);--border:2.5px solid var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#edf8ff;color:var(--ink);font:700 16px/1.45 Round,Thai,system-ui,sans-serif;background-image:radial-gradient(#6ab6dc27 1px,transparent 1.3px);background-size:17px 17px}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button,.back{background:var(--white);border:var(--border);border-radius:22px;padding:6px 14px;min-height:44px;cursor:pointer;transition:transform .16s;box-shadow:0 2px var(--ink)}
+button:active,.back:active{transform:translateY(3px)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #7f24de;outline-offset:4px}
+header,main{width:min(1100px,95%);margin:auto}
+header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:14px 0}
+.back{text-decoration:none;justify-self:start;display:flex;align-items:center;gap:5px}
+#lang{justify-self:end}
+.wordmark{font-size:26px;letter-spacing:-1.5px;line-height:1;color:#ffdd45;paint-order:stroke fill;-webkit-text-stroke:4px var(--ink);filter:drop-shadow(0 2px var(--ink));transform:rotate(-4deg)}
+.wordmark b{color:white}
+.banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(104deg,#103e6ce8 0,#103e6caf 32%,#103e6c00 70%),url(/island/park.webp) center 58%/cover;color:white;border:var(--border);border-radius:30px;padding:24px 5%;box-shadow:var(--shadow)}
+.flag{display:inline-block;font-size:12px;letter-spacing:2px;background:#112f4e;border-radius:18px;padding:4px 14px}
+h1{font-size:clamp(44px,7vw,88px);line-height:1.06;letter-spacing:-.07em;margin:6px 0 10px;paint-order:stroke fill;-webkit-text-stroke:.09em var(--ink);filter:drop-shadow(0 .045em var(--ink))}
+h1 em{font-style:normal;color:#ffde4a}
+#pitch{margin:0;font-size:clamp(14px,2vw,20px);text-shadow:0 2px 2px #163456}
+
+.headline,.arenaTop,.mode,.boardLabel,.stageFloor{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.headline{margin:24px 2px 8px}
+.headline h2{font-size:24px;margin:0}
+#ten{font-size:15px}
+#filters{display:flex;gap:8px;margin:10px 0 18px}
+#filters button{font-size:15px;min-width:95px}
+#filters button[aria-pressed=true]{background:var(--ink);color:white}
+.sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+.tile{display:flex;align-items:center;text-align:left;gap:12px;padding:12px;box-shadow:0 4px var(--ink),0 9px 10px #18406613,inset 0 -4px #16365b0f;min-height:94px}
+.stamp{display:grid;place-items:center;flex:none;background:var(--tone);border-radius:18px;width:64px;height:64px;transform:rotate(-5deg);box-shadow:inset 0 -4px #15365b1a}
+.tile svg{width:47px;height:47px;transition:transform .25s}
+.tile b{font-size:19px;line-height:1.15;display:block}
+.tile small{color:#486683;font-size:13px}
+@media(hover:hover){.tile:hover{transform:translateY(-3px)}.tile:hover svg{transform:rotate(12deg) scale(1.08)}}
+.notice,footer{font:14px/1.5 Thai,system-ui,sans-serif;text-align:center;margin:18px auto 0;color:#435c71;padding:2px 12px}
+footer{padding-bottom:18px;margin-top:2px}
+.mode{font-size:21px}
+.mode svg{width:40px;height:40px;background:var(--tone);border-radius:16px;padding:3px}
+#progressText{font-size:22px}
+.progress{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:2px 0}
+.progress button{height:44px;position:relative;padding:0;background:none;box-shadow:none;border:0}
+.progress button:before{content:"";position:absolute;inset:13px 0;border-radius:8px;background:#cfdfea}
+.progress .now:before{background:var(--tone);border:2px solid var(--ink)}
+.progress .done:before{background:#20b794}
+.playfield{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch;margin-bottom:20px}
+.stage,.panel{border-radius:26px;border:var(--border);overflow:hidden;background:var(--white);box-shadow:var(--shadow)}
+.panel{padding:24px;display:flex;flex-direction:column;justify-content:center}
+.boardLabel,.stageFloor{padding:8px 14px;background:var(--tone);font-size:14px}
+.boardLabel span:last-child,.stageFloor span{font-size:13px}
+.stageFloor button{font-size:14px}
+#motionStage{height:clamp(300px,49vh,490px);position:relative;display:grid;place-items:center;background:#fbffd8}
+video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#motionFallback{max-width:80%;text-align:center}
+.control{display:flex;flex-direction:column-reverse;text-align:center;gap:16px}
+.clock{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;align-self:center;width:150px;height:150px;border-radius:50%;background:radial-gradient(closest-side,#fffef8 85%,transparent 86%),conic-gradient(#11b690 var(--angle,0deg),#dceafa 0)}
+.clock strong{font-size:38px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.15}
+.clock span{font-size:13px}
+.exercise span{font-size:14px;color:#435f7b}
+.exercise h2{font-size:clamp(23px,3vw,36px);line-height:1.3;margin:0 0 8px}
+.exercise p,.status{margin:0;font:16px/1.5 Thai,system-ui,sans-serif}
+.actions{display:grid;grid-template-columns:50px 1fr 50px;gap:9px;margin:18px 0 12px}
+.actions button{min-height:54px;border-radius:18px;padding:4px;box-shadow:var(--shadow)}
+.primary{font-size:20px;background:#ffdb51}
+.secondary{font:700 32px/1 system-ui}
+.status,.linkButton{font-size:14px;text-align:center;color:#344e6d}
+.linkButton{background:none;border:none;box-shadow:none;text-decoration:underline}
+details{border-top:1px solid #9dbbd2;padding:10px}
+summary{cursor:pointer;min-height:36px}
+details a{text-underline-offset:3px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.steps button{text-align:left;font-size:15px}
+.steps button[aria-current=step]{background:var(--tone)}
+@media(max-width:930px){.sports{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:16px}.stamp{width:54px;height:54px}.tile{gap:8px}.tile b{font-size:17px}}
+@media(max-width:740px){
+ header{padding:10px 0 14px}.back,#lang{font-size:14px;padding:5px 12px}
+ .banner{padding:18px 4%;border-radius:24px}.banner h1{max-width:54%;line-height:.93;font-size:clamp(42px,12vw,62px);margin:7px 0 10px}
+
+ .flag{font-size:10px}.headline{margin:19px 0 8px}.headline h2{font-size:21px}
+ #filters{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#filters button{padding:0 2px;min-width:0;font-size:14px}
+ .sports{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.tile{min-height:80px;padding:8px;gap:7px;border-radius:18px}.tile b{font-size:16px}.tile small{font-size:12px}
+ .stamp{width:44px;height:48px;border-radius:13px}.tile svg{width:37px;height:37px}
+ .arenaTop{font-size:13px}.arenaTop button{padding:4px 9px}.mode{font-size:16px}.mode svg{height:29px;width:29px}#progressText{font-size:17px}
+ .playfield{display:block}.panel{margin-top:12px;padding:13px}.progress{margin:0}
+ .stage,.panel{border-radius:20px}.boardLabel,.stageFloor{padding:5px 10px;font-size:12px}.stageFloor span,.boardLabel span:last-child{font-size:11px}.stageFloor button{font-size:12px;padding:5px 10px}
+ #motionStage{height:clamp(170px,31svh,340px)}
+ .control{display:grid;grid-template-columns:1fr 90px;align-items:center;text-align:left;gap:6px}
+ .clock{width:90px;height:90px}.clock strong{font-size:24px}.clock span{font-size:10px}.exercise h2{font-size:20px;margin-bottom:4px}.exercise span,.status{font-size:12px}.exercise p{font-size:14px}.actions{margin:12px 0;grid-template-columns:45px 1fr 45px}.actions button{min-height:46px}.primary{font-size:17px}.steps{grid-template-columns:1fr}
+}
+@media(max-width:365px){.tile b{font-size:14px}.tile{padding:6px;gap:5px}.tile small{font-size:11px}.stamp{width:37px;height:42px}.tile svg{width:33px}.stageFloor span{font-size:10px}.mode{font-size:14px}.panel{padding:10px}.control{grid-template-columns:1fr 80px}.clock{height:80px;width:80px}.clock strong{font-size:21px}.mode svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

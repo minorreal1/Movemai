@@ -1,0 +1,56 @@
+#tuning{padding:14px 16px;background:var(--dusk);color:var(--cream);border:1px solid var(--clay);border-radius:16px;margin-top:12px}
+#setGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#tuning label{min-width:0;display:grid;gap:5px}
+#tuning label span{font-size:14px;color:var(--cream)}
+#tuning select{width:100%;min-width:0;background:var(--night);border:1px solid #718773;color:#ffd465;font:inherit;font-size:16px;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
+#tuning p{font:14px/1.5 Thai,system-ui;margin:10px 0 0}
+#focusArea{display:inline-block;padding:4px 11px;color:var(--dusk);background:var(--sand);border-radius:8px;font-size:14px;margin-top:8px}
+#breakBar{padding:10px;background:var(--sand);color:var(--dusk);border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#breakClock{font-size:18px;font-variant-numeric:tabular-nums}
+#breakBar button{font-size:14px}
+@media(max-width:600px){#setGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#setGrid label:first-child{grid-column:1/-1}#tuning{padding:10px}#tuning select{padding-inline:6px}}
+
+#resumeCard{background:var(--dusk);color:var(--cream);display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 18px;border-radius:18px;border:2px solid #5b9077}
+#resumeCard strong{font-size:20px;color:var(--sun)}
+#resumeCard p{margin:3px 0;font-size:16px}
+#resumeCard small{color:var(--cream);font-size:14px}
+#resumeCard>div:last-child,#remainingSummary{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#resumeCard #resume{background:var(--sun);color:var(--dusk);border-color:var(--clay)}
+#resumeCard #discard{background:transparent;box-shadow:none;border:1px solid #b4c8bc;color:white}
+#remainingSummary{justify-content:space-between;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+#storageNotice{margin:10px auto;padding:10px 16px;background:#fff1b8;color:#512c14;max-width:700px;border-radius:12px}
+#steps button[data-complete="true"]{border-color:#218265}
+#breakBar:not([hidden]){gap:6px;padding:8px}
+#breakClock{flex-basis:100%;text-align:center;font-size:22px}
+#breakBar button{min-height:44px;padding:4px 10px}
+@media(max-width:520px){#resumeCard{padding:12px}#remainingSummary{font-size:13px;margin-top:6px}}
+
+/* Fit the full 44px touch targets before splitting a longer routine into two rows.
+   Auto-fit is also the fallback on browsers without container queries. */
+#arena{container-type:inline-size}
+.progress{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));row-gap:0}
+@media(max-width:500px){
+ .progress{column-gap:0}
+ .progress button:before{inset-inline:2px}
+}
+@container (width < 396px){
+ .progress:has(>button:nth-child(9)){grid-template-columns:repeat(5,1fr)}
+}
+@container (width < 352px){
+ .progress:has(>button:nth-child(8):last-child){grid-template-columns:repeat(4,1fr)}
+}
+@container (width < 308px){
+ .progress:has(>button:nth-child(7):last-child){grid-template-columns:repeat(4,1fr)}
+}
+#setGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#changeCoach{font:inherit;font-size:15px;color:#fff6df;min-height:44px;border:1px solid #706688;background:#2a2349;border-radius:12px;padding:6px}
+.stageFloor{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){#setGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#setGrid label{grid-column:auto}.stageFloor>*{flex:auto}}
+
+#arena #formNote{margin:5px 0 7px;border-left:4px solid #309568;padding:3px 0 3px 10px;font-size:15px;line-height:1.45}
+#arena #status{font-size:14px;line-height:1.4}
+#arena #rate[data-review="true"]{background:#ffd465;color:#241939}
+/* Reserve the label and hint rows while the localized routine loads. */
+#setGrid label span{min-height:1.5em;line-height:1.5}
+#tuning #planHint{min-height:3em}
+#sports:empty{min-height:60vh}

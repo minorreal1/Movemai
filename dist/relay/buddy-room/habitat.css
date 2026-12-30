@@ -1,0 +1,187 @@
+.stage .marker{z-index:3;pointer-events:none;background:#142522eb;color:#fff;line-height:1.35}
+.stage .marker span{color:#dcff8d}
+#petTools,#palettes{display:flex;align-items:center;gap:9px;margin:8px 4px;flex-wrap:wrap}
+#petTools{padding:4px 7px;background:#eff5ea;border-radius:14px;color:#375246;font-size:14px}
+#petTools span{flex:1 1 135px}
+#petTools button,#palettes button{border-radius:11px;background:#234038;color:#fff;min-height:44px;padding:6px 12px}
+#palettes button{flex:auto;font-size:14px}
+#palettes button[aria-pressed=true]{background:#ffd465;color:#173d2d;box-shadow:0 2px #88a353}
+#dailyCare #custom{flex:0 0 auto;min-height:40px}
+#dailyCare #age,#dailyCare #bond{font-size:clamp(13px,2vw,16px)}
+#dailyCare .tend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dailyCare .tend button{min-height:46px;line-height:1.25;border-color:#527562}
+#dailyCare .tend button:disabled{color:#ffd465;opacity:1;background:#203529}
+#dailyCare .tend button:not(:disabled):hover{background:#365c50}
+#dailyCare progress{width:100%;height:7px;accent-color:#c6f575;margin-top:8px}
+#dailyCare #careNote{line-height:1.5}
+#legacy summary{cursor:pointer;padding:12px;color:#cbe0d4}
+#legacy .mini{margin:auto;max-width:86px}
+#buddyDialog #roster button{line-height:1.3;min-height:74px;overflow-wrap:anywhere}
+#buddyDialog #roster .mini{filter:drop-shadow(0 3px 4px #0002)}
+#buddyDialog #roster button[aria-pressed=true]{background:linear-gradient(#f6ffca,#c8fb81)}
+#estateArt{width:87%;height:94%;left:1%;top:1%}
+#estateBuddy{width:20%;right:0;bottom:5%}
+.estateScene{background:radial-gradient(circle at 80% 17%,#fffccc 0 5%,transparent 5.3%),linear-gradient(#84caf1,#ddf6ff 65%,#bde0d1 66%,#91d1b7)}
+#estateArt g[data-level]:last-child,.planPreview g[data-level]:last-child{filter:drop-shadow(0 0 6px #fff387)}
+#estateArt g[data-level]{transform-box:fill-box;transform-origin:50% 100%}
+.buddyFx{position:absolute;z-index:4;left:59%;top:25%;font-size:34px;color:#ff637f;pointer-events:none;text-shadow:0 2px white}
+.hq button:focus-visible,#plush canvas:focus-visible{outline:3px solid #10a7ed;outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+ .buddyFx{animation:rise 1.6s ease both}
+ .build #estateArt g[data-level]:last-child{animation:settle .6s ease-out}
+ @keyframes rise{to{transform:translateY(-48px) rotate(18deg);opacity:0}}
+ @keyframes settle{0%{transform:translateY(-16px);opacity:.1}70%{transform:scaleY(.92)}}
+}
+@media(min-width:1000px){#dailyCare .tend{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:900px){.hq .world{position:relative;top:auto}}
+@media(max-width:480px){
+ #dailyCare>div:first-child{flex-wrap:wrap}
+ #palettes{gap:5px}
+ #palettes button{padding-inline:7px}
+ .stage .marker{max-width:25%;bottom:4%;font-size:10px}
+ .worldFooter .bigBtn{flex-shrink:0}
+ #buddyDialog #roster button{font-size:13px}
+}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+
+.saveSlot{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:14px;font-weight:700;padding:8px 12px;margin-bottom:12px;background:#163a38;color:#e4ffe9;border-radius:14px}
+.saveSlot #slotSwitch{min-height:44px;white-space:nowrap;background:#ffd465;color:#422132;cursor:pointer}
+.saveSlot #slotSwitch:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#petTools #tip{width:100%;line-height:1.4;font-size:14px;text-align:center}
+#careCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:16px;background:#48253a;color:#fff3da;font-size:14px;line-height:1.45}
+#careCard strong{font-size:17px;color:#ffd465}
+#careCard [role=status]{flex:1 1 180px}
+#careCard #selectedNext{color:#ffe398}
+#cardSprite{width:min(30%,120px);aspect-ratio:1}
+/* Portrait reactions use transform, leaving the saved growth scale intact. */
+#estateScene .buddyFx{left:auto;right:16%;top:auto;bottom:31%}
+#stage .buddyFx{left:68%;top:22%}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response]{animation:mateNod .45s ease-in-out 2}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=play]{animation:mateHop .52s ease-in-out 2}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=bath]{animation:mateShake .34s ease-in-out 3}
+ html:not(.calm) :is(#petbox,#estateBuddy)[data-response=rest]{animation:mateRest 1.12s ease-in-out}
+ @keyframes mateNod{50%{transform:scale(1.035,.94) rotate(-3deg)}}
+ @keyframes mateHop{24%{transform:scale(1.04,.96)}55%{transform:translateY(-5%) rotate(3deg)}}
+ @keyframes mateShake{30%{transform:rotate(-4deg)}72%{transform:rotate(4deg)}}
+ @keyframes mateRest{36%,71%{transform:scale(1.04,.90) rotate(4deg)}}
+}
+
+/* Sunset studio */
+#sunset,.pixel-pet{shape-rendering:crispEdges}
+.pixel-pet{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#stage #petbox,#estateScene #estateBuddy{background:transparent;box-shadow:none;border:0;filter:none;z-index:2}
+#stage #petbox{height:79%;bottom:11%;translate:-50% 0}
+#estateScene #estateBuddy{animation:none}
+#estateScene{background:linear-gradient(#f75d43 0 18%,#ff8e37 18% 36%,#ffc45e 36% 52%,#ffe595 52% 67%,#faab4b 67% 72%,#ee7444 72% 82%,#cf5540 82%)}
+#estateScene:before{background:#ffefaf;inset:11% 10% auto auto;width:10%;aspect-ratio:1;clip-path:polygon(25% 0,75% 0,75% 10%,90% 10%,90% 25%,100% 25%,100% 75%,90% 75%,90% 90%,75% 90%,75% 100%,25% 100%,25% 90%,10% 90%,10% 75%,0 75%,0 25%,10% 25%,10% 10%,25% 10%)}
+#stage .marker{color:#fff4cf;background:#4a2036;max-width:24%;bottom:2%;line-height:1.25}
+#stage .marker span{color:#ffd465}
+#stage .decorPlaced{width:13%;height:18%;filter:none}
+#stage .decor-clock{left:81%;top:15%}
+#stage .decor-lamp{left:5%;top:39%}
+#stage .decor-fish{left:16%;top:57%}
+#stage .decor-pillow{left:78%;top:62%}
+#stage .decor-plant{left:3%;top:58%}
+#stage .decor-cake{left:84%;top:46%}
+#stage .careProp{width:16%;height:13%;display:block;z-index:2}
+#stage .prop-play{left:2%;bottom:9%}
+#stage .prop-nutrition{left:18%;bottom:6%}
+#stage .prop-rest{right:23%;bottom:3%}
+.px-sleep,[data-response=rest] .px-eyes{display:none}
+[data-response=rest] .px-sleep{display:block}
+@media(prefers-reduced-motion:no-preference){
+ /* Animate the active portrait, not every thumbnail in the store. */
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .pixel-pet{--breath:3.4s;--wink:5.2s}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .mood-1{--breath:2.2s;--wink:4s}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .mood-2{--breath:4.4s;--wink:6s}
+ .px-head{animation:px-breathe var(--breath) ease-in-out infinite}
+ .px-tail{animation:px-wag var(--breath) ease-in-out infinite;transform-origin:66% 78%}
+ .px-ear,.px-crest{transform-box:fill-box;transform-origin:80% 40%;animation:px-listen var(--wink) ease-in-out infinite}
+ .px-crest{transform-origin:center bottom}
+ .px-milo .px-tail{animation-duration:1.2s}
+ .px-british .px-tail{animation-duration:4s}
+ .px-cockatiel .px-arm,.px-hamster .px-arm{animation:px-paws var(--breath) ease-in-out infinite}
+ .px-eyes{animation:px-blink var(--wink) steps(1) infinite}
+ .px-sleep{display:block;opacity:0;animation:px-shut var(--wink) steps(1) infinite}
+ .px-glint{animation:px-twinkle 3.5s ease-in-out infinite}
+ .px-glint:nth-child(odd){animation-delay:-1.7s}
+ [data-response=feed] .px-head{animation:px-nibble .36s ease-in-out 3}
+ [data-response=greet] .px-tail{animation-duration:.32s}
+ [data-response=greet] :is(.px-ear,.px-crest){animation:px-perk .38s ease-in-out 2}
+ [data-response=greet] .px-arm{animation:px-paws .34s ease-in-out 3}
+ [data-response=rest] .px-sleep,[data-response=greet] .px-sleep{animation:none;opacity:1}
+ [data-response=greet] .px-eyes{display:none}
+ [data-response=greet] .px-sleep{transform-origin:center;scale:1 -1}
+ @keyframes px-breathe{50%{translate:0 -2.78%}}
+ @keyframes px-blink{76%{opacity:0}79%{opacity:1}}
+ @keyframes px-shut{76%{opacity:1}79%{opacity:0}}
+ @keyframes px-listen{0%,32%,46%,100%{rotate:0deg}37%{rotate:10deg}42%{rotate:-4deg}}
+ @keyframes px-perk{50%{rotate:15deg}}
+ @keyframes px-wag{50%{rotate:16deg}}
+ @keyframes px-paws{50%{translate:0 -4%}}
+ @keyframes px-nibble{50%{translate:0 4%}}
+ @keyframes px-twinkle{0%,75%,100%{opacity:.14}85%{opacity:1}}
+}
+.hq{--blue:#a22c33;--ink:#46233a;--sky:#ffe5ae;--line:#e2a672}
+.hq :is(.houseTabs,.shopTabs) button{background:#ffe5ae;color:#572436}
+.hq :is(.houseTabs,.shopTabs) button[aria-pressed=true]{background:#a63338;box-shadow:0 3px #652330;color:white}
+.hq .world,.hq .station,.hq .ledger,.hq .practice,.hq #confirm{background:#fff5da;color:#442132}
+.hq :is(.pill,.flat,.hud small,.buddyGrowth small,.stationHead p,.missionText p,.ledger p,.ledgerRow,details summary){color:#683041}
+.hq .item,.hq .item[aria-pressed=true]{border-color:#e4aa78;box-shadow:0 3px #e4aa78}
+.hq .item[aria-pressed=true]{border-color:#a22c33}
+.hq :is(.state,.roadStep.built,#petTools,#preview:not(:empty)){background:#ffdfab;color:#592436}
+.hq progress::-webkit-progress-value{background:#f27136}
+.hq :is(#careCard,#look,.wizardNav,#palettes button){background:#56243b;color:#fff4cf}
+.hq #palettes button[aria-pressed=true]{background:#ffcf58;color:#471b34;box-shadow:0 3px #d47b47}
+.hq #choices legend,.hq #look strong{color:#ffcf68}
+.hq #look:after{background:repeating-linear-gradient(90deg,#ea5254 0 10px,#ffb24d 10px 20px)}
+.hq body #buddyDialog #roster button[aria-pressed=true]{background:#ffd465;color:#46233a;border-color:#ac582c}
+.hq .houseTabs{flex-wrap:wrap}
+@media(max-width:420px){.hq .houseTabs{margin-inline:2px}.hq .houseTabs button{padding-inline:8px;font-size:13px}.hq #houseScale{font-size:12px}.hq .worldFooter{flex-wrap:wrap}}
+
+.hq .saveSlot #slotSwitch{background:#ffd465;color:#422132;box-shadow:0 3px #b66739}
+.hq .saveSlot{gap:6px;flex-wrap:nowrap}
+.hq #slotLabel{min-width:0;line-height:1.4}
+.hq .careDeck button:not(:disabled){background:#a63135;color:#fff8e4}
+@media(orientation:landscape) and (min-width:650px) and (max-height:490px){
+ .hq .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:12px}
+ .hq .world,.hq .station{min-width:0;width:auto}
+ .hq .saveSlot{padding:3px 8px;margin:3px 0}
+ .hq main>h1,.hq .title{font-size:22px;margin-block:3px}
+}
+#estateScene::before{content:none}
+#estateScene #estateArt{inset:0;width:100%;height:100%;filter:none}
+#estateScene{aspect-ratio:8/5;min-height:0}
+.hq #dailyCare .tend button{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px;min-width:0;overflow-wrap:anywhere}
+.hq #dailyCare .tend span{order:-1;display:grid;place-items:center;width:28px;flex:none}
+.hq #dailyCare .tend svg{width:100%;height:25px}
+#sunset .px-swift{transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){
+ .px-swift{animation:ac-flight 14s linear infinite}
+ .px-wing{animation:ac-wing .86s steps(2,end) infinite}
+ .px-swift+.px-swift .px-wing{animation-delay:-.38s}
+ @keyframes ac-wing{50%{translate:0 2px}}
+ @keyframes ac-flight{0%,67%,100%{opacity:0}0%{translate:-20px 4px}7%,57%{opacity:1}67%,100%{translate:30px -5px}}
+ .hq #dailyCare .tend button:disabled span{animation:ac-care .48s ease-out}
+ @keyframes ac-care{45%{translate:0 -4px;rotate:-8deg}75%{rotate:6deg}}
+}
+
+#themes>strong{grid-column:1/-1;text-align:start}
+#buddyDialog #roster{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:490px){#buddyDialog #roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#choices .coatChip{flex:none;width:34px;height:34px;border-radius:50%;background:#ffe9b9}
+#choices .coatChip svg{width:100%;height:100%}
+#choices .coatChip .pixel-pet *{animation:none}
+#choices .coatChip .px-sleep{display:none}
+#choices i{flex:none;box-shadow:0 0 0 1px #452337}
+@media(prefers-reduced-motion:no-preference){
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .px-monkey .px-tail{animation-duration:2.7s}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .px-turtle .px-arm{animation:px-paws 5s ease-in-out infinite}
+ :is(#petbox,#estateBuddy,#cardSprite,#look) .px-capybara .px-head{animation-duration:4.8s}
+}
+
+/* Scale the drawing, not the tap target. Keep the feet planted as pets grow. */
+:is(#petbox,#estateBuddy,#look) .pixel-pet{transform-origin:50% 95%}
+:is(#petbox,#estateBuddy,#look) .px-hamster{scale:.74}
+:is(#petbox,#estateBuddy,#look) :is(.px-lop,.px-turtle,.px-cockatiel,.px-budgie){scale:.87}

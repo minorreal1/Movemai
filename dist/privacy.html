@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MoveMAI · Privacy</title>
+<style>
+@font-face{font-family:Thai;src:url(/relay/art/thai.ttf);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#f4fff9;background:#10241e;font:16px/1.65 Thai,system-ui,sans-serif}
+main{width:min(100%,720px);margin:auto;padding:calc(12px + env(safe-area-inset-top)) clamp(16px,5vw,38px) calc(40px + env(safe-area-inset-bottom))}
+nav{display:flex;align-items:center;justify-content:space-between}
+a,button{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:inherit;font-weight:bold;color:#deff80}
+button{background:#deff80;border:0;border-radius:13px;color:#14392c;justify-content:center;padding:6px 16px;cursor:pointer}
+:focus-visible{outline:3px solid #8bceff;outline-offset:4px}
+h1,h2{line-height:1.3;margin:1em 0 .4em}h1{font-size:clamp(27px,6vw,40px)}h2{font-size:20px;color:#deff80;border-top:1px solid #406456;padding-top:18px}
+p{margin:.5em 0}
+</style><link rel="stylesheet" href="/relay/shared.css"><link rel="stylesheet" href="/relay/afterclass.css"></head>
+<body><main>
+<nav><a href="/" id="home">‹ MoveMAI</a><button id="lang">EN</button></nav>
+<section id="th" lang="th">
+<h1>ข้อมูลของคุณใน MoveMAI</h1>
+<h2>ข้อมูลในเบราว์เซอร์</h2>
+<p>ภาษา คู่หู เหรียญฝึกซ้อม ของที่ซื้อ ประวัติการเล่น สนามโปรด และแผนในเครื่องอยู่ในเบราว์เซอร์นี้ เหรียญไม่มีมูลค่าเงินจริง หากปิดการจัดเก็บ ข้อมูลบางอย่างอาจหายเมื่อปิดหน้า</p>
+<p>หากต้องการลบทั้งหมด เปิดการตั้งค่าเบราว์เซอร์ เลือกข้อมูลเว็บไซต์ แล้วล้างข้อมูลของเว็บนี้ ความคืบหน้าจะหายไปด้วย ไฟล์ .ics ที่ดาวน์โหลดและนัดที่นำเข้าปฏิทินต้องลบแยกต่างหาก</p>
+<h2>Move Match</h2>
+<p>รหัส 8 ตัวใช้ทดลองเป็นผู้จัดและผู้ร่วมในเบราว์เซอร์เดียว ไม่มีการส่งคำชวน จองสนาม หรือเปิดให้คนอื่นเข้าร่วม</p>
+<p>เดโมในเครื่องเท่านั้น ไม่มีบัญชี ไม่มีการซิงก์</p>
+<h2>กล้องและแผนที่</h2>
+<p>เดโมเล่นด้วยการแตะ ไม่ขอสิทธิ์กล้อง ไมโครโฟน หรือตำแหน่ง Move Quest เป็นสวนสมมติ ไม่ใช่แผนที่นำทาง</p>
+<p>เมื่อเปิดแผนที่ออนไลน์ OpenStreetMap จะเห็น IP และพื้นที่แผนที่ที่ดู ลิงก์ Google Maps และแหล่งอ้างอิงเปิดเว็บภายนอกเมื่อกด</p>
+<h2>เมื่อใช้เครื่องร่วมกัน</h2>
+<p>คนที่เปิดเว็บนี้ในโปรไฟล์เบราว์เซอร์เดียวกันอาจเห็นเซฟของคุณ ใช้หน้าต่างส่วนตัวสำหรับการทดลองแล้วปิดทุกแท็บส่วนตัวเมื่อจบ อย่าใส่ข้อมูลส่วนตัว</p>
+</section>
+<section id="en" lang="en" hidden>
+<h1>Your data in MoveMAI</h1>
+<h2>In this browser</h2>
+<p>Language, Buddy progress, practice coins, purchases, activity history, saved venues and local plans stay in this browser. Coins have no cash value. If storage is blocked, some changes may be lost when you close the page.</p>
+<p>To delete local data, open your browser settings and clear site data for this website. This also erases your progress. Delete downloaded .ics files and imported calendar entries separately.</p>
+<h2>Move Match</h2>
+<p>Eight-character codes simulate hosting and joining in one browser. No invitations or bookings are sent. Other accounts cannot join.</p>
+<p>Local demo only. No accounts or sync.</p>
+<h2>Camera and maps</h2>
+<p>This touch demo does not request camera, microphone or GPS. Move Quest uses a fictional park and cannot navigate real routes.</p>
+<p>When you enable online maps, OpenStreetMap receives your IP address and the map area you view. Google Maps and reference links open external sites when tapped.</p>
+<h2>Shared devices</h2>
+<p>Other people using the same browser profile can see your saves. For a temporary session, use a private window and close all private tabs when finished. Do not enter personal information.</p>
+</section>
+</main>
+<script type="module">
+import {readLang,useLang} from './relay/match-language.mjs'
+const get=id=>document.getElementById(id)
+function show(lang){
+ useLang(lang)
+ const en=lang==='en'
+ get('th').hidden=en
+ get('en').hidden=!en
+ get('home').href='/?lang='+lang
+ get('lang').textContent=en?'ไทย':'EN'
+ get('lang').setAttribute('aria-label',en?'Switch to Thai':'เปลี่ยนเป็นภาษาอังกฤษ')
+ document.title=en?'Privacy · MoveMAI':'ข้อมูลของคุณ · MoveMAI'
+}
+get('lang').onclick=()=>show(document.documentElement.lang==='en'?'th':'en')
+show(readLang())
+</script><script type="module" src="/relay/scorebar.mjs"></script></body></html>

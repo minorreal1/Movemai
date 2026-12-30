@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 472" fill="none">
+ <defs>
+  <pattern id="half" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7" fill="#071753"/></pattern>
+  <path id="lane" d="M-50 486 577 25C759-99 1015 98 825 261L478 561"/>
+  <g id="fast" stroke="#faffdf" stroke-width="3"><path d="M-30 0H80M-70 13H26M0 26H116M31 39H62"/></g>
+  <g id="lace" stroke-linecap="round"><path d="m0 0 15-26" stroke="#071753" stroke-width="13"/><path d="m-1-1 15-26" stroke="#c7ff35" stroke-width="8"/></g>
+ </defs>
+ <path fill="#183cd8" d="M0 0h960v472H0z"/>
+ <g transform="translate(0 67)">
+ <use href="#lane" stroke="#c6ff38" stroke-width="274"/>
+ <use href="#lane" stroke="#1939ca" stroke-width="270"/>
+ <use href="#lane" stroke="#c6ff38" stroke-width="185"/>
+ <use href="#lane" stroke="#1939ca" stroke-width="181"/>
+ <use href="#lane" stroke="#c6ff38" stroke-width="95"/>
+ <use href="#lane" stroke="#1939ca" stroke-width="91"/>
+ <use href="#lane" stroke="#c6ff38" stroke-width="2"/>
+ </g>
+ <circle cx="660" cy="242" r="185" fill="#071753"/><circle cx="646" cy="227" r="185" fill="#fb643a"/>
+ <path fill="url(#half)" d="M455 247Q547 385 827 179Q850 394 650 419Q471 406 455 247"/>
+ <use href="#fast" x="422" y="158"/><use href="#fast" x="780" y="321"/>
+ <g transform="translate(613 219) rotate(-21)" stroke="#061344" stroke-width="7" stroke-linejoin="round">
+ <path d="M-150-70-94-100Q-80-56-47-58L-17-107 74-13Q106 12 166 21C225 34 221 75 188 83L-166 55Z" fill="#121762"/>
+ <path d="M-163-50-136-85Q-101-97-78-64Q-38-28-14-83L103 7 158 14Q186 18 197 50L166 72-163 32Z" fill="#ffffe8"/>
+ <path d="M-168 0-139-58-107-43-139 17Z" fill="#ccff29"/>
+ <path d="M-84-35Q-52-26-21-45L56 18-78 6Z" fill="url(#half)" stroke-width="3"/>
+ <path d="M117 11 104 38 193 52Q183 18 159 14Z" fill="#ccff29"/>
+ <path d="M-165-1Q-99 6-20 34Q77 62 206 39L204 73Q180 107 47 81L-75 43-171 43Z" fill="#f9fbe6"/>
+ <path d="M-169 32-90 34 55 76Q150 92 204 58L205 82Q151 115 42 94L-74 59-168 57Z" fill="#c7ff35"/>
+ <path d="m-97-33 12 18 14-20 15 24 19-23" stroke-width="9"/>
+ <use href="#lace" x="-15" y="-54"/><use href="#lace" x="3" y="-40"/><use href="#lace" x="21" y="-26"/><use href="#lace" x="39" y="-12"/>
+ <path d="M8-70C71-192 110-77 9-73C21-173-56-175 8-70Q85-105 150-75T246-85" stroke="#061344" stroke-width="15"/><path d="M8-70C71-192 110-77 9-73C21-173-56-175 8-70Q85-105 150-75T246-85" stroke="#c7ff35" stroke-width="7"/>
+ </g>
+ <path fill="#c6ff38" d="m782 35 10 35 36 10-36 9-10 36-9-36-36-9 36-10zm-328 234 7 24 24 8-24 6-7 25-7-25-25-6 25-8z"/>
+</svg>

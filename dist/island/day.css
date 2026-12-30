@@ -1,0 +1,25 @@
+/* Bright reading surfaces. The camera and game boards keep their own contrast. */
+.day body,.day.motion,.day.gift,.day.campus,.day.hq,.day.prep{
+ background:#f0f7ff;color:#182940;color-scheme:light
+}
+.day.campus{--bg:#ecf5ff;--ink:#192949;--muted:#42516b;--acid:#14634f}
+.day.campus #key{color:#a44c05}
+.day.campus #source,.day.campus #distLabel{color:#405383}
+.day.campus button{background:#fff;color:#182940;border-color:#9aabc1}
+.day.campus .primary{background:#196454;color:#fff}
+.day.campus #pins button{background:#f5ffb0}
+.day.campus #pins .found{background:#7fe6d1}
+.day.motion header,.day.gift header{color:#233548;border-bottom:1px solid #c9d6e5}
+.day.motion header a,.day.gift #home,.day.gift h1 span,.day.motion .eyebrow,.day.motion h1 span,.day.motion .hud b{color:#146855}
+.day.motion p,.day.motion small,.day.motion #status,.day.gift #help,.day.gift footer,.day.gift #level button{color:#334460}
+.day.motion .tile{background:#1a293e}
+.day.motion .tile span:last-child{color:#f0f5fc}
+.day.motion .arena,.day.gift #board{color:white}
+.day.gift #tag{color:#985322}
+.day.gift #level button[aria-pressed=true]{color:#fff}
+.day.prep .headline,.day.prep .arenaTop,.day.prep .notice,.day.prep details,.day.prep footer,.day.prep .arenaTop .mode,.day.hq .mast h1,.day.hq .tiny span{color:#192f40}
+.day.prep .banner,.day.prep .stage{color:white}
+.day.prep .arenaTop .mode svg,.day.hq .mast h1 em,.day.prep details summary,.day.prep details a{color:#18644f}
+.day.hq header .wordmark b,.day.prep header .wordmark b{color:#172e42}
+.day.hq header .wordmark,.day.prep header .wordmark{color:#176652}
+html.calm *,html.calm *:before,html.calm *:after{animation:none!important;transition:none!important}

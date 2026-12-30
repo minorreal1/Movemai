@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 656" preserveAspectRatio="xMidYMax slice">
+<defs>
+ <linearGradient id="sky" x2=".36" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#83d7ed"/><stop offset=".58" stop-color="#b6edec"/><stop offset="1" stop-color="#fff1ca"/></linearGradient>
+ <linearGradient id="grass" x2=".35" y2="1"><stop stop-color="#d6e99a"/><stop offset="1" stop-color="#9bc67d"/></linearGradient>
+ <linearGradient id="track" x2="1" y2=".15"><stop stop-color="#ff9579"/><stop offset="1" stop-color="#ef795f"/></linearGradient>
+ <linearGradient id="deck" x2=".2" y2="1"><stop stop-color="#fdf4cb"/><stop offset="1" stop-color="#edd7a7"/></linearGradient>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.25" fill="#3f877c" opacity=".27"/></pattern>
+ <g id="cloud" fill="#fdf9e3"><path d="M0 25q3-7 15-6 4-21 26-20 17 0 25 17 16-8 26 6 11-1 15 4H0Z"/><path d="M7 32h61" stroke="#fdf9e3" stroke-width="2" stroke-linecap="round"/></g>
+ <g id="tree"><ellipse cx="10" cy="53" rx="23" ry="5.5" fill="#52957a" opacity=".4"/><path d="M2 54v-32" stroke="#696742" stroke-width="5" stroke-linecap="round"/><path d="M-19 27C-24 17-16 0-7-8s15-1 20 6c12 15 20 37 5 42-13 4-30-3-37-13Z" fill="#448f73"/><path d="M-19 22C-21 12-13-4-5-9c10-5 14 10 11 20-4 11-18 15-25 11Z" fill="#72b489"/></g>
+ <g id="poplar"><ellipse cx="11" cy="55" rx="15" ry="4" fill="#4e8868" opacity=".4"/><path d="M0 54v-22" stroke="#7a7954" stroke-width="4"/><path d="M0-20C14-24 23 38 4 42c-24 5-18-57-4-62Z" fill="#439975"/><path d="M0-20C9-19 6 24-6 25c-8-7-3-44 6-45Z" fill="#78bd80"/></g>
+ <g id="flower"><path d="m0 5 1-6 5 3" stroke="#5c8669" fill="none" stroke-width="2"/><g fill="#fffae4"><circle cx="0" cy="-3" r="2.8"/><circle cx="4" cy="-6" r="2.9"/><circle cx="7" cy="-2" r="2.7"/></g><circle cx="4" cy="-2" r="2" fill="#f8b853"/></g>
+ <g id="tuft" fill="none" stroke="#7ba068" stroke-width="2" stroke-linecap="round"><path d="m0 0-3-4m4 3 2-6m0 6 4-2"/></g>
+ <g id="lamp" fill="none" stroke="#6d9bad" stroke-width="4"><path d="M0 55V0l13-4"/><path d="m10-2 12-3" stroke-width="7" stroke="#f9e6b8"/></g>
+ <g id="flag"><path d="M0 43V-5" stroke="#466b70" stroke-width="3"/><path d="M2-4q19 3 26-1l-5 7 4 6q-12 5-25 0Z" fill="#ee7757"/></g>
+</defs>
+<rect width="1536" height="656" fill="url(#sky)"/><circle cx="1100" cy="162" r="108" fill="#fce7a7"/><circle cx="1100" cy="162" r="118" fill="none" stroke="#fceab8" stroke-width="2"/>
+<g opacity=".93"><use href="#cloud" transform="translate(70 79) scale(1.6)"/><use href="#cloud" transform="translate(568 121) scale(.78)"/><use href="#cloud" transform="translate(736 65) scale(1.4)"/><use href="#cloud" transform="translate(1240 122) scale(1.7)"/><use href="#cloud" transform="translate(1370 43) scale(.66)"/></g>
+<g opacity=".7" fill="#d7f3e9"><path d="M268 102q12-19 33-11 8-27 32-25 18-2 32 20 21-3 36 16Z"/><path d="M970 100q6-11 19-9 6-14 18-13 13-1 21 14 10-4 21 8Z"/></g>
+<path d="M0 265Q125 197 264 231t186 0q88-51 182-29t176 12q112-67 209-10t196 2q98-58 181-32t142-21v115H0Z" fill="#89c9c7"/>
+<path d="M0 274q136-15 220-3t213-25q90-41 170-15t155 15q111-31 217-8t229 0q83-32 170-18t162-10v114H0Z" fill="#75b9ad"/>
+<g fill="#6ba5a4" stroke="#9dcac0" stroke-width="2"><path d="M1010 265v-26h15v26m4 0v-32h11v32m3 0v-18h23v18m10 0v-40h20v40m4 0v-29h9v29m6 0v-24h19v24m22 0v-32h17v32m7 0v-21h15v21m113-9v-28h20v28m3 0v-40h12v40m7 0v-22h24v22"/></g>
+<path d="M0 288q219-18 399 8t392-9q171-29 331-8t414-27v72H0Z" fill="#d7db91"/>
+<path d="M0 309q227-17 431 10 225 31 454-8 204-34 328-28t323-4v34q-209-1-379 20t-383 36q-155 19-382-11T0 340Z" fill="#77c2c4"/>
+<g stroke="#d9f3df" stroke-width="2" fill="none" opacity=".8"><path d="M-10 322q176-10 353 9m50 8q112 20 253 5m75-3 133-16m382-17 87-13m86-2h71"/></g>
+<path d="M0 347q201-19 426 18 170 26 353 7 441-49 757-52v336H0Z" fill="url(#grass)"/>
+<!-- Athletics field and campus pavilion, drawn for MoveMAI -->
+<g transform="translate(1240 260)"><path d="m-17 31 115-11 35 4-111 17Z" fill="#679e8a"/><path d="m0-6 83-12v40L0 35Z" fill="#f6e3ab"/><path d="m83-18 31 5v34l-31 1Z" fill="#a6a57b"/><path d="M-9-7 78-22l45 6-2 7-38-4L-7 0Z" fill="#da795f"/><path d="m10 4 15-2v14l-15 2m22-16 15-2v13l-15 3m22-16 16-2v13l-16 2" fill="#759b9c"/><path d="M11 25v6m12-8v6m13-8v6m12-8v6m14-8v6" stroke="#b5ab80" stroke-width="2"/></g>
+<g><use href="#poplar" transform="translate(1183 251) scale(.68)"/><use href="#poplar" transform="translate(1200 253) scale(.62)"/><use href="#poplar" transform="translate(1214 252) scale(.55)"/><use href="#tree" transform="translate(1415 251) scale(.9)"/><use href="#tree" transform="translate(1441 246) scale(1.0)"/><use href="#tree" transform="translate(1466 247) scale(.85)"/></g>
+<path d="M-102 401q232-150 578-14l-8 13q-328-124-567 14Z" fill="#d0d9a6"/><path d="M-102 396q224-148 575-11" fill="none" stroke="#f7ecc1" stroke-width="6"/>
+<g stroke="#91b497" stroke-width="4"><path d="M60 325v17m25-22v17m25-19v16m25-20v16m25-17v16m25-17v16m25-17v14m25-13v14m25-12v14m25-11v12m25-9v13"/></g><path d="M45 331q132-41 276-7" stroke="#ecdfaa" stroke-width="4" fill="none"/>
+<g><use href="#lamp" transform="translate(490 295) scale(.62)"/><use href="#lamp" transform="translate(608 301) scale(.51)"/><use href="#tree" transform="translate(416 315) scale(.76)"/><use href="#tree" transform="translate(392 307) scale(.92)"/><use href="#tree" transform="translate(366 308) scale(.82)"/></g>
+<!-- Sweeping track and lane markings guide the eye towards the four destinations -->
+<path d="M-86 552q270-212 754-159 434 51 1023-65v80q-509 119-974 86-473-45-778 143Z" fill="url(#track)"/>
+<g fill="none" stroke="#ffdbb0" stroke-width="2.5"><path d="M-75 570q271-208 749-156 421 51 1002-67"/><path d="M-75 589q278-203 754-153 426 49 1001-70"/><path d="M-75 610q282-200 763-150 412 47 1001-75"/></g>
+<g fill="none" stroke="#e4a07e" stroke-width="4"><path d="m606 387-42 92m53-91-42 92m53-91-41 91"/></g>
+<g><use href="#flag" transform="translate(580 339) scale(.9)"/><use href="#flag" transform="translate(626 347) scale(.68)"/><use href="#flag" transform="translate(1514 297) scale(.75)"/></g>
+<g fill="url(#dots)" opacity=".8"><path d="M0 367 132 349l196 2-133 15-114 25-81 32Z"/><path d="M1226 463q158-23 310-40v80l-310 1Z"/></g>
+<path d="M0 652q288-152 550-134 163 16 273 55 173-126 403-116 207 10 310-28v227H0Z" fill="#92bd7c"/>
+<path d="M793 597q75-41 200-64 186-34 344-10 121 15 199 4v129H712Z" fill="#74a977"/>
+<g><use href="#tree" transform="translate(1367 379) scale(1.24)"/><use href="#tree" transform="translate(1400 371) scale(1.5)"/><use href="#tree" transform="translate(1435 376) scale(1.45)"/><use href="#poplar" transform="translate(1471 370) scale(1.48)"/><use href="#tree" transform="translate(62 349) scale(1.34)"/><use href="#tree" transform="translate(22 329) scale(1.78)"/></g>
+<g><use href="#tuft" x="310" y="510"/><use href="#tuft" x="389" y="498"/><use href="#tuft" x="85" y="637"/><use href="#tuft" x="560" y="521"/><use href="#tuft" x="829" y="542"/><use href="#tuft" x="1410" y="507"/><use href="#flower" x="305" y="531"/><use href="#flower" x="315" y="535"/><use href="#flower" x="725" y="516"/><use href="#flower" x="1437" y="534"/><use href="#flower" x="1426" y="529"/><use href="#flower" x="1370" y="502"/><use href="#flower" x="176" y="592"/></g>
+<g transform="translate(56 562) rotate(-5)"><path fill="#426858" d="m-16 63 36-54 9-3-8 36 36-30-10 30L74 27l-5 19 34-3-12 16 46 2-4 23H-42Z"/></g>
+<g transform="translate(1450 601)"><path d="m-130 26 82-43-20 24 49-15-12 14L10-23-3-4l42-15-8 17 42-12-7 14 28-2v62h-228Z" fill="#55866e"/></g>
+</svg>

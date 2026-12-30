@@ -1,0 +1,52 @@
+#dailyCare,#buddyDialog{background:#152420;color:#f4fbf7;border-radius:17px;padding:14px}
+#dailyCare{margin-top:7px}
+#dailyCare>div,.wizardNav,#choices fieldset>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#dailyCare #bond{font-size:14px;color:#ffd465}
+#dailyCare .tend{margin-top:9px;flex-wrap:wrap}
+#dailyCare button,#buddyDialog button{border-radius:11px;background:#273d36;color:#fff;border:1px solid #456557;font-size:15px;padding:7px 10px}
+#dailyCare button{flex:1}
+#dailyCare #custom,#buddyDialog #continue,#buddyDialog button[aria-pressed=true]{background:#ffd465;color:#182623;border-color:#c0e77e;box-shadow:0 3px #809d48}
+#dailyCare button[aria-pressed=true]{color:#ffd465;border-color:#abc97f}
+#dailyCare p,#buddyDialog p{margin:8px 0 0;color:#c7dacf;font-size:14px}
+#buddyDialog{padding:clamp(14px,3vw,26px);max-width:660px;border:1px solid #70967e}
+#buddyDialog h2{font-size:clamp(18px,5vw,26px);color:#f5ffed}
+#buddyDialog #roster{margin:16px 0;gap:8px}
+#buddyDialog #roster button{padding:6px;font-size:14px}
+#buddyDialog .roster button[aria-pressed=true] .mini{background:#fff9;border-radius:10px}
+#buddyDialog #designError{color:#ffb598}
+#design{margin-top:10px}
+#look{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#4c477e,#322859);overflow:hidden;border-radius:14px;padding:10px}
+#look:after{content:"";position:absolute;inset:auto 0 0;height:8px;background:repeating-linear-gradient(90deg,#df91ff 0 10px,#a695ff 10px 20px)}
+#look div{width:min(40%,165px);aspect-ratio:1;transform-origin:center bottom}
+#look p{max-width:55%;color:white}
+#look strong{font-size:18px;color:#f3faaf}
+#choices fieldset{border:none;margin:12px 0;padding:0;min-inline-size:0}
+#choices legend{font-weight:700;color:#dafbaf;font-size:15px;margin-bottom:5px}
+#choices fieldset>div{justify-content:start;flex-wrap:wrap}
+#choices button{display:flex;gap:5px;align-items:center;justify-content:center;flex:auto}
+#choices i{display:block;width:17px;height:17px;border-radius:50%;border:1px solid #fff}
+#choices svg{width:20px;height:24px;shape-rendering:crispEdges}
+.wizardNav{position:sticky;bottom:-14px;padding:14px 0 10px;background:#152420}
+#buddyDialog #continue{flex:1}
+#estateBuddy,#petbox{transform-origin:center bottom;transition:scale .5s}
+.careFx{position:absolute;left:40%;top:0;width:38%;pointer-events:none;filter:drop-shadow(0 2px 2px #1225)}
+.careFx svg{shape-rendering:crispEdges}
+@media(prefers-reduced-motion:no-preference){
+ .careFx{animation:treat 1.35s ease both}
+ .careFx.bath{animation:bubbles 1.35s ease both}
+ .nature-1 .rig-body{animation:skip 1.7s infinite ease}
+ .nature-2 .rig-tail{animation-duration:7s}
+ .nature-0 .rig-head{animation:peek 4s infinite}
+ @keyframes treat{0%{opacity:0;transform:translate(60%,-70%)}60%{transform:translate(-20%,118%)}100%{transform:translate(-20%,118%) scale(0)}}
+ @keyframes bubbles{0%{transform:translate(-50%,160%)}100%{transform:translate(45%,-60%);opacity:0}}
+ @keyframes skip{0%,50%,100%{translate:0}25%{translate:0 -5%}}
+ @keyframes peek{0%,75%,100%{rotate:0deg}85%{rotate:7deg}}
+}
+@media(max-width:500px){
+ #buddyDialog #roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #roster .mini{max-width:72px;margin:auto}
+ #dailyCare{padding:10px}
+ #dailyCare button{padding-inline:4px;font-size:14px}
+ #buddyDialog #closeBuddy{font-size:22px}
+ #choices button{font-size:14px;padding:6px}
+}
