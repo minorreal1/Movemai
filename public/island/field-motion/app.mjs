@@ -144,11 +144,23 @@ const strip=document.createElement('div')
 strip.id='strip'
 $('.arena').after(strip)
 function scoreboard(){
- const value=t('Stage ','ด่าน ')+series.stage+' / 3   ·   '+series.points+t(' pts',' แต้ม')+'   ·   ×'+series.streak
+ const value=mode==='off'&&!difficulty.hidden
+  ?t('8 moves · Camera stays local','ครบ 8 ครั้ง · ภาพกล้องอยู่ในเครื่อง')
+  :t('Stage ','ด่าน ')+series.stage+' / 3   ·   '+series.points+t(' pts',' แต้ม')+'   ·   ×'+series.streak
  if(strip.textContent!==value)strip.textContent=value
 }
+function modeOffer(camera){
+ const rate=gameRate(id,camera,hard)
+ return rate==null?t('Drill · No coins','ฝึกเลน · ไม่มีเหรียญ'):offer(!th,rate)
+}
 function explain(){
+ delete $('#panel').dataset.failure
  tutorial()
+ if(rewards)for(const [i,button] of Array.from($('#actions').children).entries()){
+  const amount=modeOffer(i===0)
+  button.dataset.rate=amount
+  button.setAttribute('aria-label',button.textContent+' · '+amount)
+ }
  $('#hint').textContent=cues[id]
  $('#status').textContent=(hard?levelNote[id]:setup)+t(' · 100 pts, 150 ',' · 100 แต้ม หรือ 150 ')+(bonus[id]??t('within ','ภายใน ')+(series.interval*1.25/1000).toFixed(2)+t(' s in stage 1',' วิ ในด่านแรก'))
  scoreboard()
@@ -216,7 +228,7 @@ function choose(g){
  if(following){
   note.textContent=(sets.now.index+1)+'/3   '+playlists[sets.now.name].map(id=>games.find(g=>g.id===id).name).join(' → ')
  }
- $('#summary').hidden=true;$('#target').textContent='';id=g.id;round=makeRound();levels();metrics.hidden=true;practice=0;lastScore=0;$('#gallery').hidden=true;$('#room').hidden=false;$('#title').textContent=g.name;$('#label').textContent=t('SELECT MODE','เลือกโหมด');$('#status').textContent=t('Complete 8 moves · ','ทำครบ 8 ครั้ง · ')+offer(!th,'8–26');$('#score').textContent='00 / 08';$('#progress').style.width='0%';$('#actions').replaceChildren();action(t('Enable camera','เปิดกล้อง'),camera,true);action(t('Touch practice','ฝึกแบบแตะ'),startPractice);explain();draw();$('#actions button').focus({preventScroll:true});window.scrollTo(0,0); }
+ $('#summary').hidden=true;$('#target').textContent='';id=g.id;round=makeRound();levels();metrics.hidden=true;practice=0;lastScore=0;$('#gallery').hidden=true;$('#room').hidden=false;$('#title').textContent=g.name;$('#label').textContent=t('SELECT MODE','เลือกโหมด');$('#score').textContent='00 / 08';$('#progress').style.width='0%';$('#actions').replaceChildren();action(t('Enable camera','เปิดกล้อง'),camera,true);action(t('Touch practice','ฝึกแบบแตะ'),startPractice);explain();draw();$('#actions button').focus({preventScroll:true});window.scrollTo(0,0); }
 $('#back').onclick=()=>{stop();if(following){following=false;listSets();returnFocus=playlist.children[1]}$('#room').hidden=true;$('#gallery').hidden=false;returnFocus?.focus();};
 
 const colors=['#d7ff63','#80f6ff','#ffb661','#ffa8d0','#b1fc89','#c9afff']
@@ -365,7 +377,10 @@ function updateTouch(error=false){
  if(practice.finished){finish();return}
  const target=practice.target
  $('#target').textContent=controlName(target)
- $('#status').textContent=(error?(id==='orbit'&&hard?t('Wait for mint · ','รอวงสีเขียว · '):t('Try again · ','ลองอีกครั้ง · ')):t('Next · ','ต่อไป · '))+(id==='orbit'?orbitCue(target,practice.score):controlName(target))
+ const paired=['runner','court','lift','skyline'].includes(id)
+ const step=paired?(practice.step?'2/2':'1/2')+' · ':t('Next · ','ต่อไป · ')
+ const retry=id==='orbit'&&hard?t('Wait for mint · ','รอวงสีเขียว · '):t('Try again · ','ลองอีกครั้ง · ')
+ $('#status').textContent=(error?retry:'')+step+(id==='orbit'?orbitCue(target,practice.score):controlName(target))
  for(const b of document.querySelectorAll('[data-lane]')){b.textContent=controlName(Number(b.dataset.lane));b.classList.toggle('primary',Number(b.dataset.lane)===target)}
  draw()
 
@@ -378,10 +393,7 @@ function startPractice(resume=false){
  if(resume!==true){if(rewards)ticket=beginRound('touch',id,hard);series=new Series(id,hard,reduced.matches||root.contains('calm'));practice=id==='court'?new CourtPractice(series):id==='runner'?new RunnerPractice(series):new Practice(id,series);rotateCourse()}
  $('#label').textContent=t('TOUCH','ฝึกแตะ')
  metrics.hidden=true
- const tip=id==='bloom'
-  ?t('Tap 8 flowers or use the matching arrow. No camera.','แตะดอกไม้ 8 ดอก หรือกดลูกศรตามด้านที่ดอกไม้อยู่ · ไม่ใช้กล้อง')
-  :instructions[id]+t(' Tap the playfield or use arrow keys. No camera. Practice credit only.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง · คะแนนฝึกเท่านั้น')
- $('#hint').textContent=tip+' · '+offer(!th,gameRate(id,false,hard))
+ $('#hint').textContent=instructions[id]
  $('#actions').replaceChildren()
  for(const n of id==='runner'?[-1,-2,0,2,1]:['relay','skyline','court'].includes(id)?[-1,0,1]:[-1,1]){
   action(controlName(n),()=>hit(n))
@@ -428,6 +440,8 @@ addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  if(e.key==='Escape'&&['camera','practice'].includes(mode)){pause();return}
  if(mode!=='practice')return
+ // Space still activates Pause, End and Back when tabbing through the game.
+ if(e.key===' '&&e.target?.closest?.('button:not([data-lane]),a'))return
  const keys=id==='runner'?{ArrowDown:-2,ArrowUp:2,ArrowLeft:-1,ArrowRight:1,' ':0}:id==='lift'?{ArrowDown:-1,ArrowUp:1}:{ArrowLeft:-1,ArrowUp:0,ArrowRight:1}
  if(Object.hasOwn(keys,e.key)){e.preventDefault();hit(keys[e.key])}
 })
@@ -452,12 +466,14 @@ function fail(reason){
   return
  }
  reset()
+ $('#panel').dataset.failure='camera'
+ $('#actions').children[1].focus({preventScroll:true})
  if(reason?.message==='no-webgl'){
   $('#status').textContent=t('This browser needs WebGL to track movement. Choose touch practice.','เบราว์เซอร์นี้เปิด WebGL ไม่ได้ ลองฝึกแบบแตะได้โดยไม่ใช้กล้อง')
   return
  }
  if(reason?.name==='NotAllowedError'){
-  $('#status').textContent=t('Camera access denied. Allow access in site settings or practise with touch.','ยังไม่ได้รับอนุญาตให้ใช้กล้อง เปิดสิทธิ์ในการตั้งค่าเว็บไซต์หรือเลือกฝึกแบบแตะ')
+  $('#status').textContent=t('Camera denied. Allow in site settings or use touch.','กล้องถูกบล็อก เปิดสิทธิ์ในการตั้งค่าเว็บไซต์ หรือฝึกแบบแตะ')
   return
  }
  $('#status').textContent=t('Camera or tracking unavailable. Try touch practice without the camera.','กล้องหรือโมเดลไม่พร้อม ลองฝึกแบบแตะโดยไม่ใช้กล้อง')
@@ -489,7 +505,7 @@ async function camera(resume=false){
  metrics.hidden=true
  $('#hint').textContent=cues[id]
  const token=epoch,gate=new FrameGate()
- mode='loading';stage.enter('camera',resume!==false)
+ mode='loading';stage.enter('camera',resume!==false);scoreboard()
  $('#actions').replaceChildren()
  action(t('Cancel','ยกเลิก'),reset)
  $('#status').textContent=t('Loading local model…','กำลังโหลดโมเดลในเครื่อง…')

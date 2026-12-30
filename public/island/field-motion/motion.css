@@ -198,3 +198,47 @@ html[data-playing=paused] #hint{display:none}
  html[data-playing=result] #actions button{min-width:43%}
  html[data-playing=result] #status{font-size:14px}
 }
+/* Compact start screen. Keep both input options available after a camera failure. */
+html.motion:not([data-playing]) #panel{display:flex;flex-direction:column;min-width:0}
+html.motion:not([data-playing]) #panel .progress{display:none}
+html.motion:not([data-playing]) #difficulty{order:-3}
+html.motion:not([data-playing]) #actions{
+ order:-2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin:8px 0 12px
+}
+html.motion:not([data-playing]) #actions button{padding:7px 4px;line-height:1.35}
+#actions [data-rate]::after{content:attr(data-rate);display:block;font-size:.8rem;font-weight:600}
+html.motion:not([data-playing]) #panel[data-failure] .readout{display:contents}
+html.motion:not([data-playing]) #panel[data-failure] #status{
+ order:-4;margin:0 0 6px;padding:3px 8px;border-inline-start:4px solid var(--accent);
+ color:var(--fg);font-size:.9rem;line-height:1.35;min-height:0;background:var(--card)
+}
+@media(max-width:900px){
+ html.motion:not([data-playing]) .arena{justify-self:center;width:min(100%,46svh)}
+ html.motion:not([data-playing]) #room{gap:6px 14px}
+ html.motion:not([data-playing]) #strip{font-size:.9rem}
+}
+@media(orientation:landscape) and (min-width:550px) and (max-width:900px){
+ html.motion:not([data-playing]) #room{max-width:none;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);grid-template-rows:auto auto 1fr}
+ html.motion:not([data-playing]) .arena{width:min(100%,max(150px,calc((100svh - 170px)*1.333)))}
+ html.motion:not([data-playing]) #panel{grid-column:2;grid-row:2/4}
+ html.motion:not([data-playing]) #strip{grid-row:3}
+}
+/* Input keys and round controls occupy separate, stable rows. */
+html[data-playing=touch] #actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+html[data-playing=touch] #actions button{grid-column:span 3;min-width:0}
+html[data-playing=touch] #actions:has([data-lane="0"]) [data-lane]{grid-column:span 2}
+html[data-playing=touch] #actions:has([data-lane="2"]){grid-template-columns:repeat(10,minmax(0,1fr))}
+html[data-playing=touch] #actions:has([data-lane="2"]) button:not([data-lane]){grid-column:span 5}
+html:is([data-playing=touch],[data-playing=camera]) #rotate{order:2}
+html[data-playing=result] .readout{display:contents}
+html[data-playing=result] #hint{order:1}
+html[data-playing=result] #panel:has(#setNote:not([hidden])) #actions{flex-wrap:nowrap;align-items:stretch}
+html[data-playing=result] #setNote:not([hidden])~#actions button{flex:1 1 0;min-width:0}
+html[data-playing=result] #setNote:not([hidden]){display:block!important}
+@media(orientation:landscape) and (min-width:550px){
+ html[data-playing=touch] #room:has([data-lane="2"]){grid-template-columns:minmax(0,1fr) clamp(276px,35vw,390px)}
+}
+@media(max-width:700px){
+ html[data-playing=touch] #actions:has([data-lane="2"]) button[data-lane]{padding-inline:1px;font-size:.85rem}
+ html[data-playing=touch] #status{font-size:1rem}
+}
