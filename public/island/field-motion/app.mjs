@@ -301,10 +301,28 @@ function finish(){
   $('#summary span').textContent+='   ·   BEST '+best
  }catch{}
  $('#label').textContent=m==='practice'?t('TOUCH PRACTICE','ฝึกแบบแตะ'):t('CAMERA ROUND','รอบกล้อง')
- const result=rewards?receipt(finishRound(ticket,series),!th):''
- $('#hint').textContent=t('Best combo ×','คอมโบสูงสุด ×')+series.best+(rewards?' · '+goal(!th):'')
- $('#status').textContent=t('Round complete · ','จบรอบ · ')+series.points+t(' points',' แต้ม')+ (rewards?' · '+result:'')
+ const screen=epoch
+ let result=rewards?finishRound(ticket,series):null
+ function showReceipt(){
+  $('#hint').textContent=result?.retry
+   ?t('Check storage. Retry before leaving this screen.','ตรวจพื้นที่ว่าง แล้วลองบันทึกก่อนออกจากหน้านี้')
+   :t('Best combo ×','คอมโบสูงสุด ×')+series.best+(rewards?' · '+goal(!th):'')
+  const message=result?.code==='changed'?t('Save or day changed · +0 M','เซฟหรือวันเปลี่ยนแล้ว · +0 M'):receipt(result,!th)
+  $('#status').textContent=result?.retry
+   ?t('Not saved · Retry before leaving','ยังไม่บันทึก · ลองใหม่ก่อนออก')
+   :rewards?message:t('Round complete · ','จบรอบ · ')+series.points+t(' points',' แต้ม')
+ }
+ showReceipt()
  $('#actions').replaceChildren()
+ if(result?.retry)action(t('Retry save','ลองบันทึกอีกครั้ง'),event=>{
+  if(screen!==epoch||!result?.retry)return
+  result=result.retry()
+  showReceipt()
+  if(!result.retry){
+   event.currentTarget.remove()
+   $('#actions button')?.focus({preventScroll:true})
+  }
+ },true)
  if(following&&sets.complete(id)){
   following=false
   listSets()

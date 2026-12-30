@@ -59,3 +59,49 @@ test('Upgrade curve is nondecreasing, each increase at most 10 M after initial p
  assert(p.slice(2).every((n,i)=>n>=p[i+1]&&n-p[i+1]<=10))
  assert.equal(p.reduce((s,n)=>s+n),7510)
 })
+
+test('MovePlay retry is one-use, validated and bound to the same day, save and buddy',t=>{
+ const before=new Map(data)
+ try{
+  const series={count:8,id:'orbit',hard:false,points:950,elapsed:17000}
+  const write=localStorage.setItem
+  let fail=true
+  const attempts=[]
+  t.mock.method(localStorage,'setItem',(key,raw)=>{
+   attempts.push(JSON.parse(raw).events.at(-1))
+   if(fail)throw Error('storage full')
+   write(key,raw)
+  })
+  data.delete(KEY)
+  const ticket=beginRound('camera','orbit',false)
+  const one=finishRound(ticket,series)
+  assert.equal(typeof one.retry,'function')
+  assert.equal(finishRound(ticket,series).code,'duplicate')
+  series.points=1200
+  const two=one.retry()
+  assert.equal(one.retry().code,'duplicate')
+  fail=false
+  assert.equal(two.retry().coins,18)
+  assert.equal(two.retry().code,'duplicate')
+  assert.deepEqual(attempts,[attempts[0],attempts[0],attempts[0]])
+  assert.equal(attempts[0].round.score,950)
+  assert.equal(wallet().balance,'118')
+  fail=true
+  const attempt=()=>finishRound(beginRound('touch','orbit',false),series)
+  const slot='movemai-preview-save-choice-v42'
+  for(const key of [slot,KEY,'mm-club-buddy']){
+   const old=data.get(key),r=attempt()
+   data.set(key,key===slot?'test':key===KEY?'{}':'lop')
+   assert.equal(r.retry().code,'changed')
+   if(old===undefined)data.delete(key);else data.set(key,old)
+   assert.equal(r.retry().code,'duplicate')
+  }
+  series.count=7
+  assert.equal(attempt().code,'incomplete')
+  assert.equal(finishRound(beginRound('gift')).retry,undefined)
+  fail=false;series.count=8
+  for(let i=1;i<6;i++)assert.ok(attempt().ok)
+  assert.equal(attempt().code,'cap')
+  assert.equal(attempt().retry,undefined)
+ }finally{data.clear();for(const [k,v] of before)data.set(k,v)}
+})

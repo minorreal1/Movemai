@@ -49,10 +49,29 @@ export function finishRound(ticket,series){
    if(series?.count!==8||series.id!==info.game||series.hard!==info.hard)return {ok:false,code:'incomplete'}
    event.round={v:1,game:info.game,hard:info.hard,score:series.points,seconds:Math.floor(series.elapsed/1000)}
   }
+  return settle(w,event,!!info.game&&['camera','touch'].includes(info.source))
+ }catch{return {ok:false,code:'save'}}
+}
+// Reuse the exact validated round. A failed write exposes one in-memory retry,
+// never a fresh ticket. Refuse a replaced save, slot, buddy or Bangkok day.
+function settle(w,event,game){
+ try{
   const tx=transact(w.state,event)
   if(!tx.ok)return tx
   if(localStorage.getItem(KEY)!==w.raw)return {ok:false,code:'save'}
-  localStorage.setItem(KEY,JSON.stringify(tx.state))
+  try{localStorage.setItem(KEY,JSON.stringify(tx.state))}
+  catch{
+   if(!game)return {ok:false,code:'save'}
+   let used=false
+   return {ok:false,code:'save',retry(){
+    if(used)return {ok:false,code:'duplicate'}
+    used=true
+    const current=wallet()
+    if(!current||current.raw!==w.raw||current.state.buddy!==event.buddy||
+       selected()!==trial||today()!==event.day)return {ok:false,code:'changed'}
+    return settle(current,event,true)
+   }}
+  }
   if(typeof window!=='undefined'&&window.dispatchEvent)window.dispatchEvent(new Event('mm-balance'))
   const data=derive(tx.state.events)
   return {ok:true,trial,coins:trial?0:data.history.at(-1).delta,xp:10,balance:balanceLabel(data.balance)}
