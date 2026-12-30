@@ -61,3 +61,39 @@ test('The map dock opens only isolated party actions, shows membership and exclu
  assert.doesNotMatch(output,/15:15|id="guest"/)
 })
 
+
+test('Venue stars change only after persistence, and never replace unreadable or newer favorites',()=>{
+ const key='mm-favorite-venues',a=places[0],b=places[1]
+ const store=new Map(),notice={hidden:true,scrollIntoView(){}}
+ let full=true,renders=0
+ const scope={localStorage:{
+  getItem:k=>store.get(k)??null,
+  setItem(k,v){if(full)throw new Error('quota');store.set(k,v)}
+ },$:id=>id==='favorite-error'?notice:{focus(){}},tx:(th,en)=>en,favoritesOnly:false,
+ detail(){renders++;notice.hidden=true}}
+ runInNewContext(section('const favoriteKey=', 'function calendar(')+'\nthis.has=id=>saved.has(id)',scope)
+ scope.saveVenue(a)
+ assert.equal(scope.has(a.id),false)
+ assert.equal(notice.hidden,false)
+ assert.equal(store.has(key),false)
+ assert.equal(renders,0)
+ full=false
+ store.set(key,JSON.stringify([b.id]))
+ scope.saveVenue(a)
+ assert.equal(scope.has(a.id),true)
+ assert.deepEqual(JSON.parse(store.get(key)),[b.id,a.id])
+ full=true
+ scope.saveVenue(a)
+ assert.equal(scope.has(a.id),true)
+ assert.equal(notice.hidden,false)
+ full=false
+ scope.saveVenue(a)
+ assert.deepEqual(JSON.parse(store.get(key)),[b.id])
+ assert.equal(renders,2)
+ for(const raw of ['{','null','["old",42]']){
+  store.set(key,raw)
+  scope.saveVenue(b)
+  assert.equal(store.get(key),raw)
+  assert.equal(scope.has(b.id),true)
+ }
+})
