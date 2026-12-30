@@ -49,7 +49,9 @@ function refreshMission(){
  refreshStats?.(w)
  $('coins').textContent=w?.balance??t('ดูไม่ได้','Unavailable')
  $('wallet').ariaLabel=t('สถิติของฉัน','Personal stats')+' · '+(trial?t('เหรียญทดสอบ','Test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
- $('daily-count').textContent=w?(w.count?'1 / 1 ✓':'0 / 1'):t('บันทึกไม่ได้','Not saved')
+ const count=w?t('วันนี้ ','Today ')+w.count:t('บันทึกไม่ได้','Not saved')
+ $('daily-count').textContent=count
+ $('daily').ariaLabel=t('สถิติของฉัน','Personal stats')+' · '+count+(w?t(' รอบ',w.count===1?' round':' rounds'):'')
  $('nowNote').textContent=t('แตะดอกไม้ 8 ดอก · ไม่ใช้กล้อง · ','Tap 8 flowers · No camera · ')+bonus
  if($('quickPay'))$('quickPay').textContent=t('ไม่ใช้กล้อง · ','No camera · ')+bonus
  $('goal').textContent=goal(en)
