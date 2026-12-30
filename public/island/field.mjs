@@ -123,7 +123,7 @@ $('daily').onclick=$('wallet').onclick=()=>{
  $('launch').onclick=quick
 }
 $('settings').onclick=()=>{
- show(t('ตั้งค่า','Settings'),'<button class="row" id="calm">'+t('ลดการเคลื่อนไหว','Reduce motion')+' · '+(root.classList.contains('calm')?t('เปิด','On'):t('ปิด','Off'))+'</button><a class="row" href="'+route('island/field-motion/index.html')+'">'+t('เล่นผ่านกล้อง','Camera games')+' ↗</a><a class="row" href="/privacy.html">'+t('ความเป็นส่วนตัว','Privacy')+' ↗</a><a class="row" href="/relay/credits.txt">'+t('เครดิต','Credits')+' ↗</a>')
+ show(t('ตั้งค่า','Settings'),'<a class="row" id="deviceCheck" href="'+route('island/device-check.html')+'">'+t('เช็กอุปกรณ์ · GPS เข็มทิศ กล้อง','Device Check · GPS, compass, camera')+' ›</a><button class="row" id="calm">'+t('ลดการเคลื่อนไหว','Reduce motion')+' · '+(root.classList.contains('calm')?t('เปิด','On'):t('ปิด','Off'))+'</button><a class="row" href="'+route('island/field-motion/index.html')+'">'+t('เล่นผ่านกล้อง','Camera games')+' ›</a><a class="row" href="/privacy.html">'+t('ความเป็นส่วนตัว','Privacy')+' ›</a><a class="row" href="/relay/credits.txt">'+t('เครดิต','Credits')+' ›</a>')
  $('calm').onclick=()=>{put('mm-calm',root.classList.contains('calm')?'no':'yes');render();$('settings').onclick()}
 }
 $('model').onclick=()=>{location.href=route('relay/buddy-room/index.html')}
