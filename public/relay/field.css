@@ -89,3 +89,18 @@ html.campus #home{color:var(--acid)}
 #dashboard #sample{border-color:#ffcc76;color:#ffdf99}
 
 #turnIcon[data-corner=yes]{background:#ff6753;color:#21172e;border:2px solid;border-radius:50%;flex:0 0 42px;line-height:38px;font-size:28px;text-align:center}
+
+/* One next action directly below the map, including on short landscape screens. */
+#dashboard #mission{
+ position:sticky;top:0;z-index:3;background:var(--bg);color:var(--ink);
+ padding:6px 0 10px;margin:-4px 0 8px;border-bottom:1px solid #9c87a659
+}
+#dashboard #mission .actions{gap:0}
+#dashboard #mission button{margin-top:5px;line-height:1.3}
+#dashboard #mission #lock{display:block;width:100%;margin:5px 0 0;height:7px;accent-color:#ffb746}
+#dashboard #stepHint{font-size:15px;font-weight:700;line-height:1.4}
+#dashboard #mission button:disabled{background:#382e49;color:#f7e6d3;border:1px dashed #bfa5bb;opacity:1}
+#dashboard :is(button,summary,a):not(#mission *){scroll-margin-top:148px}
+#dashboard #survey{scroll-margin-top:145px}
+@media(max-height:540px){#dashboard #stepHint{font-size:14px}#dashboard #mission{padding:4px 0}}
+@media(max-height:260px){#dashboard #mission{position:static}}

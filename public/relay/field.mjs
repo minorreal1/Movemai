@@ -297,7 +297,7 @@ $('exitDemo').onclick=()=>{inspect=null;step=0;fitLeg()}
 function review(leg){
  if(s.approved.has(leg)){s.remove(leg);recenter();labels();return}
  if(!s.canReview(leg)||!s.fix)return
- modal(name(leg.start)+' ↔ '+name(leg.stop),t('ยืนยันเฉพาะเมื่อเดินตรวจครบทั้งช่วงกับครูแล้ว ตรงกับแนวเส้นบนแผนที่ เดินได้ทั้งสองทิศ ไม่มีถนนตัด ทางต่างระดับ ประตูปิดหรือจุดเสี่ยง และอนุญาตให้ใช้วันนี้ หากไม่แน่ใจให้ยกเลิก','Only after walking the mapped path with staff in both directions. Confirm permission today, safe stops, no crossings, level changes, gates or hazards. Cancel if unsure.'),t('ตรวจครบกับครูแล้ว','Walked with staff'),()=>{s.approve(leg);recenter();labels();if(s.route)fitLeg()})
+ modal(name(leg.start)+' ↔ '+name(leg.stop),t('ยืนยันเฉพาะเมื่อเดินตรวจครบทั้งช่วงกับครูแล้ว ตรงกับแนวเส้นบนแผนที่ เดินได้ทั้งสองทิศ ไม่มีถนนตัด ทางต่างระดับ ประตูปิดหรือจุดเสี่ยง และอนุญาตให้ใช้วันนี้ หากไม่แน่ใจให้ยกเลิก','Only after walking the mapped path with staff in both directions. Confirm permission today, safe stops, no crossings, level changes, gates or hazards. Cancel if unsure.'),t('ตรวจครบกับครูแล้ว','Walked with staff'),()=>{s.approve(leg);recenter();labels();if(s.route){$('survey').open=false;fitLeg()}})
 }
 $('sample').onclick=()=>{
  if(s.target)return
@@ -317,12 +317,56 @@ const controls=sections.map(leg=>{
  return {leg,view,check}
 })
 $('paths').replaceChildren(...controls.flatMap(c=>[c.view,c.check]))
+// A map reference is never a mission target. Keep the reason beside the action,
+// including while a confirmed visit waits for a new fix after a background pause.
+function mission(live,demo,gps){
+ const {fix,quality,arrived,target,route,ready,since,samples}=s
+ const canDraw=arrived&&s.choices().length>0
+ const retry=live&&!fix&&['stale','unavailable'].includes(quality)
+ const resume=!!target||quality==='paused'
+ $('mission').hidden=!!demo
+ $('gpsStart').hidden=!!demo||(live&&!retry)
+ txt('gpsStart',retry?t('เชื่อมต่อ GPS ใหม่','Retry GPS'):resume?t('เปิด GPS เพื่อเล่นต่อ','Resume GPS'):
+  quality==='off'?t('เริ่ม','Start'):t('ขอตำแหน่งอีกครั้ง','Retry GPS'))
+ $('checkPath').hidden=!live||!!target||!fix
+ txt('checkPath',s.reviewing&&s.options.length?t('เริ่มที่จุดใกล้สุด','Nearest first'):t('ตรวจทางกับครู','Check with staff'))
+ $('arrive').hidden=!live||!target||arrived||retry
+ $('arrive').disabled=!live||!ready||!route||arrived
+ txt('arrive',t('ยืนยันว่าถึงแล้ว','Confirm arrival'))
+ $('another').hidden=!live||!arrived||retry
+ $('another').disabled=!live||!canDraw
+ txt('another',t('สุ่มจุดถัดไป','Random next'))
+ let hint=''
+ if(!fix){
+  const state=quality==='off'&&resume?t('GPS ปิดอยู่','GPS off'):t(...states[quality])
+  if(quality==='off'&&!resume)hint=t('ไปจุดแรกที่มีทางตรวจแล้ว ยืนยันถึงก่อนสุ่ม','Nearest checked stop first. Confirm to unlock the draw.')
+  else if(quality==='weak'&&s.preview)hint=gps+t(' · ต้องแม่นยำ ±10 ม. หรือน้อยกว่า รอในที่ปลอดภัย',' · Need ±10 m or better. Wait somewhere safe.')
+  else hint=state
+  if(arrived)hint=t('ยืนยันแล้ว · ','Confirmed · ')+hint
+ }else if(!target){
+  if(s.reviewing&&s.options.length)hint=t('มีทางที่ตรวจแล้ว เริ่มจากจุดใกล้สุด','Checked route available. Start at the nearest stop.')
+  else if(!s.approved.size)hint=t('หมุดอ้างอิงเท่านั้น ยังสุ่มไม่ได้ ต้องตรวจกับครูทั้งสองจุดและทางเชื่อม','Reference only. Check both stops and their path with staff before playing.')
+  else hint=t('ยังไม่ตรงทางที่ตรวจแล้ว หยุดในที่ปลอดภัย ห้ามเดินลัด','No checked path here. Stop safely. Never take a shortcut.')
+ }else if(!route){
+  hint=(arrived?t('ยืนยันแล้ว · ','Confirmed · '):'')+t('GPS ไม่ตรงทางที่ตรวจแล้ว หยุดรอสัญญาณ ห้ามเดินลัด','No checked path match. Stop safely and wait for GPS.')
+ }else if(arrived){
+  hint=canDraw?t('ยืนยันแล้ว · ','Confirmed · ')+name(target)+t(' · สุ่มได้ 1 ครั้ง',' · One draw ready'):
+   t('ยืนยันแล้ว ยังไม่มีจุดอื่นที่เชื่อมถึงและไกลพอ ให้ครูตรวจทางเพิ่ม','Confirmed. No other connected stop far enough away. Review paths with staff.')
+ }else if(ready){
+  hint=name(target)+t(' · ถึงแล้วใช่ไหม? ยืนยันเพื่อสุ่มต่อ',' · Confirm in person to unlock the draw.')
+ }else if(since!==null){
+  hint=t('ยืนนิ่ง · ','Stay still · ')+Math.min(3,samples)+'/3 GPS · '+Math.min(6,Math.floor((fix.time-since)/1000))+'/6 '+t('วินาที','s')
+ }else if(Math.max(route.length,s.range)+fix.a>18){
+  hint=t('เหลือ ','Remaining ')+metres(Math.max(route.length,s.range))+' · '+gps+t(' · รวมกันต้องไม่เกิน 18 ม.',' · Total must be ≤18 m.')
+ }else hint=t('หยุดนิ่งในจุดปลอดภัย รอ GPS 3 ครั้งในอย่างน้อย 6 วินาที','Stop safely. Wait for 3 fixes over at least 6 s.')
+ txt('stepHint',hint)
+}
 function paint(){
  const {fix,near,arrived,target,quality,checked,ready,samples,since,route,example}=s
  const live=watch!==null
  if(target)inspect=null
  const ref=candidate(),demo=demoPath()
- renderTurn(demo||(!arrived&&route),demo)
+ renderTurn(demo||(!arrived&&!ready&&route),demo)
  txt('count',t('ทดสอบส่วนตัว · ตรวจทางแล้ว ','Private test · Checked ')+s.approved.size+'/'+sections.length+' · '+t('ถึงแล้ว ','Visits ')+s.completed)
  txt('pilot',demo?t('จำลอง · ห้ามเดินตาม','Demo · Do not follow'):route?t('ทางที่ตรวจกับครู · GPS','Checked path · GPS'):inspect?t('แนวสำรวจ · ห้ามเดินตาม','Survey only · Do not follow'):fix?t('ยังไม่นำทาง','No guidance'):'SMD · FIELD TEST')
  txt('overview',t('ดูภาพรวม','Overview'))
@@ -334,7 +378,7 @@ function paint(){
  const gps=Number.isFinite(accuracy)?'GPS ±'+Math.ceil(accuracy)+t(' ม.',' m'):'GPS'
  txt('signal',demo?t('เส้นจำลอง ','Demo ')+(sections.indexOf(inspect)+1)+'/'+sections.length:fix?gps+' · '+(route?t('ตรงแนวทางเท้า','On path'):example?t('แนวสำรวจ ','Survey ')+name(example.stop):t('หมุดอ้างอิง ','Reference ')+name(near)):(live&&Number.isFinite(accuracy)?gps+' · ':'')+t(...states[quality]))
  txt('guide',demo?t('ตัวอย่างบนแนว OSM · ยังไม่ผ่านการตรวจ ห้ามเดินตาม','OSM demo only · awaiting review. Do not follow.'):arrived?(s.choices().length?t('ยืนยันแล้ว เลือกสุ่มเมื่อพร้อม','Confirmed. Draw again when ready.'):t('ถึงแล้ว · รอเส้นทางถัดไป','Confirmed · Waiting for a reachable leg.')):
-  route?t('เหลือ ','Remaining ')+metres(route.length)+' · '+t('ประมาณ ','about ')+(route.length<4?0:Math.ceil(route.length/72))+t(' นาที',' min')+' · '+directions(route):
+  route&&ready?t('อยู่ในรัศมีแล้ว ตรวจชื่อจุดก่อนกดยืนยัน','In range. Check the stop name before confirming.'):route?t('เหลือ ','Remaining ')+metres(route.length)+' · '+t('ประมาณ ','about ')+(route.length<4?0:Math.ceil(route.length/72))+t(' นาที',' min')+' · '+directions(route):
   target?t('พักการนำทาง รอ GPS ที่ตรงกับทางที่ตรวจแล้ว','Guidance paused. Waiting for a match on a checked path.'):
   inspect?metres(inspect.length)+t(' ตามแนวทางเท้า OSM · ยังไม่ผ่านการตรวจ',' along OSM footways · awaiting review'):
   ref?referenceText(ref):
@@ -354,7 +398,7 @@ function paint(){
   live?t('ต้องแม่นยำ ±10 ม. หรือดีกว่า แนวเส้นประยังใช้นำทางไม่ได้','Accuracy must be ±10 m or better. Dashed lines are for survey only.'):
   t('พิกัดอยู่บนเครื่อง ไม่เก็บประวัติ หยุดเมื่อสลับแอป','Location stays on this page. No log. Stops when hidden.'))
  const holding=!!fix&&!arrived&&since!==null
- $('lock').hidden=!holding&&!active
+ $('lock').hidden=!holding||!active
  if(holding&&active){
   const secs=Math.min(6,Math.floor((fix.time-since)/1000))
   txt('detail',ready?t('ตำแหน่งนิ่งแล้ว ยืนยันเมื่อถึงจริง','Stable fix. Confirm only at the stop.'):
@@ -362,8 +406,9 @@ function paint(){
  }
  $('lock').value=since===null?0:100*Math.min(1,(fix.time-since)/6000,samples/3)
  $('lock').ariaLabel=t('ความนิ่งของตำแหน่ง','Position stability')
- $('gpsStart').hidden=live||!!demo;$('stop').hidden=!live
- txt('gpsStart',['off','paused'].includes(quality)?t('เริ่ม','Start'):t('ขอตำแหน่งอีกครั้ง','Retry GPS'));txt('stop',t('หยุด GPS','Stop GPS'))
+ mission(live,demo,gps)
+ $('stop').hidden=!live
+ txt('stop',t('หยุด GPS','Stop GPS'))
  bearingLabel()
  $('mark').hidden=!live||!!target||checked.has(near)
  $('mark').disabled=!ready
@@ -372,13 +417,6 @@ function paint(){
  $('begin').hidden=!live||!s.approved.size
  $('begin').disabled=!fix&&!target
  txt('begin',s.reviewing?t('เริ่มที่จุดใกล้สุด','Nearest first'):t('หยุดภารกิจเพื่อตรวจทาง','Stop to survey'))
- $('arrive').hidden=!live||!target||arrived;$('arrive').disabled=!ready||!route
- txt('arrive',t('ยืนยันว่าถึงแล้ว','Confirm arrival'))
- $('checkPath').hidden=!live||!!target||!fix
- txt('checkPath',t('ตรวจทางกับครู','Check with staff'))
- $('another').hidden=!live||!arrived||!s.choices().length
- $('another').disabled=$('another').hidden
- txt('another',t('สุ่มจุดถัดไป','Random next'))
  $('unsafe').hidden=!target
  txt('unsafe',t('จุดนี้ใช้ไม่ได้ · ถอนจุด','Unsafe or inaccessible · Remove stop'))
  $('handoff').hidden=!target||arrived||!fix||!!route
@@ -478,8 +516,9 @@ function start(){
  }catch{stop('unavailable')}
 }
 $('info').onclick=()=>modal('Move Quest',t('1. เฉพาะเจ้าของ ให้ครูตรวจทางเท้าหน้างาน\n2. เปิด GPS ตรวจสองปลายทางและยืนยันทางทั้งช่วงกับครู\n3. เริ่มจากจุดใกล้สุด ยืนยันเมื่อถึงก่อนสุ่มต่อ\n4. หยุด GPS เมื่อจบ ปิดหน้าเพื่อล้างจุดที่ตรวจ','1. Check the footway with school staff.\n2. Use GPS to check both stops and confirm the whole path with staff.\n3. Start at the nearest. Confirm arrival before a random next stop.\n4. Stop GPS, then close this page to clear the checklist.'),t('ปิด','Close'))
-$('gpsStart').onclick=()=>modal(t('ใช้ GPS และทิศมือถือไหม','Use location and heading?'),safety()+t(' อ่านทิศเมื่ออุปกรณ์รองรับ ปฏิเสธเข็มทิศได้ ตำแหน่งอยู่ในหน้านี้เท่านั้น หยุดได้ทุกเมื่อ',' Heading is optional. Location stays on this page. Stop any time.'),t('ขอตำแหน่ง','Request location'),start)
+$('gpsStart').onclick=()=>modal(t('ใช้ GPS และทิศมือถือไหม','Use location and heading?'),safety()+t(' อ่านทิศเมื่ออุปกรณ์รองรับ ปฏิเสธเข็มทิศได้ ตำแหน่งอยู่ในหน้านี้เท่านั้น หยุดได้ทุกเมื่อ',' Heading is optional. Location stays on this page. Stop any time.'),t('ขอตำแหน่ง','Request location'),()=>{if(watch!==null)stop('paused');start()})
 $('checkPath').onclick=()=>{
+ if(s.reviewing&&s.options.length){s.start();fitLeg();return}
  $('survey').open=true
  $('staff').focus()
  $('survey').scrollIntoView?.({block:'start'})
@@ -497,8 +536,12 @@ function withdraw(a){
  })
 }
 $('unsafe').onclick=()=>withdraw(s.target)
-$('arrive').onclick=()=>{s.confirm();paint()}
-$('another').onclick=()=>{if(s.next())fitLeg()}
+$('arrive').onclick=()=>{
+ const accepted=s.confirm()
+ paint()
+ if(accepted&&!$('another').disabled)$('another').focus({preventScroll:true})
+}
+$('another').onclick=()=>{if(s.next())fitLeg();else paint()}
 $('stop').onclick=()=>stop('off')
 $('lang').onclick=()=>{en=!en;labels()}
 addEventListener('pagehide',()=>stop('paused'))

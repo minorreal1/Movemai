@@ -15,16 +15,21 @@
 <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
 </section>
 <section id="dashboard">
+<div id="mission" hidden>
+ <div id="stepHint" role="status" aria-atomic="true"></div>
+ <progress id="lock" max="100" value="0" hidden></progress>
+ <div class="actions">
+  <button id="gpsStart" class="primary" aria-describedby="stepHint"></button>
+  <button id="checkPath" class="primary" aria-controls="survey" aria-describedby="stepHint" hidden></button>
+  <button id="arrive" class="primary" aria-describedby="stepHint" hidden></button>
+  <button id="another" class="primary" aria-describedby="stepHint" hidden></button>
+ </div>
+</div>
 <div id="turnCard" hidden><b id="turnIcon" aria-hidden="true"></b><div><strong id="turnTitle"></strong><div id="turnHint"></div></div></div>
 <div class="actions" id="demoActions" hidden><button id="advance" class="primary"></button><button id="exitDemo"></button></div>
 <div id="count"></div><h2 id="place"></h2><progress id="leg" max="100" value="0" hidden></progress>
-<p id="guide"></p><strong id="signal" role="status"></strong><p id="detail"></p><progress id="lock" max="100" value="0" hidden></progress>
-<div class="actions" id="mission">
-<button id="checkPath" class="primary" aria-controls="survey" hidden></button>
-<button id="arrive" class="primary" hidden></button>
-<button id="another" class="primary" aria-describedby="guide" hidden></button>
-</div>
-<div class="actions"><button id="gpsStart" class="primary"></button><button id="sample"></button><button id="stop" hidden></button></div>
+<p id="guide"></p><strong id="signal" role="status"></strong><p id="detail"></p>
+<div class="actions"><button id="sample"></button><button id="stop" hidden></button></div>
 <button id="unsafe" hidden></button><a id="handoff" target="_blank" rel="noopener noreferrer" hidden></a>
 <p id="bearing" hidden></p><p id="warning"></p>
 <details id="survey"><summary id="staff"></summary><p id="rules"></p>
