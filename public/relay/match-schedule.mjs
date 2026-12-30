@@ -108,5 +108,18 @@ export function planner(venues,getStore=()=>localStorage){
     if(!save()){rows=old;return 'stale'}
     return 'ok'
   }
-  return {snapshot,act,occupied,get temporary(){return temporary},get stale(){return stale}}
+  // A tab can keep its agenda open while another tab edits the same session.
+  // Recheck only fields exported to the calendar. Seat changes do not change an event.
+  function canExport(x){
+    const matches=row=>row.id===x.id && row.date===x.date && row.time===x.time &&
+      row.venue===x.venue && row.sport===x.sport && row.party===x.party
+    if(!snapshot().some(matches))return false
+    let latest
+    try{latest=getStore().getItem(storeKey)}
+    catch{return temporary && revision===null}
+    if(latest===revision)return true
+    try{return clean(JSON.parse(latest),venues).some(matches)}
+    catch{return false}
+  }
+  return {snapshot,act,occupied,canExport,get temporary(){return temporary},get stale(){return stale}}
 }

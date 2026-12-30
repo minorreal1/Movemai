@@ -38,6 +38,7 @@ body .pin:focus-visible,body button:focus-visible{outline:3px solid #8752ed;outl
 .slot .local-status{color:#316351;font-size:14px}
 #dlg .slot .actgrid{margin-top:6px}
 .calendar-result{grid-column:1/-1;flex-basis:100%;padding:8px 10px;color:#164537;background:#eff8e0;border-radius:9px;font:500 14px/1.5 Thai,system-ui}
+.calendar-result.outdated{color:#812a15;background:#fff0d3;border-left:4px solid #cc5629}
 .code-panel{background:#123845;color:white;border-radius:14px;padding:15px;margin:12px 0}
 .code-panel strong{display:block;font:700 24px monospace;letter-spacing:.11em;color:#d6fc77;user-select:all;margin:6px 0}
 #dlg .close-schedule{position:sticky;bottom:0;display:block;margin:14px auto 0;width:100%;border:2px solid #193650;background:white}
@@ -116,6 +117,13 @@ function calendar(x,r,button){
   message.className='calendar-result'
   message.setAttribute('role','status')
   group.append(message)
+ }
+ const ready=schedule.canExport(x)
+ message.className=ready?'calendar-result':'calendar-result outdated'
+ if(!ready){
+  message.textContent=tx('ยังไม่ได้ส่งออก นัดอาจเปลี่ยนหรือถูกยกเลิก โหลดหน้าใหม่แล้วตรวจเวลาอีกครั้ง','Not exported. This session may have changed or been cancelled. Reload and check its time.')
+  message.scrollIntoView?.({block:'nearest'})
+  return
  }
  downloadCalendar({date:x.date,time:x.time,venueName:title(r),sportName:tag(x.sport),kind:x.party?'practice':'plan',en},message)
 }

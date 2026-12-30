@@ -90,3 +90,71 @@ test('Private schedule calendar control passes only public labels, date, time an
  assert.equal(payload.kind,'owner')
  assert.deepEqual(Object.keys(payload).sort(),['date','en','kind','sportName','time','venueName'])
 })
+
+test('The calendar button rejects rescheduled or cancelled sessions in another tab without exporting old times',()=>{
+ const store=new Map()
+ const open=()=>planner(places,()=>({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}))
+ const venue=places.find(p=>p.id==='thung-sang')
+ const session={venue:venue.id,sport:'running',party:true,date:'2099-12-31',time:'23:45',capacity:4}
+ const writer=open()
+ assert.equal(writer.act('save',null,session),'ok')
+ const [row]=writer.snapshot()
+ const check=(schedule,x,expected)=>{
+  const status={},button={closest:()=>({querySelector:()=>status})}
+  let payload
+  const scope={schedule,tx:(th,en)=>en,title:r=>r.nameTH,tag:String,en:true,downloadCalendar:y=>payload=y}
+  runInNewContext(html.slice(html.indexOf('function calendar('),html.indexOf('function filter(')),scope)
+  scope.calendar(x,venue,button)
+  if(expected){
+   assert.equal(payload.time,expected)
+   assert.equal(payload.date,x.date)
+  }else{
+   assert.equal(payload,undefined)
+   assert.match(status.textContent,/reload/i)
+  }
+ }
+ const first=open()
+ check(first,row,'23:45')
+ const moved={...session,date:'2100-01-01',time:'00:15'}
+ assert.equal(writer.act('save',row.id,moved),'ok')
+ const afterEdit=JSON.stringify([...store])
+ check(first,row,null)
+ assert.equal(JSON.stringify([...store]),afterEdit)
+ const fresh=open()
+ const [updated]=fresh.snapshot()
+ check(fresh,updated,'00:15')
+ assert.equal(writer.act('delete',row.id),'ok')
+ check(fresh,updated,null)
+ assert.deepEqual(open().snapshot(),[])
+})
+
+test('Calendar checks ignore unrelated seat changes and fail closed on lost or unreadable persistent data',()=>{
+ const store=new Map()
+ let blocked=false
+ const open=()=>planner(places,()=>({
+  getItem(k){if(blocked)throw Error('blocked');return store.get(k)??null},
+  setItem:(k,v)=>store.set(k,v)
+ }))
+ const plan={venue:'thung-sang',sport:'running',party:true,date:'2099-06-30',time:'00:15',capacity:5}
+ const writer=open()
+ assert.equal(writer.act('save',null,plan),'ok')
+ const reader=open(),[row]=reader.snapshot()
+ assert.equal(writer.act('join',null,row.code),'ok')
+ assert.equal(reader.canExport(row),true)
+ assert.equal(reader.canExport({...row,time:'01:00'}),false)
+ blocked=true
+ assert.equal(reader.canExport(row),false)
+ blocked=false
+ assert.equal(reader.canExport(row),true)
+ const key='mm-match-schedule-v3'
+ store.set(key,'{')
+ assert.equal(reader.canExport(row),false)
+ assert.equal(store.get(key),'{')
+ store.delete(key)
+ assert.equal(reader.canExport(row),false)
+ assert.equal(store.has(key),false)
+ const memory=planner(places,()=>{throw Error('unavailable')})
+ assert.equal(memory.act('save',null,{...plan,party:false}),'ok')
+ assert.equal(memory.temporary,true)
+ assert.equal(memory.canExport(memory.snapshot()[0]),true)
+})
