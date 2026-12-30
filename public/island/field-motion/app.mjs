@@ -378,7 +378,10 @@ function startPractice(resume=false){
  if(resume!==true){if(rewards)ticket=beginRound('touch',id,hard);series=new Series(id,hard,reduced.matches||root.contains('calm'));practice=id==='court'?new CourtPractice(series):id==='runner'?new RunnerPractice(series):new Practice(id,series);rotateCourse()}
  $('#label').textContent=t('TOUCH','ฝึกแตะ')
  metrics.hidden=true
- $('#hint').textContent=instructions[id]+t(' Tap the playfield or use arrow keys. No camera. Practice credit only.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง · คะแนนฝึกเท่านั้น')+' · '+offer(!th,gameRate(id,false,hard))
+ const tip=id==='bloom'
+  ?t('Tap 8 flowers or use the matching arrow. No camera.','แตะดอกไม้ 8 ดอก หรือกดลูกศรตามด้านที่ดอกไม้อยู่ · ไม่ใช้กล้อง')
+  :instructions[id]+t(' Tap the playfield or use arrow keys. No camera. Practice credit only.',' แตะในสนามหรือกดปุ่มลูกศร ไม่ใช้กล้อง · คะแนนฝึกเท่านั้น')
+ $('#hint').textContent=tip+' · '+offer(!th,gameRate(id,false,hard))
  $('#actions').replaceChildren()
  for(const n of id==='runner'?[-1,-2,0,2,1]:['relay','skyline','court'].includes(id)?[-1,0,1]:[-1,1]){
   action(controlName(n),()=>hit(n))

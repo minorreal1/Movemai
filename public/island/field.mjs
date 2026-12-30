@@ -1,3 +1,4 @@
+import {gameRate} from '/relay/economy.mjs'
 import {mountStats,priceTable} from './stats.mjs'
 import {today,wallet,offer,goal,beginRound,finishRound,receipt} from '/relay/practice.mjs'
 import {STARTERS,progress,available} from '/relay/buddy-room/life.mjs'
@@ -21,23 +22,36 @@ const names=[['ไมโล','Milo'],['บริติช','British'],['คอ�
 const name=b=>t(...names[BUDDIES.indexOf(b)]),route=p=>'/'+p+'?lang='+lang
 const state=()=>choose(read(get(KEY),id),id)
 const intro=KEY+'-intro'
+const quickRate=gameRate('bloom',false,false)
+const bloomIcon='<svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f16a7c" d="M5 1h6v3h3v2h2v5h-4v3h-2v2H6v-2H4v-3H0V6h2V4h3z"/><path fill="#ffc2bf" d="M6 1h4v5H6zM1 6h5v4H1zm9 0h5v4h-5zm-5 5h6v3H5z"/><path fill="#812f54" d="M6 4h4v2h2v4h-2v2H6v-2H4V6h2z"/><path fill="#ffd85d" d="M6 6h4v4H6z"/><path fill="#fffce4" d="M6 6h2v2H6z"/></svg>'
 function quick(){
  const href=$('launchNow').href
  function go(){put(intro,'done');location.assign(href)}
  if(get(intro)||get(B)||get(KEY)){go();return}
- show(t('เลือกคู่หูแล้วเล่นเลย','Pick a MoveMate and play'),'<p>'+t('แตะตามเป้า 8 ครั้ง ไม่ต้องใช้กล้อง เปลี่ยนคู่หูทีหลังได้','Tap 8 targets. No camera. Switch buddies any time.')+'</p><div class="roster">'+STARTERS.map(b=>'<button data-id="'+b+'"><img alt="" src="'+buddyArt(b)+'">'+name(b)+'</button>').join('')+'</div><button id="skip" class="row">'+t('ข้าม ไปเล่นเลย','Skip and play')+' ▶</button>')
+ const trialHelp=trial&&wallet()
+ show('Bloom Reach',
+  '<div class="quickGuide"><div class="quickBrief"><div class="quickRule">'+bloomIcon+
+  '<span>'+t('เก็บ 8 ดอก แตะที่ดอกไม้หรือกดลูกศรซ้ายขวาตามตำแหน่ง','Tap 8 flowers or press the arrow on the flower’s side.')+'</span></div>'+
+  '<div id="quickPay"></div>'+
+  '<button id="skip">'+t('เล่นเลย','Play now')+' <span aria-hidden="true">▶︎</span></button>'+
+  (trialHelp?'<button id="quickSave">'+t('อยากเก็บเหรียญ? ดูเซฟฝึกซ้อม','Want coins? View practice save')+'</button>':'')+
+  '</div><div class="quickPals"><p id="pickHint">'+t('หรือแตะคู่หูเพื่อเริ่มเล่น','Or tap a buddy to start')+'</p>'+
+  '<div class="roster" role="group" aria-labelledby="pickHint">'+STARTERS.map(b=>'<button data-id="'+b+'" aria-label="'+t('เล่นกับ ','Play with ')+name(b)+'"><img alt="" src="'+buddyArt(b)+'">'+name(b)+'</button>').join('')+'</div></div></div>')
+ refreshMission()
+ if(trialHelp)$('quickSave').onclick=()=>$('wallet').click()
  panel.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{put(B,btn.dataset.id);go()})
  $('skip').onclick=go
 }
 $('launchNow').onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();quick()}}
 let refreshStats
 function refreshMission(){
- const w=wallet(),en=lang==='en',bonus=offer(en,'8–14')
+ const w=wallet(),en=lang==='en',bonus=offer(en,quickRate)
  refreshStats?.(w)
  $('coins').textContent=w?.balance??t('ดูไม่ได้','Unavailable')
  $('wallet').ariaLabel=t('สถิติของฉัน','Personal stats')+' · '+(trial?t('เหรียญทดสอบ','Test coins'):t('เหรียญฝึกซ้อม','Practice coins'))+' '+$('coins').textContent
  $('daily-count').textContent=w?(w.count?'1 / 1 ✓':'0 / 1'):t('บันทึกไม่ได้','Not saved')
- $('nowNote').textContent=t('วันนี้ ','Today ')+(w?.count?'1/1 ✓':'0/1')+t(' · แตะ 8 เป้า ไม่ใช้กล้อง · ',' · Tap 8 targets, no camera · ')+bonus
+ $('nowNote').textContent=t('แตะดอกไม้ 8 ดอก · ไม่ใช้กล้อง · ','Tap 8 flowers · No camera · ')+bonus
+ if($('quickPay'))$('quickPay').textContent=t('ไม่ใช้กล้อง · ','No camera · ')+bonus
  $('goal').textContent=goal(en)
  for(const link of document.querySelectorAll('[data-earns]'))link.textContent=link.dataset[lang]+' · '+offer(en,link.closest('a').href.includes('warmup')?'32–56':link.closest('a').href.includes('gift')?20:'8–26')
 }
@@ -48,6 +62,8 @@ function show(title,html){
  $('close').ariaLabel=t('ปิด','Close')
  panel.querySelector('h2').textContent=title;$('body').innerHTML=html
  if(!panel.open)panel.showModal()
+ else $('close').focus({preventScroll:true})
+ panel.scrollTop=0;$('body').scrollTop=0
 }
 $('close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel)panel.close()}

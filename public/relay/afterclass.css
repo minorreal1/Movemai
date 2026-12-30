@@ -219,3 +219,23 @@ html[data-scene=bell] #panel::backdrop{background:#0e0927b8}
 #panel #body:has(.statsBlock){overflow:auto;overscroll-behavior:contain;padding:0 16px 16px;scroll-padding-block:8px}
 #activityStats [role=region]:focus-visible{outline:3px solid #ffc866;outline-offset:3px}
 #panel .statsBlock .range button{transition-property:box-shadow,transform}
+
+/* One-tap first round. Picking a companion is optional. */
+html[lang=th] #park #launchNow b{font-size:clamp(17px,5.3vw,23px);letter-spacing:0}
+#panel:has(.quickGuide){padding:12px 15px 16px}
+#panel:has(.quickGuide) .heading{margin-bottom:8px}
+.quickGuide{display:grid;gap:12px;font:500 14px/1.45 Thai,system-ui}
+.quickRule{display:flex;align-items:center;gap:12px}
+.quickRule svg{width:32px;height:32px;stroke:none;flex:none;filter:drop-shadow(0 3px #150e30)}
+#quickPay{color:#ffdc89;margin:8px 0;font-size:13px}
+.quickBrief button{display:block;width:100%;cursor:pointer;border:0;border-radius:10px;font:inherit}
+#panel #skip{background:#ffcf52;color:#301727;font-weight:800;box-shadow:0 3px #c44d39}
+#panel #quickSave{background:transparent;color:#fff0dd;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
+.quickPals #pickHint{margin:0 0 6px}
+.quickPals .roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quickPals .roster button{padding:4px 1px;font:500 12px/1.3 Thai,system-ui;overflow-wrap:anywhere}
+.quickPals .roster img{height:clamp(41px,13vw,66px);image-rendering:pixelated}
+@media (min-width:565px){
+ .quickGuide{grid-template-columns:4fr 5fr;gap:16px}
+ .quickPals .roster img{height:44px}
+}
