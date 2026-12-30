@@ -386,14 +386,31 @@ function showAgenda(message='',view='all'){
   }).join('')
   dialog('<section class="agenda" id="local-agenda" data-view="'+view+'"><h2 id="dialog-title">'+heading+'</h2><strong>'+tx('ตารางในเครื่อง','Local schedule')+'</strong><p>'+note+'</p><p class="conflict">'+warning()+'</p>'+
     (join?'':actionButton('new-party',tx('เลือกสนามเพื่อตั้งกลุ่ม','Choose a venue for a group'),'',true))+
-    (mine?'':'<form id="guest"><label for="inv">'+tx('ใส่รหัสทดลอง 8 ตัวจากเบราว์เซอร์นี้เท่านั้น รหัส 12 ตัวใช้ตรวจในตารางส่วนตัว','Use an 8-character practice code from this browser. Check 12-character codes in the private schedule.')+'</label><div class="invite-line"><input id="inv" maxlength="8" autocomplete="off" autocapitalize="characters" required placeholder="8 '+tx('ตัวอักษร','characters')+'"><button class="act primary" type="submit">'+tx('เข้าร่วม','Join')+'</button></div></form>')+'<p role="status" id="schedule-state">'+escape(message)+'</p>'+
+    (mine?'':'<form id="guest"><label for="inv">'+tx('ใส่รหัสทดลอง 8 ตัวจากเบราว์เซอร์นี้เท่านั้น รหัส 12 ตัวใช้ตรวจในตารางส่วนตัว','Use an 8-character practice code from this browser. Check 12-character codes in the private schedule.')+'</label><div class="invite-line"><input id="inv" aria-describedby="schedule-state" spellcheck="false" autocomplete="off" autocapitalize="characters" required placeholder="8 '+tx('ตัวอักษร','characters')+'"><button class="act primary" type="submit">'+tx('เข้าร่วม','Join')+'</button></div></form>')+'<p role="status" id="schedule-state">'+escape(message)+'</p>'+
     (join?'':list||'<p>'+(mine?tx('ยังไม่มีปาร์ตี้ในเครื่องนี้','No local parties yet.'):tx('เลือกสนามบนแผนที่แล้วสร้างนัดแรก','Pick a venue on the map to add your first session.'))+'</p>')+
     '<button class="act close-schedule" id="cancel">'+tx('กลับแผนที่','Back to map')+'</button></section>')
   if(mine)return
+  const input=$('inv')
+  input.oninput=()=>{
+    if(input.ariaInvalid==='true'){
+      input.ariaInvalid='false'
+      D('schedule-state','')
+    }
+  }
   $('guest').onsubmit=e=>{
     e.preventDefault()
-    const result=schedule.act('join',null,$('inv').value)
-    if(result!=='ok'){D('schedule-state',problem(result));return}
+    // Check the entire input. A private code may share a prefix with a practice code.
+    const code=input.value.trim()
+    const reject=message=>{
+      input.ariaInvalid='true'
+      D('schedule-state',message)
+      input.focus()
+      $('schedule-state').scrollIntoView({block:'nearest'})
+    }
+    if(/^[a-fA-F0-9]{12}$/.test(code))return reject(tx('รหัส 12 ตัวใช้ในตารางส่วนตัว ที่นี่รับเฉพาะรหัสทดลอง 8 ตัว','Use a 12-character code in your private schedule. This form takes 8-character practice codes.'))
+    if(!/^[a-fA-F0-9]{8}$/.test(code))return reject(tx('ใส่รหัสทดลอง 8 ตัว ใช้เลข 0–9 และตัวอักษร A–F','Enter 8 characters using 0–9 and A–F.'))
+    const result=schedule.act('join',null,code)
+    if(result!=='ok')return reject(problem(result))
     detail();showAgenda(tx('เข้าร่วมทดลองแล้วในเครื่องนี้','Local practice joined.'),'mine')
   }
 }

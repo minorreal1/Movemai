@@ -97,3 +97,38 @@ test('Venue stars change only after persistence, and never replace unreadable or
   assert.equal(scope.has(b.id),true)
  }
 })
+
+test('Pasting a private code cannot join a local group by its first eight digits',()=>{
+ const store=new Map()
+ const schedule=planner(places,()=>({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}))
+ const plan={venue:'kku-basket4',sport:'basketball',date:'2099-10-10',time:'13:30',capacity:4,party:true}
+ assert.equal(schedule.act('save',null,plan),'ok')
+ const code=schedule.snapshot()[0].code
+ for(const view of ['enter-code','all']){
+  const els={},$=id=>els[id]??={focus(){},scrollIntoView(){}}
+  let output=''
+  const scope={detail(){},schedule,$,D:(id,text)=>$(id).textContent=text,places,tx:(th,en)=>en,escape:String,tag:String,en:true,
+   title:r=>r.nameTH,dialog:text=>output=text,sessions:()=>schedule.snapshot(),instant}
+  runInNewContext(section('function warning(', 'function manage('),scope)
+  scope.showAgenda('',view)
+  const input=output.match(/<input id="inv"[^>]+>/)[0]
+  const max=Number(input.match(/maxlength="(\d+)"/)?.[1]??Infinity)
+  const enter=value=>{
+   $('inv').value=value.slice(0,max)
+   $('guest').onsubmit({preventDefault(){}})
+  }
+  const saved=JSON.stringify([...store])
+  enter(code+'1234')
+  assert.equal(schedule.snapshot()[0].joined,false)
+  assert.match($('schedule-state').textContent,/12.*private schedule/i)
+  assert.equal($('inv').ariaInvalid,'true')
+  $('inv').oninput()
+  assert.equal($('inv').ariaInvalid,'false')
+  assert.equal($('schedule-state').textContent,'')
+  for(const bad of [code+'F',code.slice(1),'XYZ12345',code+'1234','   '])enter(bad)
+  assert.equal(JSON.stringify([...store]),saved)
+  enter(' '+code.toLowerCase()+' ')
+  assert.equal(schedule.snapshot()[0].joined,true)
+  assert.equal(schedule.act('leave',schedule.snapshot()[0].id),'ok')
+ }
+})
