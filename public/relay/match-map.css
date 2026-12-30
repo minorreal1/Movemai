@@ -199,3 +199,10 @@ body .pin b{
 .stage .top :is(.searchbar,.chips,.mapbutton){pointer-events:auto}
 #dlg:has(#local-agenda) {scroll-padding-bottom:66px}
 #dlg .slot .actgrid{scroll-margin-bottom:66px}
+
+/* Preserve keyboard focus without covering Thai tone marks below the title. */
+body .venue-preview h2:focus-visible{outline-offset:1px;outline-width:2px;box-shadow:none}
+body .venue-preview small{padding-top:4px}
+body .sources a{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ min-height:44px;padding:6px 4px;font-size:14px;font-weight:700;border-bottom:1px solid #ddcbb7}
+body .sources a svg{flex:none}

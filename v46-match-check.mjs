@@ -9,7 +9,7 @@ const html=readFileSync('public/relay/match.html','utf8')
 const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
 test('Move Match has a single four-court venue, 20 sourced map additions and correct licensed photo',()=>{
  const added=places.slice(10,30)
- assert.equal(new Set(places.map(v=>v.id)).size,34)
+ assert.equal(new Set(places.map(v=>v.id)).size,39)
  assert.equal(places.filter(v=>v.nameTH.includes('สนามบาสสี่สนาม')).length,1)
  assert.equal(places.find(v=>v.id==='kku-basket4').hoursPublished,null)
  for(const r of added){
@@ -86,7 +86,7 @@ test('13 additional OSM areas are distinct, mapped only and support venue-specif
 
 test('Published venue pins have unique sources, usable local sports and no booking claims',()=>{
  const additions=places.slice(30)
- assert.deepEqual(additions.map(r=>r.sources[0]),[12215,12608,12245,12368].map(n=>'https://sports-almanac.go.th/venues/'+n))
+ assert.deepEqual(additions.map(r=>r.sources[0]),[12215,12608,12245,12368,12676,22866,12667,12670,12612].map(n=>'https://sports-almanac.go.th/venues/'+n))
  for(const r of additions){
   assert.equal(places.filter(v=>v.lat===r.lat&&v.lon===r.lon).length,1)
   assert.ok(r.lat>16.39&&r.lat<16.5&&r.lon>102.79&&r.lon<102.89)
@@ -104,4 +104,21 @@ test('Search combines sport and place in either order while respecting selected 
  scope.sport='badminton';assert.equal(scope.filter().length,0)
  scope.q='ตะกร้อ';scope.sport='sepak takraw';assert.equal(scope.filter().length,2)
  scope.plansOnly=true;assert.equal(scope.filter()[0].id,'rmuti-takraw')
+})
+
+test('New field references match the published coordinates and preserve one venue per facility',()=>{
+ const rows=places.slice(34)
+ assert.deepEqual(rows.map(r=>[r.id,r.lat,r.lon,r.sports]),[["kku-agri-loop",16.463065,102.814396,["running","cycling"]],["kku-sithan-football",16.453938,102.816748,["football"]],["kku-football-2",16.476073,102.815515,["football"]],["kku-artificial-football",16.475319,102.816298,["football"]],["kaennakhon-petanque",16.419398,102.837654,["petanque"]]])
+ assert.equal(new Set(places.map(r=>r.nameTH)).size,places.length)
+ const registry=places.flatMap(r=>r.sources.filter(u=>u.startsWith('https://sports-almanac.go.th/venues/')))
+ assert.equal(new Set(registry).size,registry.length)
+ for(const pair of [[22866,12674],[12225,22778]]){
+  const hits=places.filter(r=>r.sources.some(u=>pair.some(n=>u.endsWith('/venues/'+n))))
+  assert.equal(hits.length,1)
+  for(const n of pair)assert.ok(hits[0].sources.includes('https://sports-almanac.go.th/venues/'+n))
+ }
+ const pool=places.find(r=>r.id==='kku-pool')
+ assert.ok(pool.accessConflict)
+ assert.equal(pool.hoursPublished,null)
+ for(const r of places)assert.ok(Number.isFinite(Date.parse(r.verifiedOn)))
 })

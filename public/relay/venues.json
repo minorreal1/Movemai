@@ -296,7 +296,7 @@
   },
   {
     "id": "kku-pool",
-    "nameTH": "สระว่ายน้ำ มหาวิทยาลัยขอนแก่น",
+    "nameTH": "สระว่ายน้ำชนเห็นชอบ มหาวิทยาลัยขอนแก่น",
     "nameEN": "Khon Kaen University Swimming Pool",
     "type": "pool",
     "sports": [
@@ -308,15 +308,24 @@
     "addressEN": "Mueang Khon Kaen",
     "hoursPublished": null,
     "feePublished": null,
-    "caveat": "หมุดกลางพื้นที่ ไม่ใช่ทางเข้า ตรวจสิทธิ์และทางเข้ากับสถานที่ก่อนเดินทาง",
-    "caveatEN": "Pin marks the site area. Check access and the entrance with the operator before visiting.",
+    "caveat": "ทะเบียน 12225 ระบุว่าเปิด แต่ 22778 ระบุว่าปิดชั่วคราว โปรดเช็กกับ มข. ก่อนนัด หมุดอยู่กลางบริเวณสระ",
+    "caveatEN": "Record 12225 lists normal service, while 22778 lists a temporary closure. Check with KKU before planning. Pin marks the pool area.",
     "sources": [
+      "https://sports-almanac.go.th/venues/12225",
+      "https://sports-almanac.go.th/venues/22778",
       "https://www.openstreetmap.org/way/68175353",
       "https://mapcarta.com/W68175353"
     ],
-    "verifiedOn": "2026-12-28",
+    "verifiedOn": "2026-12-30",
     "locationType": "mapped feature centre",
-    "liveAvailability": null
+    "liveAvailability": null,
+    "aliases": [
+      "สระว่ายน้ำ มหาวิทยาลัยขอนแก่น",
+      "มข.",
+      "สระชนเห็นชอบ",
+      "KKU swimming pool"
+    ],
+    "accessConflict": true
   },
   {
     "id": "pao-pool",
@@ -879,5 +888,153 @@
     "verifiedOn": "2026-12-29",
     "caveat": "พิกัดจากทะเบียนสนามกีฬาไทย ตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
     "caveatEN": "Thailand Sports Almanac pin. Confirm the entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "kku-agri-loop",
+    "nameTH": "ลู่วิ่งและทางปั่นจักรยานสวนเกษตร มหาวิทยาลัยขอนแก่น",
+    "nameEN": "KKU Agricultural Park Running and Cycling Track",
+    "type": "track",
+    "sports": [
+      "running",
+      "cycling"
+    ],
+    "lat": 16.463065,
+    "lon": 102.814396,
+    "aliases": [
+      "มข.",
+      "สวนเกษตร",
+      "ลู่วิ่ง",
+      "จักรยาน",
+      "Kaset"
+    ],
+    "address": "มหาวิทยาลัยขอนแก่น อ.เมืองขอนแก่น",
+    "addressEN": "Khon Kaen University, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12676"
+    ],
+    "verifiedOn": "2026-12-30",
+    "caveat": "หมุดจากทะเบียนสนามกีฬาไทย โปรดตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Sports Almanac area pin. Confirm entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "kku-sithan-football",
+    "nameTH": "สนามฟุตบอลสีฐาน มหาวิทยาลัยขอนแก่น",
+    "nameEN": "KKU Si Than Football Field",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.453938,
+    "lon": 102.816748,
+    "aliases": [
+      "มข.",
+      "สนามฟุตบอลสโมสรมอดินแดง",
+      "ศรีฐาน",
+      "ขอนแก่นมอดินแดงฟุตบอลคลับ",
+      "Sithan",
+      "Modindang"
+    ],
+    "address": "มหาวิทยาลัยขอนแก่น อ.เมืองขอนแก่น",
+    "addressEN": "Khon Kaen University, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/22866",
+      "https://sports-almanac.go.th/venues/12674"
+    ],
+    "verifiedOn": "2026-12-30",
+    "caveat": "ทะเบียนสองรายการของสนามเดียวกันปักหมุดต่างกัน ใช้พิกัดรายการ 22866 สำหรับบริเวณสนาม โปรดตรวจทางเข้าและสิทธิ์ก่อนเดินทาง",
+    "caveatEN": "Two records for this field differ in pin position. Record 22866 marks the field area. Confirm entrance and access before visiting."
+  },
+  {
+    "id": "kku-football-2",
+    "nameTH": "สนามฟุตบอล 2 มหาวิทยาลัยขอนแก่น",
+    "nameEN": "KKU Football Field 2",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.476073,
+    "lon": 102.815515,
+    "aliases": [
+      "มข.",
+      "สนาม 2",
+      "สนาม2",
+      "หญ้าธรรมชาติ",
+      "natural grass"
+    ],
+    "address": "มหาวิทยาลัยขอนแก่น อ.เมืองขอนแก่น",
+    "addressEN": "Khon Kaen University, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12667"
+    ],
+    "verifiedOn": "2026-12-30",
+    "caveat": "หมุดจากทะเบียนสนามกีฬาไทย โปรดตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Sports Almanac area pin. Confirm entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "kku-artificial-football",
+    "nameTH": "สนามฟุตบอลหญ้าเทียม มหาวิทยาลัยขอนแก่น",
+    "nameEN": "KKU Artificial Turf Football Field",
+    "type": "pitch",
+    "sports": [
+      "football"
+    ],
+    "lat": 16.475319,
+    "lon": 102.816298,
+    "aliases": [
+      "มข.",
+      "หญ้าเทียม",
+      "synthetic turf"
+    ],
+    "address": "มหาวิทยาลัยขอนแก่น อ.เมืองขอนแก่น",
+    "addressEN": "Khon Kaen University, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12670"
+    ],
+    "verifiedOn": "2026-12-30",
+    "caveat": "หมุดจากทะเบียนสนามกีฬาไทย โปรดตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Sports Almanac area pin. Confirm entrance, hours and access with the operator before visiting."
+  },
+  {
+    "id": "kaennakhon-petanque",
+    "nameTH": "สนามเปตองบึงแก่นนคร",
+    "nameEN": "Bueng Kaen Nakhon Pétanque Court",
+    "type": "pitch",
+    "sports": [
+      "petanque"
+    ],
+    "lat": 16.419398,
+    "lon": 102.837654,
+    "aliases": [
+      "เปตอง",
+      "Kaennakhon"
+    ],
+    "address": "บึงแก่นนคร อ.เมืองขอนแก่น",
+    "addressEN": "Bueng Kaen Nakhon, Khon Kaen",
+    "hoursPublished": null,
+    "feePublished": null,
+    "liveAvailability": null,
+    "locationType": "published venue pin",
+    "sources": [
+      "https://sports-almanac.go.th/venues/12612"
+    ],
+    "verifiedOn": "2026-12-30",
+    "caveat": "หมุดจากทะเบียนสนามกีฬาไทย โปรดตรวจทางเข้า เวลา และสิทธิ์กับผู้ดูแลก่อนเดินทาง",
+    "caveatEN": "Sports Almanac area pin. Confirm entrance, hours and access with the operator before visiting."
   }
 ]
