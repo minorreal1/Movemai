@@ -20,7 +20,9 @@ let edition=2
 function program(s){return plan(D,s,Number($('duration').value),edition)}
 let restHandle=0,restEnd=0,breakMs=0,left=[],lastStamp=''
 const initial=readSession(D)
-let draft=initial.draft,roundKey=null
+let draft=initial.draft,roundKey=null,retrying=false
+// A retry is a display state only. Settlement still checks the original ticket and timers.
+const needsRetry=d=>d?.retry===true&&!!d.roundKey?.uuid&&d.left.every(ms=>ms===0)
 const choices=()=>({duration:Number($('duration').value),rest:Number($('rest').value),pace:Number($('pace').value)})
 function preset(x){
  for(const id of ['pace','duration','rest'])$(id).value=String(x[id])
@@ -39,7 +41,7 @@ function checkpoint(force=false){
  const stamp=[index,Math.ceil(remaining/1000),Math.ceil(breakMs/1000),rate].join('/')
  if(!force&&lastStamp===stamp)return
  lastStamp=stamp
- draft={...choices(),roundKey,edition,pace:rate,sport:selected,index,left:[...left],breakMs:Math.ceil(breakMs)}
+ draft={...choices(),roundKey,...(retrying?{retry:true}:{}),edition,pace:rate,sport:selected,index,left:[...left],breakMs:Math.ceil(breakMs)}
  persist()
 }
 function showResume(){
@@ -52,7 +54,11 @@ function showResume(){
  const at=rest?tr('พัก','Rest'):label(m)
  text('resumeInfo',at+' · '+fmt(Math.ceil((rest?draft.breakMs:draft.left[draft.index])/1000))+' · '+draft.pace+'×')
  text('resumeNote',tr('เก็บเฉพาะแท็บนี้ · เปิดแล้วเวลายังหยุดอยู่','This tab only · Opens paused with saved settings'))
- text('resume',tr('กลับไปทำต่อ','Resume routine'))
+ if(needsRetry(draft)){
+  text('resumeInfo',tr('ยังไม่ได้บันทึกรางวัล · ไม่ต้องวอร์มซ้ำ','Reward not saved · No need to repeat the routine'))
+  text('resumeNote',tr('เปิดรอบเดิมแล้วกดลองบันทึกอีกครั้ง','Reopen this round and tap Retry save.'))
+ }
+ text('resume',needsRetry(draft)?tr('กลับไปบันทึก','Return to save'):tr('กลับไปทำต่อ','Resume routine'))
  text('discard',tr('ล้างรอบนี้','Discard'))
 }
 $('resume').onclick=()=>{if(draft)choose(D.sports.find(s=>s.id===draft.sport),draft)}
@@ -220,7 +226,7 @@ function pause(){
  pauseMotion();checkpoint(true)
 }
 function reset(){
- endBreak();cancel();remaining=exercise().seconds*1000;phase='ready';completed.delete(index)
+ retrying=false;endBreak();cancel();remaining=exercise().seconds*1000;phase='ready';completed.delete(index)
  renderProgress();timerUI();pauseMotion();checkpoint(true)
 }
 function timerUI(){
@@ -231,6 +237,10 @@ function timerUI(){
 if(breakMs)text('start',tr('ดูช่วงพัก','Rest controls'))
 else if(phase==='done')text('start',completed.size===left.length?tr('จบการวอร์ม','Finish warm-up'):tr('ท่าถัดไป','Next step'));
 $('time').parentNode.style.setProperty('--angle',((1-remaining/(exercise().seconds*1000))*360)+'deg');
+if(retrying&&completed.size===left.length){
+ text('start',tr('ลองบันทึกอีกครั้ง','Retry save'))
+ return text('status',tr('ยังไม่ได้บันทึกรางวัล ตรวจพื้นที่ว่างและใช้เซฟกับคู่หูเดิม ไม่ต้องวอร์มซ้ำ','Reward not saved. Check storage and use the original save and buddy. No need to repeat.'))
+}
 if(breakMs)return text('status',tr('พักให้ครบหรือกดจบช่วงพักก่อนเปลี่ยนท่า','Wait for the rest to finish or choose End rest to change steps.'))
 if(rate===2&&phase!=='done')return text('status',tr('2× ไว้ดูท่าเท่านั้น กดเล่นคลิปเองแล้วฝึกตามจังหวะที่สบาย เวลานับปกติ','2× is for review only. Play the demo manually. Move at your own pace. The timer runs normally.'))
 text('status',phase==='done'?tr('ครบเวลาแล้ว • ทำครบ '+completed.size+' จาก '+left.length+' ท่า',completed.size+' of '+left.length+' timers completed. Take a break if you like.'):tr('พักหรือข้ามได้ทุกเมื่อ • ไม่ต้องฝืนตามเวลา','Pause or skip whenever you need. Do not race the timer.'))}
@@ -263,9 +273,14 @@ function renderStep(){const s=sport(),m=exercise();$('arena').style.setProperty(
  $('generalSource').href=D.general.url;$('generalSource').textContent=D.general.label;$('sportSource').href=s.source.url;$('sportSource').textContent=s.source.label;text('sourceScope',tr('MoveMAI ปรับท่า ลำดับและเวลาสำหรับฝึกเบื้องต้น รอครูพละตรวจ โปรแกรมนี้ไม่ได้รับการรับรองจากแหล่งอ้างอิง','MoveMAI adapted the sequence and timing for beginners. Pending PE review. Sources offer background, not endorsement.'));
  motionButton(false);renderProgress();timerUI();changeMedia(m.id);coachLabels();
 }
+function showRetry(){
+ $('start').focus({preventScroll:true})
+ $('start').scrollIntoView?.({block:'center',behavior:'instant'})
+}
 function choose(s,saved=null){
  if(!saved&&draft&&!window.confirm(tr('เริ่มใหม่แทนรอบที่พักไว้ใช่ไหม?','Start a new routine and replace the paused one?')))return
  roundKey=saved?saved.roundKey:timerTicket()
+ retrying=needsRetry(saved)
  edition=saved?(saved.edition??1):2
  if(saved)preset(saved)
  rate=Number($('pace').value);selected=s.id;index=saved?.index??0
@@ -273,15 +288,15 @@ function choose(s,saved=null){
  completed=new Set(left.flatMap((ms,i)=>ms?[]:[i]))
  breakMs=saved?.breakMs??0
  $('lobby').hidden=true;$('arena').hidden=false;scrollTo(0,0)
- restoreStep();checkpoint(true);$('return').focus()
+ restoreStep();checkpoint(true)
+ if(retrying)showRetry();else $('return').focus()
 }
 function lobby(finished=false){
  pause();endBreak();disposeViewer();generation++
- const previous=selected;selected=null
+ selected=null
  if(finished){draft=null;persist()}
  $('arena').hidden=true;$('lobby').hidden=false;scrollTo(0,0);renderLobby()
  if(draft)$('resume').focus({preventScroll:true})
- else $('sports').querySelector('[data-sport='+previous+']')?.focus()
 }
 let category=0
 const groups=[['ทั้งหมด','All'],['ทีม','Team','basketball','football','volleyball','futsal','baseball'],['ไม้ตี','Racket','tennis','table-tennis','badminton','pickleball'],['เดี่ยว','Solo','running','golf','swimming','walking','cycling','dance','boxing']]
@@ -300,13 +315,20 @@ function renderLobby(){
 }
 function locale(){
  document.documentElement.lang=en?'en':'th';try{localStorage.setItem('mm-club-language',document.documentElement.lang)}catch{} document.querySelector('.back').href='/?lang='+document.documentElement.lang;text('lang',en?'ไทย':'EN');text('backHome',tr('หน้าหลัก','Home'));text('foot',tr('ไม่ใช้กล้อง · เก็บเวลาที่เหลือในแท็บนี้เท่านั้น','No camera needed · Timer progress stays in this tab.'));if(selected){pause();renderStep();restUI()}else renderLobby()}
-$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));locale()};$('return').onclick=()=>lobby();$('prev').onclick=()=>setStep(index-1);$('next').onclick=()=>setStep(index+1);$('restart').onclick=reset;$('start').onclick=()=>{if(breakMs){$('restToggle').focus();return}if(phase==='running'){pause();return}if(phase==='done'){
+$('lang').onclick=()=>{en=!en;history.replaceState(null,'',location.pathname+'?lang='+(en?'en':'th'));locale()};$('return').onclick=()=>lobby();$('prev').onclick=()=>setStep(index-1);$('next').onclick=()=>setStep(index+1);$('restart').onclick=reset;$('start').onclick=()=>{if(!selected)return;if(breakMs){$('restToggle').focus();return}if(phase==='running'){pause();return}if(phase==='done'){
  if(completed.size===left.length){
   const amount=program(sport()).reduce((sum,x)=>sum+x.seconds,0)
   const result=finishTimers(roundKey,amount,left)
-  roundKey=null
+  if(result?.code==='save'&&roundKey?.uuid){
+   retrying=true
+   pauseMotion();timerUI();checkpoint(true);showRetry()
+   return
+  }
   lobby(true)
+  retrying=false;roundKey=null
   text('pitch',tr('ครบเวลาแล้ว · ','Timers complete · ')+receipt(result,en))
+  $('pitch').setAttribute('tabindex','-1')
+  $('pitch').focus({preventScroll:true})
   return
  }
  for(let i=1;i<=left.length;i++){const next=(index+i)%left.length;if(!completed.has(next)){setStep(next);return}}

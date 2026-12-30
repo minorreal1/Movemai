@@ -7,7 +7,7 @@ import * as session from './public/relay/warmup-v2/checkpoint.mjs'
 const read=path=>readFileSync('public/relay/'+path,'utf8')
 const data=JSON.parse(read('warmup-v2/routine-data.json'))
 const source=read('warmup-v2/game.js').replace(/^import .*$/gm,'')
-function launch(lang='en'){
+function launch(lang='en',overrides={}){
  let now=0,focused
  const timers=new Set(),events={}
  class El {
@@ -22,7 +22,7 @@ function launch(lang='en'){
  }
  const ui=Object.fromEntries([...read('warmup.html').matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,new El()]))
  const document={documentElement:{},getElementById:k=>ui[k],createElement:()=>new El(),querySelector:()=>new El(),addEventListener:(k,f)=>events[k]=f}
- runInNewContext(source,{timerRates:{},offer:()=>"",timerTicket:()=>null,finishTimers:()=>null,receipt:()=>"",...options,...session,URLSearchParams,document,window:{addEventListener(){},confirm:()=>true},location:{search:'?lang='+lang},scrollTo(){},matchMedia:()=>({matches:false}),performance:{now:()=>now},setInterval(f){timers.add(f);return f},clearInterval(f){timers.delete(f)}})
+ runInNewContext(source,{timerRates:{},offer:()=>"",timerTicket:()=>null,finishTimers:()=>null,receipt:()=>"",...options,...session,URLSearchParams,document,window:{addEventListener(){},confirm:()=>true},location:{search:'?lang='+lang},scrollTo(){},matchMedia:()=>({matches:false}),performance:{now:()=>now},setInterval(f){timers.add(f);return f},clearInterval(f){timers.delete(f)},...overrides})
  return {ui,advance(ms){now+=ms;for(const f of [...timers])f()},hide(){document.hidden=true;events.visibilitychange()},focus:()=>focused}
 }
 test('Next, primary action and progress shortcuts cannot silently discard a running or paused rest',()=>{
@@ -84,5 +84,50 @@ test('The last progress target opens the final exercise without granting complet
   assert.ok(f.progress.children.every(b=>b.className!=='done'))
   f.progress.children[0].click()
   assert.equal(f.progress.children[0]['aria-current'],'step')
+ }
+})
+
+test('A failed warm-up save retains completed timers, reuses the ticket and stops on settlement',()=>{
+ for(const terminal of ['ok','duplicate','cap']){
+  const ticket={uuid:'12345678-1111-2222-3333-123456789abc',buddy:'milo',trial:false}
+  let raw=null,calls=0
+  const overrides={
+   readSession:data=>session.decode(raw,data),
+   saveSession:(settings,draft)=>{raw=JSON.stringify({settings,draft});return true},
+   timerTicket:()=>ticket,
+   finishTimers:(key,seconds,left)=>{
+    assert.deepEqual({...key},ticket)
+    assert.equal(seconds,240)
+    assert.ok(left.every(ms=>ms===0))
+    return ++calls===1?{ok:false,code:'save'}:{ok:terminal==='ok',code:terminal}
+   },
+   receipt:r=>r.code
+  }
+  const app=launch('en',overrides),f=app.ui
+  f.duration.value='240';f.sports.children[0].click()
+  for(let i=0;i<f.steps.children.length;i++){
+   f.start.click();app.advance(240000)
+   if(i+1<f.steps.children.length)f.start.click()
+  }
+  assert.equal(calls,0)
+  f.start.click()
+  assert.equal(calls,1)
+  assert.equal(f.arena.hidden,false)
+  assert.match(f.start.textContent,/Retry/)
+  assert.match(f.status.textContent,/storage/)
+  assert.deepEqual(JSON.parse(raw).draft.roundKey,ticket)
+  app.hide()
+  const restored=launch('en',overrides),g=restored.ui
+  assert.equal(g.resumeCard.hidden,false)
+  assert.match(g.resume.textContent,/save/i)
+  g.resume.click()
+  assert.equal(calls,1)
+  assert.match(g.start.textContent,/Retry/)
+  g.start.click();g.start.click()
+  assert.equal(calls,2)
+  assert.equal(g.resumeCard.hidden,true)
+  assert.equal(JSON.parse(raw).draft,null)
+  assert.equal(restored.focus(),g.pitch)
+  assert.ok(g.pitch.textContent.endsWith(terminal))
  }
 })
