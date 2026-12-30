@@ -185,3 +185,52 @@ test('Natural coats retain legacy numeric slots, alter markings and agree with e
   events.pageshow()
  }
 })
+
+test('Shop saves the debit, ownership and displayed item together, also on quota failure', t=>{
+ const before=new Map(saved),dialog=node('confirm')
+ try{
+  t.mock.method(globalThis,'setTimeout',noop)
+  dialog.showModal=()=>{dialog.open=true}
+  dialog.close=()=>{dialog.open=false}
+  const item={dataset:{},matches:()=>false}
+  t.mock.method(node('wardrobe'),'querySelectorAll',q=>q==='button'?[item]:[])
+  for(const id of ['bandana','lamp']){
+   saved.clear()
+   item.dataset.item=id
+   events.pageshow()
+   node(id==='lamp'?'decorTab':'outfitTab').onclick()
+   const writes=[]
+   let full=true
+   const write=t.mock.method(localStorage,'setItem',(k,v)=>{
+    if(k===KEY){
+     const next=JSON.parse(v)
+     writes.push(next)
+     if(full&&(next.equipped===id||next.decor.includes(id)))throw new Error('storage full')
+    }
+    saved.set(k,v)
+   })
+   item.onclick()
+   node('confirmBtn').onclick()
+   assert.equal(saved.has(KEY),false,'no partial purchase on failed save')
+   assert.equal(node('saveWarning').hidden,false)
+   assert.equal(writes.length,1)
+   full=false
+   item.onclick()
+   node('confirmBtn').onclick()
+   assert.equal(writes.length,2)
+   const wallet=JSON.parse(saved.get(KEY))
+   assert.equal(wallet.events.length,1)
+   assert.equal(wallet.events[0].item,id)
+   assert.ok(id==='lamp'?wallet.decor.includes(id):wallet.equipped===id)
+   events.pageshow()
+   item.onclick()
+   assert.equal(JSON.parse(saved.get(KEY)).events.length,1,'toggling an owned item is free')
+   write.mock.restore()
+  }
+ }finally{
+  saved.clear()
+  for(const [k,v] of before)saved.set(k,v)
+  node('outfitTab').onclick()
+  events.pageshow()
+ }
+})

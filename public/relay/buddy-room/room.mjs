@@ -82,8 +82,11 @@ function showMission(){
  $('practiceBtn').href='/island/field-motion/index.html?lang='+(en?'en':'th');
 }
 function error(code){const messages={funds:['เหรียญฝึกซ้อมไม่พอ','Not enough practice coins'],owned:['มีไอเทมนี้แล้ว','Already unlocked'],duplicate:['รับรางวัลรอบนี้แล้ว','This round was already collected'],cap:['ครบ 6 รอบจำลองวันนี้แล้ว','Six demo rounds today completed'],locked:['ต้องอัปเกรดระดับก่อน','Upgrade previous level first'],'log-full':['ทดลองครบแล้ว รีเซ็ตได้ที่ประวัติ','Demo log full; reset in the ledger'],invalid:['รายการไม่ถูกต้อง ลองใหม่','Invalid transaction. Try again.']};say(...(messages[code]||messages.invalid))}
-function commit(type,extra={},eventId=id()){
- if(!fresh())return;const result=transact(state,{id:eventId,day:day(),type,...extra});if(!result.ok){error(result.code);render();return false}return save(result.state);
+function commit(type,extra={},apply=next=>next){
+ if(!fresh())return false;
+ const result=transact(state,{id:id(),day:day(),type,...extra});
+ if(!result.ok){error(result.code);render();return false}
+ return save(apply(result.state));
 }
 function confirm(msg,action,preview='',affordable=true){
  $('preview').innerHTML=preview;
@@ -179,21 +182,23 @@ function render(){
    if(!fresh())return;
    const i=itemBy(btn.dataset.item),d=current(),dec=i.slot==='decor';
    const keyboard=btn.matches(':focus-visible')
+   // Keep the purchase and its visible result in a single wallet write.
+   const owned=d.owned.includes(i.id)
+   const apply=next=>dec?toggleDecor(next,i.id):equip(next,i.id)
    const showItem=()=>{
      view='room';
-     if(!save(dec?toggleDecor(state,i.id):equip(state,i.id)))return false;
-     if(!keyboard&&matchMedia('(max-width:850px)').matches)$('roomView').scrollIntoView({block:'start'});return true;
+     const saved=owned?save(apply(state)):commit('buy',{item:i.id},apply)
+     if(!saved)return false;
+     if(!keyboard&&matchMedia('(max-width:850px)').matches)$('roomView').scrollIntoView({block:'start'});
+     return true;
    };
-   if(d.owned.includes(i.id)){showItem();return}
+   if(owned){showItem();return}
    const preview=dec?'<div class="previewDecor">'+gear(i)+'</div>':
     '<div class="tryOn" data-buddy="'+state.buddy+'">'+avatar(buddyBy(state.buddy),[...wearing(state).filter(x=>itemBy(x).slot!==i.slot),i.id])+'</div>';
    const price=tr('ปลดล็อก '+i.th+' ด้วย '+i.price+' เหรียญฝึกซ้อม?', 'Unlock '+i.en+' for '+i.price+' practice coins?');
    const need=i.price-d.balance;
    confirm(need>0?tr(i.th+' · ขาดอีก '+need+' เหรียญฝึกซ้อม',i.en+' · You need '+need+' more practice coins.'):price,()=>{
-     if(commit('buy',{item:i.id})){
-       if(!showItem())return;
-       say(dec?'จัดวางในห้องแล้ว':'ใส่ให้คู่หูแล้ว',dec?'Placed in your room!':'Equipped!');
-     }
+     if(showItem())say(dec?'จัดวางในห้องแล้ว':'ใส่ให้คู่หูแล้ว',dec?'Placed in your room!':'Equipped!');
    },preview,need<=0)
 
  });
